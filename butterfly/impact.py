@@ -311,6 +311,7 @@ class Finding:
     limitations: list[str] = field(default_factory=list)
 
     def to_dict(self, snapshots: dict[str, str] | None = None) -> dict[str, Any]:
+        failure_mode, failure_note = _failure_mode_for_finding(self.change, self.path)
         return {
             "impact_id": self.impact_id,
             "rule": self.rule,
@@ -318,6 +319,8 @@ class Finding:
             "severity": self.severity.value,
             "confidence": self.confidence.value,
             "depth": self.depth,
+            "failure_mode": failure_mode,
+            "failure_note": failure_note,
             "change": {
                 "change_ids": [c.change_id for c in [self.change]],
                 "node_id": self.change.node_id,
@@ -328,6 +331,8 @@ class Finding:
                 "location": {"path": self.change.path, "line": self.change.line},
                 "detail": self.change.detail,
                 "potentially_breaking": self.change.breaking_hint,
+                "behavioral_signals": list(self.change.behavioral_signals),
+                "boundary_suggestions": list(self.change.boundary_suggestions),
             },
             "affected": {
                 "node_id": self.affected.id,
@@ -502,6 +507,97 @@ def _consequence_kind(change: EntityChange, path: list[Edge], affected: Node) ->
                            "contract_changed"):
         return ConsequenceKind.POTENTIAL
     return ConsequenceKind.CONFIRMED_DEPENDENCY
+
+
+def _failure_mode_for_finding(change: EntityChange, path: list[Edge]) -> tuple[str, str]:
+    """Map semantic/behavioral change category to a domain failure mode without overclaiming."""
+    cat = change.category
+    signals = set(change.behavioral_signals)
+    if cat == "entity_removed":
+        return (
+            "missing_symbol",
+            "removed entity leaves static references dangling unless updated or guarded",
+        )
+    if cat == "signature_changed":
+        return (
+            "incompatible_invocation",
+            "callers may pass mismatched arguments or omit newly required parameters",
+        )
+    if cat == "schema_object_removed":
+        return (
+            "schema_breakage",
+            "queries referencing removed schema object may fail against updated migrations",
+        )
+    if cat == "config_declaration_removed":
+        return (
+            "config_key_removed",
+            "configuration readers may see missing or fallback defaults at runtime",
+        )
+    if cat == "contract_changed":
+        detail = (change.detail or "").lower()
+        if "response_field_removed" in detail or "response_status_removed" in detail:
+            return (
+                "missing_response_field",
+                "API consumers expecting removed response fields or status codes may break",
+            )
+        if "required_request_field_added" in detail or "parameter_breaking_change" in detail:
+            return (
+                "missing_required_request_field",
+                "API consumers not supplying newly required inputs may receive validation errors",
+            )
+        if "authentication_requirement_changed" in detail:
+            return (
+                "auth_requirement_drift",
+                "endpoint security requirement changed; callers may fail authorization",
+            )
+        return (
+            "contract_incompatibility",
+            "API contract constraints changed; consumers may observe incompatible payloads",
+        )
+    if cat == "decorators_changed":
+        return (
+            "routing_or_wrapper_drift",
+            "changed decorator may alter routing, permissions, caching, or handler wrapping",
+        )
+    if cat == "bases_changed":
+        return (
+            "inheritance_contract_drift",
+            "subclass and caller method dispatch expectations may shift",
+        )
+    if any(edge.kind in (EdgeKind.PUBLISHES, EdgeKind.SUBSCRIBES) for edge in path):
+        return (
+            "broken_event_contract",
+            "event subscribers may receive altered payloads or stop receiving published topics",
+        )
+    if "boundary_condition_changed" in signals:
+        return (
+            "changed_boundary_behavior",
+            "dependent may observe altered comparison threshold behavior; runtime breakage is not proven",
+        )
+    if "auth_check_changed" in signals:
+        return (
+            "changed_authorization_behavior",
+            "authorization guard behavior changed; dependent flows should re-verify access rules",
+        )
+    if "exception_behavior_changed" in signals:
+        return (
+            "changed_exception_behavior",
+            "exception raised or handled changed; callers may encounter different error paths",
+        )
+    if "return_contract_changed" in signals:
+        return (
+            "changed_return_contract",
+            "return value structure or None-handling changed; callers may observe unexpected values",
+        )
+    if "side_effect_changed" in signals:
+        return (
+            "changed_side_effect_behavior",
+            "external I/O, event emission, or database side effects altered",
+        )
+    return (
+        "changed_callee_behavior",
+        "dependent relies on changed entity behavior; runtime breakage is not proven statically",
+    )
 
 
 def _confidence(path: list[Edge]) -> Confidence:

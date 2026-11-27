@@ -39,10 +39,26 @@ def _split_table(identifier: str) -> str:
 
 _DDL_RE = re.compile(r"^\s*CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(" + _QUALIFIED + r")\s*\(",
                      re.IGNORECASE | re.DOTALL)
-_ALTER_ADD = re.compile(r"^\s*ALTER\s+TABLE\s+(" + _QUALIFIED + r")\s+ADD\s+(?:COLUMN\s+)?(" + _IDENT + r")",
-                        re.IGNORECASE)
-_ALTER_DROP = re.compile(r"^\s*ALTER\s+TABLE\s+(" + _QUALIFIED + r")\s+DROP\s+(?:COLUMN\s+)?(" + _IDENT + r")",
-                         re.IGNORECASE)
+_ALTER_ADD = re.compile(
+    r"^\s*ALTER\s+TABLE\s+(" + _QUALIFIED + r")\s+ADD\s+(?:COLUMN\s+)?(" + _IDENT + r")(?:\s+(.*))?$",
+    re.IGNORECASE | re.DOTALL,
+)
+_ALTER_DROP = re.compile(
+    r"^\s*ALTER\s+TABLE\s+(" + _QUALIFIED + r")\s+DROP\s+(?:COLUMN\s+)?(" + _IDENT + r")",
+    re.IGNORECASE,
+)
+_ALTER_RENAME_COL = re.compile(
+    r"^\s*ALTER\s+TABLE\s+(" + _QUALIFIED + r")\s+RENAME\s+(?:COLUMN\s+)?(" + _IDENT + r")\s+TO\s+(" + _IDENT + r")",
+    re.IGNORECASE,
+)
+_ALTER_RENAME_TBL = re.compile(
+    r"^\s*ALTER\s+TABLE\s+(" + _QUALIFIED + r")\s+RENAME\s+TO\s+(" + _QUALIFIED + r")",
+    re.IGNORECASE,
+)
+_ALTER_COL_MOD = re.compile(
+    r"^\s*ALTER\s+TABLE\s+(" + _QUALIFIED + r")\s+ALTER\s+(?:COLUMN\s+)?(" + _IDENT + r")\s+(.*)$",
+    re.IGNORECASE | re.DOTALL,
+)
 _DROP_TABLE = re.compile(r"^\s*DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?(" + _QUALIFIED + r")", re.IGNORECASE)
 _INSERT = re.compile(r"^\s*(?:INSERT|REPLACE)\s+INTO\s+(" + _QUALIFIED + r")\s*(?:\(([^)]*)\))?",
                      re.IGNORECASE | re.DOTALL)
@@ -100,17 +116,59 @@ def parse_sql(statement: str, schema: dict[str, set[str]] | None = None) -> SqlS
             raw_head=text[:80],
         )
 
+    alter_rename_col = _ALTER_RENAME_COL.match(text)
+    if alter_rename_col:
+        table = _split_table(alter_rename_col.group(1))
+        old_col = alter_rename_col.group(2).lower()
+        new_col = alter_rename_col.group(3).lower()
+        return SqlStatement(
+            kind="rename_column",
+            writes=[table],
+            columns=[f"{table}.{old_col}", f"{table}.{new_col}"],
+            create_columns=[(table, new_col, True)],
+            raw_head=text[:80],
+        )
+    alter_rename_tbl = _ALTER_RENAME_TBL.match(text)
+    if alter_rename_tbl:
+        old_tbl = _split_table(alter_rename_tbl.group(1))
+        new_tbl = _split_table(alter_rename_tbl.group(2))
+        return SqlStatement(
+            kind="rename_table",
+            reads=[old_tbl],
+            writes=[new_tbl],
+            raw_head=text[:80],
+        )
+    alter_col = _ALTER_COL_MOD.match(text)
+    if alter_col:
+        table = _split_table(alter_col.group(1))
+        col = alter_col.group(2).lower()
+        rest = alter_col.group(3).upper()
+        nullable = "SET NOT NULL" not in rest
+        return SqlStatement(
+            kind="alter_column",
+            writes=[table],
+            columns=[f"{table}.{col}"],
+            create_columns=[(table, col, nullable)],
+            raw_head=text[:80],
+        )
     alter_add = _ALTER_ADD.match(text)
     if alter_add:
         table = _split_table(alter_add.group(1))
         column = alter_add.group(2).lower()
-        return SqlStatement(kind="alter_table", writes=[table], columns=[f"{table}.{column}"],
-                            raw_head=text[:80])
+        tail = (alter_add.group(3) or "").upper()
+        nullable = "NOT NULL" not in tail or "DEFAULT" in tail
+        return SqlStatement(
+            kind="alter_table",
+            writes=[table],
+            columns=[f"{table}.{column}"],
+            create_columns=[(table, column, nullable)],
+            raw_head=text[:80],
+        )
     alter_drop = _ALTER_DROP.match(text)
     if alter_drop:
         table = _split_table(alter_drop.group(1))
         column = alter_drop.group(2).lower()
-        return SqlStatement(kind="alter_table", writes=[table], columns=[f"{table}.{column}"],
+        return SqlStatement(kind="drop_column", writes=[table], columns=[f"{table}.{column}"],
                             raw_head=text[:80])
     drop = _DROP_TABLE.match(text)
     if drop:
@@ -223,6 +281,89 @@ class SchemaTable:
     line: int = 0
 
 
+def track_migration_sequence(migrations: list[tuple[str, list[SqlStatement]]]) -> dict[str, Any]:
+    """Build static schema progression across sorted migration files.
+
+    Never inspects live databases; reports explicit caveat that live state is unknown.
+    """
+    tables: dict[str, dict[str, bool]] = {}
+    breaking_transitions: list[dict[str, Any]] = []
+    for path, stmts in sorted(migrations, key=lambda item: item[0]):
+        for stmt in stmts:
+            if stmt.kind == "create_table":
+                for tbl, col, nullable in stmt.create_columns:
+                    tables.setdefault(tbl, {})[col] = nullable
+            elif stmt.kind == "alter_table":
+                for tbl, col, nullable in stmt.create_columns:
+                    tables.setdefault(tbl, {})[col] = nullable
+                    if not nullable:
+                        breaking_transitions.append({
+                            "path": path,
+                            "kind": "non_nullable_column_added",
+                            "target": f"{tbl}.{col}",
+                            "detail": "added NOT NULL column without default may reject existing rows",
+                        })
+            elif stmt.kind == "drop_column":
+                for col_qual in stmt.columns:
+                    tbl, _, col = col_qual.partition(".")
+                    if tbl in tables:
+                        tables[tbl].pop(col, None)
+                    breaking_transitions.append({
+                        "path": path,
+                        "kind": "column_dropped",
+                        "target": col_qual,
+                        "detail": "column dropped in migration; readers may fail",
+                    })
+            elif stmt.kind == "rename_column":
+                if len(stmt.columns) == 2:
+                    old_q, new_q = stmt.columns
+                    tbl, _, old_c = old_q.partition(".")
+                    _, _, new_c = new_q.partition(".")
+                    if tbl in tables and old_c in tables[tbl]:
+                        tables[tbl][new_c] = tables[tbl].pop(old_c)
+                    breaking_transitions.append({
+                        "path": path,
+                        "kind": "column_renamed",
+                        "target": f"{old_q} -> {new_q}",
+                        "detail": "column renamed in migration; old queries break",
+                    })
+            elif stmt.kind == "rename_table":
+                old_t = stmt.reads[0] if stmt.reads else ""
+                new_t = stmt.writes[0] if stmt.writes else ""
+                if old_t in tables:
+                    tables[new_t] = tables.pop(old_t)
+                breaking_transitions.append({
+                    "path": path,
+                    "kind": "table_renamed",
+                    "target": f"{old_t} -> {new_t}",
+                    "detail": "table renamed in migration",
+                })
+            elif stmt.kind == "drop_table":
+                for tbl in stmt.writes:
+                    tables.pop(tbl, None)
+                    breaking_transitions.append({
+                        "path": path,
+                        "kind": "table_dropped",
+                        "target": tbl,
+                        "detail": "table dropped in migration",
+                    })
+            elif stmt.kind == "alter_column":
+                for tbl, col, nullable in stmt.create_columns:
+                    if not nullable:
+                        breaking_transitions.append({
+                            "path": path,
+                            "kind": "column_not_null_enforced",
+                            "target": f"{tbl}.{col}",
+                            "detail": "SET NOT NULL constraint added statically",
+                        })
+    return {
+        "migration_count": len(migrations),
+        "tables_declared": {k: sorted(v) for k, v in sorted(tables.items())},
+        "breaking_transitions": breaking_transitions,
+        "live_db_note": "Derived strictly from static SQL/migration files; live database state is unknown.",
+    }
+
+
 def parse_migration(text: str) -> list[SqlStatement]:
     """Parse every statement in a migration file, in order."""
     statements: list[SqlStatement] = []
@@ -299,7 +440,12 @@ class ApiOperation:
     path: str
     request_required: list[str] = field(default_factory=list)
     request_properties: dict[str, str] = field(default_factory=dict)
+    request_nullable: dict[str, bool] = field(default_factory=dict)
+    request_enums: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    parameters: dict[str, dict[str, Any]] = field(default_factory=dict)
     response_properties: dict[str, dict[str, str]] = field(default_factory=dict)
+    response_nullable: dict[str, dict[str, bool]] = field(default_factory=dict)
+    response_enums: dict[str, dict[str, tuple[str, ...]]] = field(default_factory=dict)
     security_required: bool = False
     service: str = ""
     api_version: str = ""
@@ -313,22 +459,58 @@ class ApiOperation:
         )
 
 
-def _resolve_schema(spec: dict[str, Any], schema: Any, depth: int = 0) -> dict[str, str]:
-    if depth > 6 or not isinstance(schema, dict):
-        return {}
+def _schema_signature(
+    spec: dict[str, Any],
+    schema: Any,
+    depth: int = 0,
+    seen_refs: frozenset[str] = frozenset(),
+) -> tuple[dict[str, str], dict[str, bool], dict[str, tuple[str, ...]]]:
+    """Extract property types, nullability, and enums with explicit cycle protection."""
+    if depth > 8 or not isinstance(schema, dict):
+        return {}, {}, {}
     if "$ref" in schema and isinstance(schema["$ref"], str):
-        ref = schema["$ref"].lstrip("#/").split("/")
+        ref_str = schema["$ref"]
+        if ref_str in seen_refs:
+            return {}, {}, {}
+        ref = ref_str.lstrip("#/").split("/")
         target: Any = spec
         for part in ref:
             if not isinstance(target, dict):
-                return {}
+                return {}, {}, {}
             target = target.get(part)
-        return _resolve_schema(spec, target, depth + 1)
+        return _schema_signature(spec, target, depth + 1, seen_refs | {ref_str})
+    types: dict[str, str] = {}
+    nulls: dict[str, bool] = {}
+    enums: dict[str, tuple[str, ...]] = {}
     properties = schema.get("properties")
     if isinstance(properties, dict):
-        return {str(name): str(value.get("type", "object")) if isinstance(value, dict) else "object"
-                for name, value in properties.items()}
-    return {}
+        for name, val in properties.items():
+            key = str(name)
+            if isinstance(val, dict):
+                if "$ref" in val:
+                    sub_t, _sub_n, sub_e = _schema_signature(spec, val, depth + 1, seen_refs)
+                    types[key] = f"object({len(sub_t)})" if sub_t else str(val["$ref"].rsplit("/", 1)[-1])
+                    for sk, sv in sub_e.items():
+                        enums[f"{key}.{sk}"] = sv
+                else:
+                    types[key] = str(val.get("type", "object"))
+                nulls[key] = bool(val.get("nullable", False))
+                if isinstance(val.get("enum"), list):
+                    enums[key] = tuple(str(x) for x in val["enum"])
+            else:
+                types[key] = "object"
+                nulls[key] = False
+    return types, nulls, enums
+
+
+def _resolve_schema(
+    spec: dict[str, Any],
+    schema: Any,
+    depth: int = 0,
+    seen_refs: frozenset[str] = frozenset(),
+) -> dict[str, str]:
+    types, _nulls, _enums = _schema_signature(spec, schema, depth, seen_refs)
+    return types
 
 
 def parse_openapi(text: str) -> dict[str, ApiOperation]:
@@ -357,6 +539,9 @@ def parse_openapi(text: str) -> dict[str, ApiOperation]:
                 continue
             required: list[str] = []
             properties: dict[str, str] = {}
+            req_nulls: dict[str, bool] = {}
+            req_enums: dict[str, tuple[str, ...]] = {}
+            op_params: dict[str, dict[str, Any]] = {}
             body = operation.get("requestBody")
             if isinstance(body, dict):
                 content = body.get("content")
@@ -364,35 +549,55 @@ def parse_openapi(text: str) -> dict[str, ApiOperation]:
                     for _media, media in sorted(content.items()):
                         if isinstance(media, dict):
                             schema = media.get("schema")
-                            resolved = _resolve_schema(spec, schema)
-                            properties.update(resolved)
+                            r_t, r_n, r_e = _schema_signature(spec, schema)
+                            properties.update(r_t)
+                            req_nulls.update(r_n)
+                            req_enums.update(r_e)
                             if isinstance(schema, dict):
                                 req = schema.get("required")
                                 if isinstance(req, list):
                                     required.extend(str(r) for r in req)
-            parameters = item.get("parameters")
-            if isinstance(parameters, list):
-                for parameter in parameters:
-                    if not isinstance(parameter, dict):
-                        continue
-                    if parameter.get("in") == "body" and isinstance(parameter.get("schema"), dict):
-                        properties.update(_resolve_schema(spec, parameter["schema"]))
-                        req = parameter["schema"].get("required")
-                        if isinstance(req, list):
-                            required.extend(str(r) for r in req)
+            for param_source in (item.get("parameters"), operation.get("parameters")):
+                if isinstance(param_source, list):
+                    for parameter in param_source:
+                        if not isinstance(parameter, dict):
+                            continue
+                        if parameter.get("in") == "body" and isinstance(parameter.get("schema"), dict):
+                            r_t, r_n, r_e = _schema_signature(spec, parameter["schema"])
+                            properties.update(r_t)
+                            req_nulls.update(r_n)
+                            req_enums.update(r_e)
+                            req = parameter["schema"].get("required")
+                            if isinstance(req, list):
+                                required.extend(str(r) for r in req)
+                        elif isinstance(parameter.get("name"), str):
+                            pname = f"{parameter.get('in', 'query')}:{parameter['name']}"
+                            pschema = parameter.get("schema") if isinstance(parameter.get("schema"), dict) else {}
+                            op_params[pname] = {
+                                "required": bool(parameter.get("required", False)),
+                                "type": str(pschema.get("type") or parameter.get("type") or "string"),
+                            }
             responses: dict[str, dict[str, str]] = {}
+            resp_nulls: dict[str, dict[str, bool]] = {}
+            resp_enums: dict[str, dict[str, tuple[str, ...]]] = {}
             if isinstance(operation.get("responses"), dict):
                 for code, response in sorted(operation["responses"].items()):
                     if not isinstance(response, dict):
                         continue
                     if isinstance(response.get("schema"), dict):  # Swagger 2.0
-                        responses[str(code)] = _resolve_schema(spec, response["schema"])
+                        rt, rn, re_map = _schema_signature(spec, response["schema"])
+                        responses[str(code)] = rt
+                        resp_nulls[str(code)] = rn
+                        resp_enums[str(code)] = re_map
                         continue
                     content = response.get("content")
                     if isinstance(content, dict):
                         for _media, media in sorted(content.items()):
                             if isinstance(media, dict):
-                                responses[str(code)] = _resolve_schema(spec, media.get("schema"))
+                                rt, rn, re_map = _schema_signature(spec, media.get("schema"))
+                                responses[str(code)] = rt
+                                resp_nulls[str(code)] = rn
+                                resp_enums[str(code)] = re_map
                                 break
                     else:
                         responses[str(code)] = {}
@@ -403,7 +608,12 @@ def parse_openapi(text: str) -> dict[str, ApiOperation]:
                 path=path,
                 request_required=sorted(set(required)),
                 request_properties=properties,
+                request_nullable=req_nulls,
+                request_enums=req_enums,
+                parameters=op_params,
                 response_properties=responses,
+                response_nullable=resp_nulls,
+                response_enums=resp_enums,
                 security_required=bool(operation.get("security") or spec.get("security")),
                 service=str(operation.get("x-butterfly-service") or doc_service).strip(),
                 api_version=doc_version,
@@ -461,6 +671,57 @@ def diff_openapi(old: dict[str, ApiOperation], new: dict[str, ApiOperation]) -> 
             changes.append(ContractChange(
                 "request_type_changed", key,
                 "request type change(s): " + "; ".join(narrowed), breaking=True))
+        # Status code removals (e.g. 200 or 201 dropped)
+        removed_codes = sorted(set(before.response_properties) - set(after.response_properties))
+        if removed_codes:
+            changes.append(ContractChange(
+                "response_status_removed", key,
+                "removed response status code(s): " + ", ".join(removed_codes), breaking=True))
+        # Enum value removals in request or response schemas
+        enum_drops: list[str] = []
+        for fname in sorted(set(before.request_enums) & set(after.request_enums)):
+            lost = sorted(set(before.request_enums[fname]) - set(after.request_enums[fname]))
+            if lost:
+                enum_drops.append(f"request.{fname} dropped {', '.join(lost)}")
+        for code in sorted(set(before.response_enums) & set(after.response_enums)):
+            b_e = before.response_enums[code]
+            a_e = after.response_enums[code]
+            for fname in sorted(set(b_e) & set(a_e)):
+                lost = sorted(set(b_e[fname]) - set(a_e[fname]))
+                if lost:
+                    enum_drops.append(f"response[{code}].{fname} dropped {', '.join(lost)}")
+        if enum_drops:
+            changes.append(ContractChange(
+                "enum_value_removed", key, "; ".join(enum_drops), breaking=True))
+        # Nullability regressions (request nullable became non-nullable, or response became nullable)
+        null_breaks: list[str] = []
+        for fname in sorted(set(before.request_nullable) & set(after.request_nullable)):
+            if before.request_nullable[fname] and not after.request_nullable[fname]:
+                null_breaks.append(f"request.{fname}: nullable -> required non-null")
+        for code in sorted(set(before.response_nullable) & set(after.response_nullable)):
+            bn = before.response_nullable[code]
+            an = after.response_nullable[code]
+            for fname in sorted(set(bn) & set(an)):
+                if not bn[fname] and an[fname]:
+                    null_breaks.append(f"response[{code}].{fname}: non-null -> nullable")
+        if null_breaks:
+            changes.append(ContractChange(
+                "nullability_changed", key, "; ".join(null_breaks), breaking=True))
+        # Parameter additions / type changes
+        param_breaks: list[str] = []
+        for pname, pmeta in sorted(after.parameters.items()):
+            old_meta = before.parameters.get(pname)
+            if old_meta is None:
+                if pmeta.get("required"):
+                    param_breaks.append(f"required parameter added ({pname})")
+            else:
+                if not old_meta.get("required") and pmeta.get("required"):
+                    param_breaks.append(f"parameter became required ({pname})")
+                if old_meta.get("type") != pmeta.get("type"):
+                    param_breaks.append(f"parameter type changed ({pname}: {old_meta.get('type')} -> {pmeta.get('type')})")
+        if param_breaks:
+            changes.append(ContractChange(
+                "parameter_breaking_change", key, "; ".join(param_breaks), breaking=True))
     return sorted(changes, key=lambda c: (c.kind, c.endpoint, c.detail))
 
 

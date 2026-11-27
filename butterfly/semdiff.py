@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
+from .behavior import BehavioralDiff, classify_python_behavior, classify_text_slice_behavior
 from .model import Edge, EdgeKind, Graph, Node, NodeKind
 from .source import Snapshot
 from .util import stable_digest
@@ -75,6 +76,8 @@ class EntityChange:
     rule_hint: str = ""
     possibly_renamed_from: str | None = None
     other_categories: list[str] = field(default_factory=list)
+    behavioral_signals: list[str] = field(default_factory=list)
+    boundary_suggestions: list[str] = field(default_factory=list)
 
     @property
     def breaking_hint(self) -> bool:
@@ -96,6 +99,10 @@ class EntityChange:
             payload["also"] = list(self.other_categories)
         if self.possibly_renamed_from:
             payload["possibly_renamed_from"] = self.possibly_renamed_from
+        if self.behavioral_signals:
+            payload["behavioral_signals"] = list(self.behavioral_signals)
+        if self.boundary_suggestions:
+            payload["boundary_suggestions"] = list(self.boundary_suggestions)
         return payload
 
     @property
@@ -246,6 +253,35 @@ def compute_changes(old: Graph, new: Graph, *, old_snapshot: Snapshot | None = N
                         rule_hint="declaration_added",
                     )
                 )
+        beh_diff: BehavioralDiff | None = None
+        if (
+            old_snapshot is not None
+            and new_snapshot is not None
+            and before.kind in (NodeKind.FUNCTION, NodeKind.METHOD, NodeKind.TEST)
+            and any(cat in ("body_changed", "signature_changed") for cat, _d in categories)
+        ):
+            old_path = before.location.path if before.location else ""
+            new_path = after.location.path if after.location else old_path
+            old_txt = old_snapshot.text(old_path) if old_path else ""
+            new_txt = new_snapshot.text(new_path) if new_path else ""
+            if old_path.endswith((".py", ".pyi")):
+                beh_diff = classify_python_behavior(
+                    old_txt,
+                    new_txt,
+                    qualname=after.qualname,
+                    old_line=before.location.line if before.location else 0,
+                    new_line=after.location.line if after.location else 0,
+                )
+            elif old_path.endswith((".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")):
+                beh_diff = classify_text_slice_behavior(
+                    old_txt,
+                    new_txt,
+                    old_start=before.location.line if before.location else 0,
+                    old_end=(before.location.end_line or (before.location.line if before.location else 0)) if before.location else 0,
+                    new_start=after.location.line if after.location else 0,
+                    new_end=(after.location.end_line or (after.location.line if after.location else 0)) if after.location else 0,
+                )
+
         for index, (category, detail) in enumerate(categories):
             changes.append(
                 EntityChange(
@@ -259,6 +295,8 @@ def compute_changes(old: Graph, new: Graph, *, old_snapshot: Snapshot | None = N
                     detail=detail,
                     rule_hint=category,
                     other_categories=[c for c, _d in categories if c != category] if index == 0 else [],
+                    behavioral_signals=list(beh_diff.signals) if (beh_diff and index == 0) else [],
+                    boundary_suggestions=list(beh_diff.boundary_suggestions) if (beh_diff and index == 0) else [],
                 )
             )
 

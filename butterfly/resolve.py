@@ -1345,6 +1345,11 @@ class _Builder:
                     self._add_edge(migration_id, column_id, EdgeKind.DEFINES
                                    if statement.kind == "create_table" else EdgeKind.WRITES,
                                    path=entry.rel_path, line=0, method="migration_sql")
+        from .contracts import track_migration_sequence
+
+        self.coverage["migrations"] = track_migration_sequence(
+            [(entry.rel_path, statements) for entry, statements in parsed_migrations]
+        )
         for fact in facts:
             for sql in fact.sql:
                 if not sql.statement.strip():
