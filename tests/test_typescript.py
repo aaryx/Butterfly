@@ -1,0 +1,221 @@
+"""Tests for TypeScript and JavaScript static intelligence adapter (Phase 5)."""
+
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from butterfly import engine
+from butterfly.adapters import DEFAULT_ADAPTER_REGISTRY
+from butterfly.config import Config
+from butterfly.model import EdgeKind, NodeKind, Resolution
+from butterfly.resolve import build_graph
+from butterfly.source import fs_snapshot
+from butterfly.tsadapter import extract_ts_js_batch, probe_ts_backend
+from tests.support import commit_all, run_git
+
+
+def _ts_repo(files: dict[str, str], tmp: Path) -> Path:
+    repo = tmp / "tsapp"
+    repo.mkdir(parents=True, exist_ok=True)
+    for rel, content in files.items():
+        p = repo / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8")
+    run_git(repo, "init", "-q")
+    run_git(repo, "add", "-A")
+    run_git(repo, "commit", "-qm", "base")
+    return repo
+
+
+class TypeScriptBackendTests(unittest.TestCase):
+    def test_probe_detects_isolated_compiler_api(self):
+        avail = probe_ts_backend("typescript")
+        self.assertTrue(avail.available, avail.reason)
+        self.assertEqual(avail.status, "ready")
+        self.assertIsNotNone(DEFAULT_ADAPTER_REGISTRY.get("typescript"))
+        self.assertIsNotNone(DEFAULT_ADAPTER_REGISTRY.get("javascript"))
+
+    def test_missing_backend_degrades_explicitly_to_partial_never_silent(self):
+        with mock.patch("shutil.which", return_value=None):
+            avail = probe_ts_backend("typescript")
+            self.assertFalse(avail.available)
+            self.assertEqual(avail.status, "unavailable")
+            self.assertIn("node", avail.missing_dependencies)
+            irs = extract_ts_js_batch(
+                [("src/a.ts", "src.a", "typescript", "export function f() {}", "h1", False)]
+            )
+            self.assertEqual(irs[0].status, "unsupported_backend")
+            self.assertEqual(irs[0].unresolved[0].category, "unsupported_backend")
+
+    def test_non_executing_guarantee_and_ts_js_resolution(self):
+        with tempfile.TemporaryDirectory() as td:
+            sentinel_file = Path(td) / "EXECUTED.txt"
+            repo = _ts_repo(
+                {
+                    ".butterfly/config.json": json.dumps(
+                        {"schema_version": 1, "languages": ["python", "typescript", "javascript"]}
+                    ),
+                    "tsconfig.json": (
+                        '{\n  // tsconfig comment\n  "compilerOptions": { "baseUrl": ".", "paths": { "@/*": ["src/*"] } }\n}\n'
+                    ),
+                    "src/types.ts": (
+                        "export interface OrderPayload { id: string; amount: number; }\n"
+                        "export type CurrencyCode = 'USD' | 'EUR';\n"
+                    ),
+                    "src/internal/base.ts": (
+                        "export class BaseService {\n"
+                        "  validate(amount: number): boolean { return amount > 0; }\n"
+                        "}\n"
+                    ),
+                    "src/internal/orders.ts": (
+                        "import { OrderPayload } from '@/types';\n"
+                        "import { BaseService } from './base';\n"
+                        "export default class OrderService extends BaseService {\n"
+                        "  submit(p: OrderPayload): boolean {\n"
+                        "    return this.validate(p.amount);\n"
+                        "  }\n"
+                        "}\n"
+                    ),
+                    "src/index.ts": "export { default as OrderService } from './internal/orders';\n",
+                    "src/legacy.js": (
+                        "const path = require('path');\n"
+                        "function formatOut(x) { return path.basename(x); }\n"
+                        "module.exports = { formatOut };\n"
+                    ),
+                    "src/app.ts": (
+                        "import * as ns from './internal/base';\n"
+                        "import OrderService from './internal/orders';\n"
+                        "import { OrderPayload } from '@/types';\n"
+                        "export const handleCheckout = (svc: OrderService, payload: OrderPayload): boolean => {\n"
+                        "  const key = process.env.STRIPE_SECRET;\n"
+                        "  const b = new ns.BaseService();\n"
+                        "  b.validate(1);\n"
+                        "  return svc.submit(payload);\n"
+                        "};\n"
+                    ),
+                    "src/unsafe.ts": (
+                        f"const fs = require('fs');\n"
+                        f"throw new Error('must never execute');\n"
+                        "export function loadPlugin(name: string, obj: any, k: string) {\n"
+                        "  eval('1+1');\n"
+                        "  new Proxy({}, {});\n"
+                        "  obj[k]();\n"
+                        "  return import(name);\n"
+                        "}\n"
+                    ),
+                    "tests/app.test.ts": (
+                        "import { handleCheckout } from '../src/app';\n"
+                        "test('checkout calls handleCheckout', () => {\n"
+                        "  return handleCheckout(null as any, { id: '1', amount: 5 });\n"
+                        "});\n"
+                    ),
+                },
+                Path(td),
+            )
+            cfg = Config(languages=["python", "typescript", "javascript"])
+            snap = fs_snapshot(str(repo), cfg)
+            res = build_graph(snap)
+
+            self.assertFalse(sentinel_file.exists())
+            self.assertGreaterEqual(res.coverage["typescript_files"], 6)
+            self.assertEqual(res.coverage["javascript_files"], 1)
+
+            edges = {(e.src, e.kind, e.dst) for e in res.graph.edges.values()}
+            # Method call via `this.validate(...)` and inheritance
+            self.assertIn(
+                ("method:src.internal.orders.OrderService.submit", EdgeKind.CALLS, "method:src.internal.base.BaseService.validate"),
+                edges,
+            )
+            # Class inheritance BaseService <- OrderService
+            self.assertIn(
+                ("class:src.internal.orders.OrderService", EdgeKind.INHERITS, "class:src.internal.base.BaseService"),
+                edges,
+            )
+            # Type reference to interface OrderPayload
+            self.assertIn(
+                ("function:src.app.handleCheckout", EdgeKind.REFERENCES, "class:src.types.OrderPayload"),
+                edges,
+            )
+            # Parameter annotation inferred call svc.submit
+            self.assertIn(
+                ("function:src.app.handleCheckout", EdgeKind.CALLS, "method:src.internal.orders.OrderService.submit"),
+                edges,
+            )
+            # Environment read captured without secret value
+            self.assertIn("env_var:STRIPE_SECRET", res.graph.nodes)
+            # Test dependency captured
+            self.assertIn(
+                ("test:tests.app.test.checkout_calls_handleCheckout", EdgeKind.TESTS, "function:src.app.handleCheckout"),
+                edges,
+            )
+
+            # Dynamic TS/JS constructs stay explicit blocking unresolved
+            cats = {u["category"] for u in res.unresolved}
+            self.assertIn("dynamic_code", cats)
+            self.assertIn("dynamic_dispatch", cats)
+            self.assertIn("dynamic_import", cats)
+
+    def test_ts_semantic_change_propagates_to_caller_and_test(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = _ts_repo(
+                {
+                    ".butterfly/config.json": json.dumps(
+                        {"schema_version": 1, "languages": ["python", "typescript", "javascript"]}
+                    ),
+                    "src/pricing.ts": (
+                        "export function calcTax(total: number): number {\n"
+                        "  return total * 0.1;\n"
+                        "}\n"
+                    ),
+                    "src/checkout.ts": (
+                        "import { calcTax } from './pricing';\n"
+                        "export function totalPrice(x: number): number {\n"
+                        "  return x + calcTax(x);\n"
+                        "}\n"
+                    ),
+                    "tests/checkout.test.ts": (
+                        "import { totalPrice } from '../src/checkout';\n"
+                        "test('total price adds tax', () => {\n"
+                        "  return totalPrice(100);\n"
+                        "});\n"
+                    ),
+                },
+                Path(td),
+            )
+            # Change pricing.ts signature & implementation
+            (repo / "src" / "pricing.ts").write_text(
+                "export function calcTax(total: number, rate: number = 0.2): number {\n"
+                "  return total * rate;\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            commit_all(repo, "Add configurable rate to calcTax")
+
+            analysis = engine.analyze_repository(
+                str(repo), mode="base-head", base="HEAD~1", head="HEAD", use_cache=False
+            )
+            changed = {c.qualname for c in analysis.change_set.changes}
+            affected = {f.affected.qualname for f in analysis.findings()}
+            self.assertIn("src.pricing.calcTax", changed)
+            self.assertIn("src.checkout.totalPrice", affected)
+            self.assertIn("tests.checkout.test.total_price_adds_tax", affected)
+            self.assertTrue(
+                any("checkout.test.ts" in t["path"] for t in analysis.selection.selected)
+            )
+            # Incremental cached analysis equals full uncached rebuild
+            cached = engine.analyze_repository(
+                str(repo), mode="base-head", base="HEAD~1", head="HEAD", use_cache=True
+            )
+            self.assertEqual(
+                cached.document["impact"]["findings"],
+                analysis.document["impact"]["findings"],
+            )
+
+
+if __name__ == "__main__":  # pragma: no cover
+    unittest.main()

@@ -147,6 +147,7 @@ class CallFact:
     receiver_call: list[str] = field(default_factory=list)
     conditional_targets: list[dict[str, Any]] = field(default_factory=list)
     kw_strings: dict[str, str] = field(default_factory=dict)
+    http_hint: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -210,6 +211,7 @@ class FileFacts:
     language: str = "python"
     exports: list[dict[str, Any]] = field(default_factory=list)
     unresolved: list[dict[str, Any]] = field(default_factory=list)
+    type_refs: list[dict[str, Any]] = field(default_factory=list)
     service_metadata: dict[str, str] = field(default_factory=dict)
 
 

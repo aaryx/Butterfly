@@ -60,7 +60,7 @@ LANGUAGE_BY_EXTENSION = {
 #: Extensions we can see but do not analyse yet: counted and reported.
 KNOWN_UNANALYSED = {
     ".md", ".rst", ".txt", ".html", ".css", ".scss", ".js", ".mjs", ".cjs",
-    ".ts", ".tsx", ".jsx", ".go", ".rs", ".java", ".kt", ".rb", ".php", ".cs",
+    ".ts", ".tsx", ".mts", ".cts", ".jsx", ".go", ".rs", ".java", ".kt", ".rb", ".php", ".cs",
     ".c", ".h", ".cpp", ".hpp", ".swift", ".sh", ".bash", ".ps1", ".proto",
     ".graphql", ".tf", ".dockerfile", ".lock", ".csv", ".xml", ".svg",
 }
@@ -245,6 +245,12 @@ def classify(rel_path: str, data: bytes | None, *, size: int | None = None,
     """Classify one file from its bytes. Shared by filesystem and Git snapshots."""
     actual_size = len(data) if data is not None and size is None else (size or 0)
     language = detect_language(rel_path)
+    if language in ("unsupported:ts", "unsupported:tsx", "unsupported:mts", "unsupported:cts"):
+        if "typescript" in getattr(config, "languages", ()):
+            language = "typescript"
+    elif language in ("unsupported:js", "unsupported:jsx", "unsupported:mjs", "unsupported:cjs"):
+        if "javascript" in getattr(config, "languages", ()):
+            language = "javascript"
     if language is None:
         return DiscoveredFile(rel_path, actual_size, None, None, "unsupported",
                               "unrecognised file type")
@@ -258,7 +264,7 @@ def classify(rel_path: str, data: bytes | None, *, size: int | None = None,
         return DiscoveredFile(rel_path, actual_size, None, language, "unreadable",
                               "content unavailable")
     if language not in ("sql", "config-json", "config-toml", "config-yaml", "config-ini", "env",
-                        "python"):
+                        "python", "typescript", "javascript"):
         return DiscoveredFile(rel_path, actual_size, None, language, "unsupported",
                               "no adapter for language")
     if b"\x00" in data[:8192]:

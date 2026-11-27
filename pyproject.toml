@@ -45,6 +45,9 @@ build-backend = "setuptools.build_meta"
 packages = ["butterfly"]
 include-package-data = false
 
+[tool.setuptools.package-data]
+butterfly = ["_ts_extractor.cjs"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"

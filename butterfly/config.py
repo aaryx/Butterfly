@@ -113,11 +113,11 @@ class Config:
         languages = data.get("languages", ["python"])
         if not isinstance(languages, list) or not all(isinstance(lang, str) for lang in languages):
             raise ConfigError("languages must be a list of strings")
-        unknown_langs = sorted(set(languages) - {"python"})
+        unknown_langs = sorted(set(languages) - {"python", "typescript", "javascript"})
         if unknown_langs:
             raise ConfigError(
                 f"unsupported language(s) requested: {', '.join(unknown_langs)}",
-                hint="currently supported: python",
+                hint="currently supported: python, typescript, javascript",
             )
         for raw_root in roots:
             normalised = raw_root.replace("\\", "/")

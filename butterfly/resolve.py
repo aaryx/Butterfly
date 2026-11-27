@@ -50,6 +50,14 @@ from .source import Snapshot
 from .util import sanitize, short_hash, to_posix
 
 BUILTIN_NAMES = frozenset(dir(builtins))
+JS_BUILTIN_NAMES = frozenset({
+    "console", "Math", "JSON", "Promise", "Array", "Object", "Map", "Set", "WeakMap", "WeakSet",
+    "Error", "TypeError", "RangeError", "SyntaxError", "Date", "Number", "String", "Boolean",
+    "Symbol", "BigInt", "RegExp", "URL", "URLSearchParams", "Buffer", "process", "fetch",
+    "Headers", "Request", "Response", "AbortController", "parseInt", "parseFloat", "isNaN",
+    "isFinite", "encodeURIComponent", "decodeURIComponent", "encodeURI", "decodeURI",
+    "setTimeout", "clearTimeout", "setInterval", "clearInterval", "queueMicrotask",
+})
 CONFIG_ROOTS = frozenset({"settings", "config", "cfg", "CONFIG", "app_settings", "Settings"})
 
 #: Kinds whose names live in a global namespace and merge across files.
@@ -76,7 +84,10 @@ _NODE_KIND_BY_SYMBOL = {
     "function": NodeKind.FUNCTION,
     "method": NodeKind.METHOD,
     "class": NodeKind.CLASS,
+    "interface": NodeKind.CLASS,
     "constant": NodeKind.CONSTANT,
+    "type_alias": NodeKind.CONSTANT,
+    "namespace": NodeKind.MODULE,
     "test": NodeKind.TEST,
 }
 
@@ -262,13 +273,14 @@ class _Builder:
     # ------------------------------------------------------------------
     def build(self) -> BuildResult:
         self._create_repository_node()
-        facts = self._extract_python()
+        facts = self._extract_python() + self._extract_ts_js()
         self._create_modules(facts)
         self._create_symbols()
         self._resolve_imports()
         self._resolve_bases()
         self._create_endpoints()
         self._apply_openapi()
+        self._resolve_type_refs(facts)
         self._resolve_calls(facts)
         self._resolve_reads(facts)
         self._apply_env_reads(facts)
@@ -321,6 +333,85 @@ class _Builder:
                 )
         return facts
 
+    def _extract_ts_js(self) -> list[FileFacts]:
+        ts_entries = [
+            e for e in self.snapshot.analysed()
+            if e.language in ("typescript", "javascript")
+        ]
+        if not ts_entries:
+            return []
+        from .adapters import ir_to_file_facts
+        from .tsadapter import _parse_tsconfig_from_snapshot, extract_ts_js_batch, ts_module_name_for
+
+        context_files: dict[str, str] = {}
+        seen: dict[str, str] = {}
+        targets: list[tuple[str, str, str, str, str, bool]] = []
+        for entry in sorted(ts_entries, key=lambda e: e.rel_path):
+            text = self.snapshot.text(entry.rel_path)
+            context_files[entry.rel_path] = text
+            mod_name, is_pkg = ts_module_name_for(entry.rel_path)
+            mod_name = mod_name or entry.rel_path
+            holder = seen.get(mod_name)
+            if holder is not None:
+                renamed = f"{mod_name}#{short_hash(entry.rel_path, 8)}"
+                self.diagnostics.append(
+                    {
+                        "code": "W_MODULE_NAME_COLLISION",
+                        "message": "two modules map to the same name; disambiguated second",
+                        "module": mod_name,
+                        "kept": holder,
+                        "renamed": entry.rel_path,
+                        "new_module": renamed,
+                    }
+                )
+                mod_name = renamed
+            seen.setdefault(mod_name, entry.rel_path)
+            targets.append((
+                entry.rel_path,
+                mod_name,
+                entry.language or "typescript",
+                text,
+                entry.content_hash or "",
+                is_pkg,
+            ))
+
+        tsconfig = _parse_tsconfig_from_snapshot(self.snapshot)
+        ir_modules = extract_ts_js_batch(targets, context_files=context_files, tsconfig=tsconfig)
+        facts: list[FileFacts] = []
+        backend_warned = False
+        for ir in ir_modules:
+            fact = ir_to_file_facts(ir)
+            facts.append(fact)
+            if fact.status == "unsupported_backend" and not backend_warned:
+                backend_warned = True
+                self.diagnostics.append(
+                    {
+                        "code": "TS_BACKEND_UNAVAILABLE",
+                        "message": fact.error or "TypeScript backend unavailable",
+                        "path": fact.path,
+                    }
+                )
+            if fact.status != "ok":
+                self.parse_errors.append(
+                    {
+                        "path": fact.path,
+                        "error": fact.error,
+                        "impact": "TS/JS file could not be fully analyzed; dependencies are unknown",
+                    }
+                )
+            for u in fact.unresolved:
+                self._record_unresolved(
+                    path=u.get("path", fact.path),
+                    line=int(u.get("line", 0)),
+                    expression=u.get("expression", ""),
+                    category=u.get("category", "unknown"),
+                    reason=u.get("reason", "dynamic TS/JS construct"),
+                    enclosing=u.get("enclosing", fact.module),
+                    candidates=u.get("candidates") or (),
+                    blocking=bool(u.get("blocking", True)),
+                )
+        return facts
+
     def _assign_module_names(self, entries: list[Any]) -> dict[str, str]:
         init_dirs = {
             e.rel_path.rsplit("/", 1)[0]
@@ -354,8 +445,9 @@ class _Builder:
     # -- modules and symbols --------------------------------------------
     def _create_modules(self, facts: list[FileFacts]) -> None:
         for fact in facts:
+            lang = getattr(fact, "language", "python") or "python"
             node_id = self._add_node(NodeKind.MODULE, fact.module, fact.path, 1,
-                                     meta={"language": "python", "is_package": fact.is_package,
+                                     meta={"language": lang, "is_package": fact.is_package,
                                            "is_test_file": fact.is_test_file})
             self.modules[fact.module] = ModuleInfo(
                 name=fact.module,
@@ -516,15 +608,41 @@ class _Builder:
                                    method=EXTERNAL_IMPORT_METHOD)
                 for name, alias in import_fact.names:
                     if name == "*":
-                        self._record_unresolved(
-                            path=module.path, line=import_fact.lineno,
-                            expression=f"from {target_module} import *",
-                            category="star_import",
-                            reason="wildcard import hides imported names",
-                            enclosing=module.name,
-                        )
+                        if alias:
+                            # TypeScript/JS `import * as ns from './mod'`
+                            if target_info is not None:
+                                module.bindings[alias] = Binding("module", target_info.name)
+                            else:
+                                module.bindings[alias] = Binding("external", target_module)
+                        elif any(
+                            exp.get("name") == "*" and exp.get("is_reexport")
+                            for exp in module.facts.exports
+                        ) and target_info is not None:
+                            for sym_name in target_info.top_symbols:
+                                module.bindings.setdefault(
+                                    sym_name, Binding("symbol", f"{target_info.name}.{sym_name}")
+                                )
+                        else:
+                            self._record_unresolved(
+                                path=module.path, line=import_fact.lineno,
+                                expression=f"from {target_module} import *",
+                                category="star_import",
+                                reason="wildcard import hides imported names",
+                                enclosing=module.name,
+                            )
                         continue
                     binding_name = alias or name
+                    if name == "default" and target_info is not None:
+                        default_targets = [
+                            exp.get("target")
+                            for exp in target_info.facts.exports
+                            if exp.get("is_default") and exp.get("target")
+                        ]
+                        if default_targets and default_targets[0] in target_info.top_symbols:
+                            module.bindings[binding_name] = Binding(
+                                "symbol", f"{target_info.name}.{default_targets[0]}"
+                            )
+                            continue
                     if target_info is not None and name in target_info.top_symbols:
                         module.bindings[binding_name] = Binding(
                             "symbol", f"{target_info.name}.{name}")
@@ -582,6 +700,10 @@ class _Builder:
             info = self.modules.get(current_mod)
             if info is None:
                 return None
+            if current_name == "default":
+                defaults = [e.get("target") for e in info.facts.exports if e.get("is_default") and e.get("target")]
+                if defaults and defaults[0] in info.top_symbols:
+                    return Binding("symbol", f"{info.name}.{defaults[0]}")
             if current_name in info.top_symbols:
                 return Binding("symbol", f"{info.name}.{current_name}")
             submodule = f"{current_mod}.{current_name}"
@@ -710,6 +832,78 @@ class _Builder:
                 self.coverage.setdefault("openapi_operations", 0)
                 self.coverage["openapi_operations"] += 1
 
+    # -- type references & calls ----------------------------------------
+    def _resolve_type_refs(self, facts: list[FileFacts]) -> None:
+        for fact in facts:
+            module = self.modules.get(fact.module)
+            if module is None:
+                continue
+            for tref in getattr(fact, "type_refs", []):
+                type_name = tref.get("type_name", "")
+                enclosing = tref.get("enclosing", fact.module)
+                lineno = int(tref.get("lineno", 0))
+                if not type_name:
+                    continue
+                src = self._src_node(fact, enclosing)
+                target_id = module.top_symbols.get(type_name)
+                if target_id is None:
+                    binding = module.bindings.get(type_name)
+                    if binding and binding.kind == "symbol":
+                        target_id = self._by_qualname.get(binding.target)
+                if target_id and target_id != src:
+                    self._add_edge(
+                        src,
+                        target_id,
+                        EdgeKind.REFERENCES,
+                        path=fact.path,
+                        line=lineno,
+                        method="type_annotation_reference",
+                    )
+
+    def _resolve_ts_http_call(
+        self, call: CallFact, fact: FileFacts, src: str
+    ) -> str | None:
+        hint = getattr(call, "http_hint", None) or {}
+        if not hint:
+            return None
+        if hint.get("dynamic"):
+            self._record_unresolved(
+                path=fact.path,
+                line=call.lineno,
+                expression=self._format_call_expr(call.parts),
+                category="dynamic_api_consumer",
+                reason="HTTP client URL is non-literal (e.g. template interpolation); consumer target unknown",
+                enclosing=call.enclosing,
+                blocking=True,
+            )
+            return "unresolved"
+        url = str(hint.get("url") or "")
+        method = str(hint.get("method") or "GET").upper()
+        if not url:
+            return None
+        path = _path_of(url)
+        matched = False
+        for nid, node in self.graph.nodes.items():
+            if node.kind is not NodeKind.ENDPOINT:
+                continue
+            ep_method, _, ep_path = node.qualname.partition(" ")
+            if ep_path == path and (method == "REQUEST" or ep_method == method or ep_method == "ANY"):
+                self._add_edge(
+                    src,
+                    nid,
+                    EdgeKind.CONSUMES_API,
+                    path=fact.path,
+                    line=call.lineno,
+                    resolution=Resolution.INFERRED,
+                    confidence=Confidence.HEURISTIC,
+                    method="literal_url_match",
+                    note="matched by literal TS/JS URL path; runtime routing may differ",
+                )
+                matched = True
+        if matched:
+            return "resolved"
+        return None
+
     # -- calls ----------------------------------------------------------
     def _resolve_calls(self, facts: list[FileFacts]) -> None:
         attempted = 0
@@ -726,6 +920,8 @@ class _Builder:
                 attempted += 1
                 src = self._src_node(fact, call.enclosing)
                 fw_status = self._handle_framework_call(call, fact, module, src, "call")
+                if fw_status is None and getattr(call, "http_hint", None):
+                    fw_status = self._resolve_ts_http_call(call, fact, src)
                 if fw_status == "resolved":
                     resolved += 1
                     continue
@@ -1147,6 +1343,10 @@ class _Builder:
             return Candidate(None, "unresolved", "empty_name")
         module = self.modules.get(module_name)
         root = parts[0]
+        if root == "this" and enclosing_class:
+            return self._resolve_instance_chain(enclosing_class, parts[1:], module_name=module_name)
+        if root == "super" and enclosing_class and len(parts) >= 2:
+            return self._resolve_super_chain(enclosing_class, parts[1:])
         if root == "__super__" and enclosing_class:
             return self._resolve_super_chain(enclosing_class, parts[1:])
         if root == "__super_explicit__" and enclosing_class and len(parts) >= 2:
@@ -1192,6 +1392,8 @@ class _Builder:
             return Candidate(None, "unresolved", "unresolved_import_symbol")
         if name in BUILTIN_NAMES:
             return Candidate(None, "builtin")
+        if module and module.facts.language in ("typescript", "javascript") and name in JS_BUILTIN_NAMES:
+            return Candidate(None, "builtin")
         return Candidate(None, "unresolved", "unknown_name",
                          candidates=self._candidates(name))
 
@@ -1223,6 +1425,8 @@ class _Builder:
             if binding.kind == "external":
                 return Candidate(None, "external")
             return Candidate(None, "unresolved", "unresolved_import_symbol")
+        if module and module.facts.language in ("typescript", "javascript") and root in JS_BUILTIN_NAMES:
+            return Candidate(None, "builtin")
         return Candidate(None, "unknown_base", candidates=self._candidates(parts[-1]))
 
     def _resolve_module_chain(self, module_name: str, rest: list[str]) -> Candidate:
@@ -1708,7 +1912,9 @@ class _Builder:
         unresolved_calls = max(0, attempted - resolved_calls)
         self.coverage.update(
             {
-                "python_files": len(facts),
+                "python_files": sum(1 for f in facts if getattr(f, "language", "python") == "python"),
+                "typescript_files": sum(1 for f in facts if getattr(f, "language", "") == "typescript"),
+                "javascript_files": sum(1 for f in facts if getattr(f, "language", "") == "javascript"),
                 "parsed_ok": sum(1 for f in facts if f.status == "ok"),
                 "parse_failed": sum(1 for f in facts if f.status != "ok"),
                 "files_classification": dict(sorted(self.snapshot.stats.items())),

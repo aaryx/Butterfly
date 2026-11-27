@@ -300,6 +300,7 @@ def facts_from_dict(data: dict[str, Any]) -> FileFacts:
     facts.language = str(data.get("language") or "python")
     facts.exports = [dict(item) for item in data.get("exports", [])]
     facts.unresolved = [dict(item) for item in data.get("unresolved", [])]
+    facts.type_refs = [dict(item) for item in data.get("type_refs", [])]
     facts.service_metadata = dict(data.get("service_metadata") or {})
     return facts
 

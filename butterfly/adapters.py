@@ -299,6 +299,7 @@ def ir_from_python_facts(facts: FileFacts) -> IRModule:
             receiver_call=list(c.receiver_call),
             conditional_targets=list(c.conditional_targets),
             kw_strings=dict(c.kw_strings),
+            http_hint=dict(getattr(c, "http_hint", {})),
         )
         for c in facts.calls
     ]
@@ -367,6 +368,7 @@ def ir_to_file_facts(ir: IRModule) -> FileFacts:
         language=ir.language,
         exports=[asdict(e) for e in ir.exports],
         unresolved=[asdict(u) for u in ir.unresolved],
+        type_refs=[asdict(t) for t in ir.type_refs],
         service_metadata=dict(ir.service_metadata),
     )
     facts.symbols = [
@@ -412,6 +414,7 @@ def ir_to_file_facts(ir: IRModule) -> FileFacts:
             receiver_call=list(c.receiver_call),
             conditional_targets=list(c.conditional_targets),
             kw_strings=dict(c.kw_strings),
+            http_hint=dict(c.http_hint),
         )
         for c in ir.calls
     ]
@@ -598,8 +601,12 @@ class AdapterRegistry:
 
 def build_default_registry() -> AdapterRegistry:
     """Construct registry of built-in adapters and honest optional probes."""
+    from .tsadapter import JavaScriptAdapter, TypeScriptAdapter
+
     reg = AdapterRegistry()
     reg.register(PythonAdapter())
+    reg.register(TypeScriptAdapter())
+    reg.register(JavaScriptAdapter())
     for lang, exts, parser, rels, lims in (
         (
             "sql",
