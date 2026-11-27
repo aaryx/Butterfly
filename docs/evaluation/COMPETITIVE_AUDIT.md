@@ -2,7 +2,7 @@
 
 Evidence-backed positioning comparing Butterfly against related categories of developer tools, strictly reflecting measured local capabilities without overclaiming.
 
-| Dimension | Butterfly (`0.1.0`) | Generic Static SAST / Linters (`semgrep`, `ruff`, `eslint`) | Monorepo Task Runners (`nx`, `turborepo`) | Full Semantic Indexers / Compiler Services (`scip`, `CodeQL`, `tsserver`) |
+| Dimension | Butterfly (`0.5.0b1`) | Generic Static SAST / Linters (`semgrep`, `ruff`, `eslint`) | Monorepo Task Runners (`nx`, `turborepo`) | Full Semantic Indexers / Compiler Services (`scip`, `CodeQL`, `tsserver`) |
 |---|---|---|---|---|
 | **Primary Question Answered** | *"If I change symbol/API/event/schema X, what breaks locally & across repos, and which tests & approvals are required?"* | Syntax, style, bug patterns per file | File-to-package affected target DAGs | IDE jump-to-definition or deep interprocedural security dataflow |
 | **Zero-Execution Static Guarantee** | **Yes** (Python AST + isolated non-executing TypeScript Compiler API + SQL/OpenAPI parsers) | Yes | Build scripts often execute plugins/tasks | `CodeQL` builds often compile target repo |

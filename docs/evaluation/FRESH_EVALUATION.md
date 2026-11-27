@@ -33,6 +33,8 @@ Command run:
 | **TypeScript / JS** (`ky`, `ufo`, `immer`, `ofetch`, `marked`) | 286 | 196 | 7 | 7 | 83 | **0.9655** | **0.9655** | **0.9655** | 0.9755 | **0 / 50** |
 | **Overall** | **555** | **370** | **13** | **23** | **162** | **0.9661** | **0.9415** | **0.9536** | **0.9586** | **0 / 89** |
 
+> *Counting note:* `TP + FP + FN + TN` (`568` overall vs `555` sites) exceeds `Sites` by `13` because `eval_fresh.py` increments both `FP` and `FN` when an `internal` call resolves to a wrong internal target rather than remaining unresolved.
+
 Per-repository breakdown (`benchmarks/eval_fresh.py --sites-only --json`):
 
 - `immer`: `65` sites (`45` internal, `20` non-internal) -> Precision `1.0000`, Recall `1.0000`, F1 `1.0000`, `unkFP = 0/10`

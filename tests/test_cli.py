@@ -15,7 +15,7 @@ class BasicCommands(TempRepoCase):
     def test_version(self):
         result = cli(self.repo, "version")
         self.assertEqual(result.returncode, 0)
-        self.assertRegex(result.stdout.strip(), r"^butterfly \d+\.\d+\.\d+$")
+        self.assertRegex(result.stdout.strip(), r"^butterfly \d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?$")
 
     def test_doctor(self):
         result = cli(self.repo, "doctor")

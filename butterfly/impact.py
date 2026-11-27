@@ -84,7 +84,7 @@ RULES: dict[str, tuple[str, str, tuple[EdgeKind, ...]]] = {
     "schema_object_removed": (
         "old",
         "R7-SCHEMA-READERS",
-        (EdgeKind.READS, EdgeKind.WRITES, EdgeKind.REFERENCES, EdgeKind.DEFINES,
+        (EdgeKind.READS, EdgeKind.WRITES, EdgeKind.REFERENCES,
          EdgeKind.TESTS, EdgeKind.DEPENDS_ON),
     ),
     "config_declaration_removed": (

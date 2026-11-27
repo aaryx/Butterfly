@@ -833,10 +833,36 @@ def analyze_workspace(
                     "message": sanitize(str(u.get("reason") or "unresolved reference"), 160),
                 })
 
+        for perr in getattr(new_b, "parse_errors", []) or []:
+            limitations.append({
+                "code": "PARSE_ERRORS",
+                "severity": "blocking",
+                "repo": spec.repo_id,
+                "message": sanitize(f"parse error in {spec.repo_id}/{perr.get('path', '')}", 160),
+            })
+
+        unsupported_cnt = sum(
+            1 for ent in new_snap.entries
+            if ent.classification == "unsupported"
+            and os.path.splitext(ent.rel_path)[1].lstrip(".").lower() in {
+                "c", "cc", "cpp", "cs", "go", "java", "kt", "kts", "php", "rb", "rs", "scala", "swift"
+            }
+        )
+        if unsupported_cnt:
+            limitations.append({
+                "code": "UNSUPPORTED_LANGUAGES",
+                "severity": "blocking",
+                "repo": spec.repo_id,
+                "count": unsupported_cnt,
+                "message": f"{unsupported_cnt} unsupported code file(s) in {spec.repo_id}",
+            })
+
         repo_summaries.append({
             "id": spec.repo_id,
             "present": True,
             "head_sha": getattr(comparison, "head_commit", "") or "",
+            "old_snapshot_id": old_snap.snapshot_id,
+            "new_snapshot_id": new_snap.snapshot_id,
             "nodes": len(new_b.graph.nodes),
             "edges": len(new_b.graph.edges),
             "changes": len(cs.changes),
@@ -854,6 +880,7 @@ def analyze_workspace(
         old_mods,
         [],
     )
+    prior_unres_count = len(ws_unresolved)
     bridges_new, resolved_http_sites = _wire_cross_repo_bridges(
         new_fed,
         manifest,
@@ -865,8 +892,15 @@ def analyze_workspace(
         new_mods,
         ws_unresolved,
     )
+    for new_u in ws_unresolved[prior_unres_count:]:
+        if new_u.get("blocking", True):
+            limitations.append({
+                "code": str(new_u.get("category") or "WORKSPACE_AMBIGUITY").upper(),
+                "severity": "blocking",
+                "repo": str(new_u.get("path", "")).split("/", 1)[0],
+                "message": sanitize(str(new_u.get("reason") or "cross-repo ambiguity"), 160),
+            })
     if resolved_http_sites:
-        resolved_full_paths = {f"{r}/{p}" for r, p, _ln in resolved_http_sites}
         ws_unresolved = [
             u for u in ws_unresolved
             if not (
@@ -875,14 +909,19 @@ def analyze_workspace(
                 in resolved_http_sites
             )
         ]
-        limitations = [
-            lim for lim in limitations
-            if not (
-                lim.get("code") == "REPO_UNRESOLVED"
-                and "no declared operation matches" in lim.get("message", "")
-                and any(lim.get("repo") == r for r in {x[0] for x in resolved_http_sites})
-            )
-        ]
+        still_unmatched_repos = {
+            u.get("repo_id") for u in ws_unresolved if u.get("category") == "unmatched_api_consumer"
+        }
+        bridged_clean_repos = {x[0] for x in resolved_http_sites} - still_unmatched_repos
+        if bridged_clean_repos:
+            limitations = [
+                lim for lim in limitations
+                if not (
+                    lim.get("code") == "REPO_UNRESOLVED"
+                    and "no declared operation matches" in lim.get("message", "")
+                    and lim.get("repo") in bridged_clean_repos
+                )
+            ]
     old_fed.finalize()
     new_fed.finalize()
 
@@ -894,6 +933,12 @@ def analyze_workspace(
         max_nodes=max_nodes,
         max_findings=max_findings,
     )
+    if report.truncated or fed_changes.truncated:
+        limitations.append({
+            "code": "ANALYSIS_TRUNCATED",
+            "severity": "blocking",
+            "message": "workspace change set or impact traversal reached configured bounds",
+        })
     selection = select_tests(report, fed_changes)
     selection = apply_uncertainty(selection, ws_unresolved)
 

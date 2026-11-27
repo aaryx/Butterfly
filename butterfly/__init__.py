@@ -10,7 +10,7 @@ as unresolved, never silently treated as safe or as a confirmed dependency.
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.5.0b1"
 
 #: Version of the graph/analysis serialisation contract. Bumped whenever the
 #: persisted or emitted shape changes incompatibly.

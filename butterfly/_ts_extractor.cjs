@@ -35,7 +35,6 @@ function loadTs() {
     candidates.push(envRoot);
   }
   candidates.push(
-    path.join(process.cwd(), ".butterfly-backends", "ts", "node_modules", "typescript"),
     path.join(os.homedir(), ".butterfly", "backends", "ts", "node_modules", "typescript"),
     path.resolve(__dirname, "..", ".butterfly-backends", "ts", "node_modules", "typescript"),
     path.resolve(__dirname, "node_modules", "typescript")
@@ -45,7 +44,7 @@ function loadTs() {
       return require(modPath);
     }
   }
-  return require("typescript");
+  throw new Error("isolated TypeScript Compiler API package not found");
 }
 
 function sha16(text) {

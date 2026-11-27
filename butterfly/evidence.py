@@ -407,8 +407,8 @@ def _parse_native(
         records.append(
             EvidenceRecord(
                 kind=kind,
-                src=sanitize(str(item.get("src") or ""), 200),
-                dst=sanitize(str(item.get("dst") or ""), 200),
+                src=sanitize(redact_secrets(str(item.get("src") or "")), 200),
+                dst=sanitize(redact_secrets(str(item.get("dst") or "")), 200),
                 file=file_norm,
                 line=max(0, _as_int(item.get("line"), field="line", default=0)),
                 lines=lines[:5000],
@@ -416,7 +416,7 @@ def _parse_native(
                 test_file=test_norm,
                 service=sanitize(str(item.get("service") or ""), 120),
                 target_service=sanitize(str(item.get("target_service") or ""), 120),
-                endpoint=sanitize(str(item.get("endpoint") or ""), 200),
+                endpoint=sanitize(redact_secrets(str(item.get("endpoint") or "")), 200),
                 protocol=sanitize(str(item.get("protocol") or ""), 40),
                 count=max(1, _as_int(item.get("count"), field="count", default=1)),
                 attributes=_sanitize_attributes(item.get("attributes")),
@@ -478,25 +478,25 @@ def _parse_otel(
         svc = sanitize(str(attrs.get("service.name") or svc_default or ""), 120)
         peer_svc = sanitize(str(attrs.get("peer.service") or attrs.get("server.address") or ""), 120)
         method = sanitize(str(attrs.get("http.request.method") or attrs.get("http.method") or ""), 16).upper()
-        route = sanitize(str(attrs.get("http.route") or attrs.get("url.path") or attrs.get("http.target") or ""), 200)
+        route = sanitize(redact_secrets(str(attrs.get("http.route") or attrs.get("url.path") or attrs.get("http.target") or "")), 200)
         filepath_raw = str(attrs.get("code.filepath") or "")
         file_norm = ""
         if filepath_raw:
             file_norm, ok = normalize_repo_path(filepath_raw, repo_root)
             if not ok:
                 diagnostics.append(f"unmapped OTel code.filepath: {sanitize(filepath_raw, 120)}")
-        lineno = int(attrs.get("code.lineno") or 0)
+        lineno = max(0, _as_int(attrs.get("code.lineno"), field="code.lineno", default=0))
         code_ns = sanitize(str(attrs.get("code.namespace") or ""), 120)
         code_fn = sanitize(str(attrs.get("code.function") or ""), 120)
         callee_sym = f"{code_ns}.{code_fn}".strip(".") if code_fn else ""
 
         if svc and peer_svc:
-            endpoint = f"{method} {route}".strip() if (method and route) else route
+            endpoint = redact_secrets(f"{method} {route}".strip() if (method and route) else route)
             records.append(
                 EvidenceRecord(
                     kind="endpoint_call" if endpoint else "service_dep",
-                    src=svc,
-                    dst=endpoint or peer_svc,
+                    src=redact_secrets(svc),
+                    dst=endpoint or redact_secrets(peer_svc),
                     service=svc,
                     target_service=peer_svc,
                     endpoint=endpoint,
@@ -737,9 +737,9 @@ def _parse_service_deps(
     for item in items:
         if not isinstance(item, dict):
             raise EvidenceError("service-deps item must be an object", code="E_EVIDENCE_SCHEMA")
-        src = sanitize(str(item.get("caller") or item.get("src") or item.get("source") or ""), 120)
-        dst = sanitize(str(item.get("callee") or item.get("dst") or item.get("target") or ""), 120)
-        endpoint = sanitize(str(item.get("endpoint") or ""), 200)
+        src = sanitize(redact_secrets(str(item.get("caller") or item.get("src") or item.get("source") or "")), 120)
+        dst = sanitize(redact_secrets(str(item.get("callee") or item.get("dst") or item.get("target") or "")), 120)
+        endpoint = sanitize(redact_secrets(str(item.get("endpoint") or "")), 200)
         if not src or not (dst or endpoint):
             diagnostics.append("skipped incomplete service-deps record missing caller or callee")
             continue

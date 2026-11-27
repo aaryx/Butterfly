@@ -245,8 +245,8 @@ MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         "M30", "butterfly/util.py",
         "Skip secret redaction in `redact_secrets`",
-        'scrubbed = _SECRET_ASSIGN_RE.sub(r"\\1\\2[REDACTED]\\2", text)',
-        "scrubbed = text",
+        'scrubbed = _SECRET_ASSIGN_RE.sub(r"\\1\\2[REDACTED]\\2", scrubbed)',
+        "scrubbed = scrubbed",
         ("tests.test_compare_slice", "tests.test_security"),
     ),
     Mutant(

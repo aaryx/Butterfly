@@ -150,7 +150,6 @@ def _worker_path() -> Path:
 def _find_typescript_package() -> Path | None:
     root = Path(__file__).resolve().parent.parent
     candidates = [
-        Path.cwd() / ".butterfly-backends" / "ts" / "node_modules" / "typescript" / "package.json",
         Path.home() / ".butterfly" / "backends" / "ts" / "node_modules" / "typescript" / "package.json",
         root / ".butterfly-backends" / "ts" / "node_modules" / "typescript" / "package.json",
         Path(__file__).resolve().parent / "node_modules" / "typescript" / "package.json",

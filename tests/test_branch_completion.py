@@ -594,5 +594,159 @@ class PyExtractResolveAndCliEdgeBranchTests(TempRepoCase):
         self.assertTrue(len(sl["source_snippets"]) >= 1)
 
 
+class StoreFailureFusionConflictAndResolveBranchTests(TempRepoCase):
+    def test_store_closed_and_mid_flight_db_errors_plus_fusion_service_conflict(self) -> None:
+        from butterfly.errors import CacheError
+        from butterfly.evidence import parse_evidence_text
+        from butterfly.impact import ImpactReport
+        from butterfly.pyextract import FileFacts
+        from butterfly.store import FactCache, cache_status, clear
+
+        with tempfile.TemporaryDirectory() as td:
+            rdir = Path(td)
+            self.assertFalse(cache_status(str(rdir), config_fingerprint="fp")["exists"])
+
+            fc = FactCache(str(rdir), config_fingerprint="fp")
+            ff = FileFacts(path="a.py", module="a", status="ok", content_hash="h1")
+            fc.put(ff)  # non-batch commit path
+            self.assertEqual(fc.prune({"a.py"}), 0)
+            self.assertIsNotNone(fc.get("a.py", "h1"))
+
+            # Drop file_facts mid-session to force DatabaseError paths cleanly
+            assert fc._connection is not None
+            fc._connection.execute("DROP TABLE file_facts")
+            fc._connection.commit()
+            self.assertIsNone(fc.get("a.py", "h1"))
+            fc.put(ff)
+            fc.begin_batch()
+            fc.commit_batch()
+            self.assertEqual(fc.prune(set()), 0)
+            st_bad = fc.status()
+            self.assertIsNone(st_bad["entries"])
+            self.assertTrue(any(d["code"] == "W_CACHE_WRITE_FAILED" for d in fc.diagnostics))
+
+            fc.close()
+            self.assertIsNone(fc.get("a.py", "h1"))
+            fc.put(ff)
+            self.assertEqual(fc.prune(set()), 0)
+            fc.commit_batch()
+
+            with mock.patch("os.path.basename", side_effect=lambda p: "wrong" if p.endswith("cache.sqlite3") else ".butterfly"):
+                with self.assertRaises(CacheError):
+                    clear(str(rdir))
+
+        # Evidence bad contexts + file hashes + Fusion service_endpoint_owner_mismatch
+        g = Graph("s_end")
+        ep = Node(
+            "ep:orders::POST /orders",
+            NodeKind.ENDPOINT,
+            "POST /orders",
+            "orders::POST /orders",
+            Location("orders/api.py", 4),
+            meta={"service": "orders"},
+        )
+        fn = Node(
+            "fn:orders::api.create",
+            NodeKind.FUNCTION,
+            "create",
+            "orders::api.create",
+            Location("orders/api.py", 5),
+            meta={"service": "orders"},
+        )
+        caller = Node("fn:gw::web.post", NodeKind.FUNCTION, "post", "gw::web.post", Location("gw/web.py", 2), meta={"service": "gw"})
+        g.add_node(ep)
+        g.add_node(fn)
+        g.add_node(caller)
+        g.add_edge(Edge(fn.id, ep.id, EdgeKind.EXPOSES_API, method="route", resolution=Resolution.RESOLVED, confidence=Confidence.STATIC))
+        g.add_edge(Edge(caller.id, fn.id, EdgeKind.CALLS, method="direct", resolution=Resolution.RESOLVED, confidence=Confidence.STATIC))
+        g.finalize()
+
+        ev = parse_evidence_text(
+            json.dumps({
+                "files": {
+                    "orders/api.py": {
+                        "hash": "abc123",
+                        "executed_lines": [4, 5],
+                        "contexts": {"bad_line": ["t.py"], "4": "not_list", "5": ["", "../escape.py", "tests/t.py::ok"]},
+                    },
+                    "missing/no.py": "not_dict",
+                },
+                "dependencies": [
+                    {"caller": "gw.web.post", "callee": "billing", "endpoint": "POST /orders"},
+                    {"caller": "external.worker", "callee": "orders", "endpoint": "POST /orders"},
+                ],
+            }),
+            str(self.repo),
+            fmt="auto",
+        )
+        cs = ChangeSet(
+            changes=[EntityChange(node_id=ep.id, category="contract_changed", side="both", node_kind="endpoint", qualname="orders::POST /orders", path="orders/api.py", line=4, detail="changed")],
+            file_changes=[],
+            old_snapshot="o",
+            new_snapshot="n",
+        )
+        frep = fuse_evidence(g, g, cs, ImpactReport(findings=[], summary={}), [ev], head_sha=None)
+        fdoc = frep.to_dict()
+        self.assertTrue(any(c["kind"] == "service_endpoint_owner_mismatch" for c in fdoc["conflicts"]))
+        self.assertTrue(any(gap["caller"] == "external.worker" for gap in fdoc["runtime_only_impacts"]))
+
+        # Audit regression: schema removal MUST NOT propagate via EdgeKind.DEFINES to Migration
+        from butterfly.impact import analyze as impact_analyze
+
+        g_mig = Graph("sm")
+        mig = Node("mig:m1", NodeKind.MIGRATION, "migrations.001", "001", Location("migrations/001.sql", 1))
+        col = Node("col:items.old_col", NodeKind.COLUMN, "old_col", "items.old_col", Location("migrations/001.sql", 2))
+        g_mig.add_node(mig)
+        g_mig.add_node(col)
+        g_mig.add_edge(Edge(mig.id, col.id, EdgeKind.DEFINES, method="sql_ddl", resolution=Resolution.RESOLVED, confidence=Confidence.STATIC))
+        g_mig.finalize()
+        cs_col = ChangeSet(
+            changes=[EntityChange(node_id=col.id, category="schema_object_removed", side="old", node_kind="column", qualname="items.old_col", path="migrations/001.sql", line=2, detail="dropped")],
+            file_changes=[],
+            old_snapshot="sm",
+            new_snapshot="sm2",
+        )
+        rep_mig = impact_analyze(g_mig, g_mig, cs_col)
+        self.assertFalse(any(f.affected.id == mig.id for f in rep_mig.findings))
+
+        # Audit regression: workspace ambiguous_package_owner forces PARTIAL cleanly
+        from butterfly.workspace import analyze_workspace
+
+        with tempfile.TemporaryDirectory() as tws:
+            wroot = Path(tws) / "ambws"
+            wroot.mkdir()
+            for rname in ("lib1", "lib2", "app"):
+                rp = wroot / rname
+                rp.mkdir()
+                run_git(rp, "init", "-q")
+                run_git(rp, "config", "user.name", "Dev")
+                run_git(rp, "config", "user.email", "dev@example.com")
+                if rname in ("lib1", "lib2"):
+                    (rp / "pyproject.toml").write_text('[project]\nname = "dup_sdk"\n', encoding="utf-8")
+                    (rp / "mod.py").write_text("x = 1\n", encoding="utf-8")
+                else:
+                    (rp / "native.rs").write_text("fn main() {}\n", encoding="utf-8")
+                    (rp / "use_sdk.py").write_text("import dup_sdk\n", encoding="utf-8")
+                run_git(rp, "add", ".")
+                commit_all(rp, "init")
+            (wroot / ".butterfly-workspace.json").write_text(
+                json.dumps({
+                    "schema_version": 1,
+                    "name": "amb-ws",
+                    "repositories": [
+                        {"id": "lib1", "path": "lib1", "required": True},
+                        {"id": "lib2", "path": "lib2", "required": True},
+                        {"id": "app", "path": "app", "required": True},
+                    ],
+                }),
+                encoding="utf-8",
+            )
+            ws_res = analyze_workspace(str(wroot), mode="working-tree", use_cache=False)
+            self.assertEqual(ws_res["status"], "PARTIAL")
+            codes = {item["code"] for item in ws_res["limitations"]}
+            self.assertIn("UNSUPPORTED_LANGUAGES", codes)
+            self.assertIn("AMBIGUOUS_PACKAGE_OWNER", codes)
+
+
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

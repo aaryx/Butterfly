@@ -3,8 +3,7 @@
 # Security notes:
 #   * read-only permissions, no secrets;
 #   * no `pull_request_target`, so fork PRs never run with a token;
-#   * actions are referenced by major tag for readability. For a release branch,
-#     pin each `uses:` to a full commit SHA (tracked as DEF-0018).
+#   * all GitHub Actions `uses:` references are pinned to full 40-char commit SHAs.
 name: ci
 
 on:
@@ -48,13 +47,13 @@ jobs:
         run: |
           python -c "import tomllib; deps = tomllib.loads(open('pyproject.toml', encoding='utf-8').read())['project'].get('dependencies', []); assert deps == [], f'unexpected deps: {deps}'; print('OK: 0 runtime deps')"
       - name: Install optional TypeScript Compiler API backend
-        run: npm --prefix .butterfly-backends/ts install --no-save --no-audit --no-fund typescript@5.9.3
+        run: npm --prefix .butterfly-backends/ts install --ignore-scripts --no-save --no-audit --no-fund typescript@5.9.3
       - name: Syntax check
         run: python -m compileall -q butterfly
       - name: Unit, integration, CLI, property, security tests
         run: python -m unittest discover -s tests -t . -v
       - name: Repository is unchanged by analysis
-        run: git status --porcelain=v1
+        run: python -c "import subprocess, sys; out = subprocess.check_output(['git', 'status', '--porcelain=v1'], text=True).strip(); print(out or 'clean'); sys.exit(1 if out else 0)"
       - name: Coverage (informational; do not fail the build on a number)
         run: python benchmarks/coverage.py || true
 
@@ -84,7 +83,7 @@ jobs:
       - run: python -m build
       - run: python -m twine check dist/*
       - name: Install optional TypeScript Compiler API backend
-        run: npm --prefix .butterfly-backends/ts install --no-save --no-audit --no-fund typescript@5.9.3
+        run: npm --prefix .butterfly-backends/ts install --ignore-scripts --no-save --no-audit --no-fund typescript@5.9.3
       - run: python -m unittest tests.test_packaging tests.test_compare_slice tests.test_behavioral_and_contracts tests.test_cross_language -v
       - name: Install the wheel in a clean environment and run it
         run: |

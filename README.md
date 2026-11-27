@@ -266,7 +266,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 ```yaml
 - uses: actions/checkout@v4
   with: {fetch-depth: 0}          # merge-base comparison needs history
-- run: pip install -e ./tools/butterfly
+- run: pip install -e .
 - run: butterfly check --base origin/${{ github.base_ref }} --head HEAD --strict --format sarif --output butterfly.sarif
 - uses: github/codeql-action/upload-sarif@v3
   with: {sarif_file: butterfly.sarif}
@@ -322,9 +322,7 @@ Empirical call-site & commit evaluation across three frozen SHA-256 corpora
 
 ## Roadmap
 
-See [docs/ROADMAP.md](docs/ROADMAP.md). Next: scoped/allow-listable uncertainty
-(DEF-0008), container filtering (DEF-0007), YAML/`$ref` depth, framework breadth,
-then a second language, then a real-world corpus.
+See [docs/ROADMAP.md](docs/ROADMAP.md). Next: expanded schema migrations (Protobuf/GraphQL), OpenAPI external `$ref` and YAML support, plus deeper framework/container filtering controls.
 
 ## Contributing
 

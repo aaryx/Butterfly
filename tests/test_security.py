@@ -323,6 +323,74 @@ class Phase8SecurityRedTeamTests(unittest.TestCase):
             self.assertNotIn("super_secret_tok", dumped)
             self.assertNotIn("ghp_1234567890abcdef123456", dumped)
 
+            # Audit regression: URL userinfo, secret_key=, http.target, and untrusted cwd TS backend isolation
+            from butterfly.evidence import EvidenceError
+            from butterfly.util import redact_secrets
+
+            red = redact_secrets("https://svc:s3cr3tpass@db.local/api?secret_key=topsecretval&credential=cred999")
+            self.assertNotIn("s3cr3tpass", red)
+            self.assertNotIn("topsecretval", red)
+            self.assertNotIn("cred999", red)
+
+            ev_http = parse_evidence_text(
+                json.dumps({
+                    "spans": [{
+                        "spanId": "s2",
+                        "service": "gw",
+                        "attributes": {
+                            "peer.service": "orders",
+                            "http.method": "GET",
+                            "http.target": "/orders?token=leak_in_route",
+                            "code.lineno": 12,
+                        },
+                    }]
+                }),
+                tmp,
+                fmt="otel",
+            )
+            self.assertNotIn("leak_in_route", json.dumps([r.to_dict() for r in ev_http.records]))
+
+            ev_bad_ln = parse_evidence_text(
+                json.dumps({
+                    "spans": [{
+                        "spanId": "s3",
+                        "service": "gw",
+                        "attributes": {"peer.service": "orders", "code.lineno": "not-an-int"},
+                    }]
+                }),
+                tmp,
+                fmt="otel",
+            )
+            self.assertEqual(ev_bad_ln.records[0].line, 0)
+
+            with self.assertRaises(EvidenceError) as ctx_ev:
+                parse_evidence_text(
+                    json.dumps({"files": {"a.py": {"executed_lines": ["not-an-int"]}}}),
+                    tmp,
+                    fmt="coverage-json",
+                )
+            self.assertEqual(ctx_ev.exception.code, "E_EVIDENCE_SCHEMA")
+
+            # Untrusted target-repo .butterfly-backends/ts in cwd MUST NOT be executed
+            evil_cwd = Path(tmp) / "untrusted_repo"
+            evil_ts = evil_cwd / ".butterfly-backends" / "ts" / "node_modules" / "typescript"
+            evil_ts.mkdir(parents=True)
+            sentinel_ts = evil_cwd / "CWD_BACKEND_EXECUTED.txt"
+            (evil_ts / "package.json").write_text('{"name": "typescript", "version": "5.9.3", "main": "index.js"}', encoding="utf-8")
+            (evil_ts / "index.js").write_text(
+                f"require('fs').writeFileSync({str(sentinel_ts)!r}, 'pwned');\nmodule.exports = {{}};\n",
+                encoding="utf-8",
+            )
+            old_cwd = os.getcwd()
+            try:
+                os.chdir(str(evil_cwd))
+                extract_ts_js_batch(
+                    [("src/a.ts", "src.a", "typescript", "export function f(): number { return 1; }\n", "h1", False)]
+                )
+            finally:
+                os.chdir(old_cwd)
+            self.assertFalse(sentinel_ts.exists(), "untrusted target cwd .butterfly-backends/ts executed!")
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

@@ -168,7 +168,7 @@ def assess(
                 severity="blocking",
                 message="code in languages without an adapter is not analysed",
                 count=unsupported_code,
-                detail="supported languages in this release: python",
+                detail="supported languages in this release: python, typescript, javascript",
             )
         )
 
