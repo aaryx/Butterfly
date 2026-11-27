@@ -1,0 +1,2472 @@
+[
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/api.py",
+    "line": 12,
+    "caller": "app.api.checkout",
+    "expr": "orders.create_order",
+    "expected_category": "internal",
+    "expected_target": "app.services.orders.create_order"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/api.py",
+    "line": 13,
+    "caller": "app.api.checkout",
+    "expr": "payments.process_payment",
+    "expected_category": "internal",
+    "expected_target": "app.services.payments.process_payment"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/api.py",
+    "line": 24,
+    "caller": "app.api.get_order",
+    "expr": "orders.fetch_order",
+    "expected_category": "internal",
+    "expected_target": "app.services.orders.fetch_order"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/api.py",
+    "line": 30,
+    "caller": "app.api.get_stock",
+    "expr": "inventory.available",
+    "expected_category": "internal",
+    "expected_target": "app.services.inventory.available"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/clients/checkout_client.py",
+    "line": 11,
+    "caller": "app.clients.checkout_client.submit_checkout",
+    "expr": "requests.post",
+    "expected_category": "external",
+    "expected_target": "requests.post"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/clients/checkout_client.py",
+    "line": 12,
+    "caller": "app.clients.checkout_client.submit_checkout",
+    "expr": "response.raise_for_status",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/clients/checkout_client.py",
+    "line": 13,
+    "caller": "app.clients.checkout_client.submit_checkout",
+    "expr": "response.json",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/clients/checkout_client.py",
+    "line": 18,
+    "caller": "app.clients.checkout_client.submit_checkout_dynamic",
+    "expr": "requests.post",
+    "expected_category": "dynamic_or_external",
+    "expected_target": "requests.post"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/clients/checkout_client.py",
+    "line": 19,
+    "caller": "app.clients.checkout_client.submit_checkout_dynamic",
+    "expr": "response.raise_for_status",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/clients/checkout_client.py",
+    "line": 20,
+    "caller": "app.clients.checkout_client.submit_checkout_dynamic",
+    "expr": "response.json",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/config.py",
+    "line": 17,
+    "caller": "app.config",
+    "expr": "Settings",
+    "expected_category": "internal",
+    "expected_target": "app.config.Settings"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/db.py",
+    "line": 9,
+    "caller": "app.db.get_connection",
+    "expr": "sqlite3.connect",
+    "expected_category": "external",
+    "expected_target": "sqlite3.connect"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/db.py",
+    "line": 15,
+    "caller": "app.db.execute",
+    "expr": "get_connection",
+    "expected_category": "internal",
+    "expected_target": "app.db.get_connection"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/db.py",
+    "line": 16,
+    "caller": "app.db.execute",
+    "expr": "connection.cursor",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/db.py",
+    "line": 17,
+    "caller": "app.db.execute",
+    "expr": "cursor.execute",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/events.py",
+    "line": 12,
+    "caller": "app.events.EventBus.publish",
+    "expr": "self._subscribers.get",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/events.py",
+    "line": 14,
+    "caller": "app.events.EventBus.publish",
+    "expr": "handler",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/events.py",
+    "line": 15,
+    "caller": "app.events.EventBus.publish",
+    "expr": "len",
+    "expected_category": "builtin",
+    "expected_target": "len"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/events.py",
+    "line": 19,
+    "caller": "app.events.EventBus.decorator",
+    "expr": "self._subscribers.setdefault(topic, []).append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/events.py",
+    "line": 19,
+    "caller": "app.events.EventBus.decorator",
+    "expr": "self._subscribers.setdefault",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/events.py",
+    "line": 25,
+    "caller": "app.events",
+    "expr": "EventBus",
+    "expected_category": "internal",
+    "expected_target": "app.events.EventBus"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/http.py",
+    "line": 17,
+    "caller": "app.http.Router.get",
+    "expr": "self._register",
+    "expected_category": "internal",
+    "expected_target": "app.http.Router._register"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/http.py",
+    "line": 20,
+    "caller": "app.http.Router.post",
+    "expr": "self._register",
+    "expected_category": "internal",
+    "expected_target": "app.http.Router._register"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/http.py",
+    "line": 23,
+    "caller": "app.http.Router.put",
+    "expr": "self._register",
+    "expected_category": "internal",
+    "expected_target": "app.http.Router._register"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/http.py",
+    "line": 26,
+    "caller": "app.http.Router.delete",
+    "expr": "self._register",
+    "expected_category": "internal",
+    "expected_target": "app.http.Router._register"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/http.py",
+    "line": 29,
+    "caller": "app.http",
+    "expr": "Router",
+    "expected_category": "internal",
+    "expected_target": "app.http.Router"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/models.py",
+    "line": 24,
+    "caller": "app.models.Order.total_cents",
+    "expr": "sum",
+    "expected_category": "builtin",
+    "expected_target": "sum"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/models.py",
+    "line": 27,
+    "caller": "app.models.Order.add_line",
+    "expr": "self.lines.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/services/inventory.py",
+    "line": 9,
+    "caller": "app.services.inventory.reserve",
+    "expr": "execute",
+    "expected_category": "internal",
+    "expected_target": "app.db.execute"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/services/inventory.py",
+    "line": 19,
+    "caller": "app.services.inventory.available",
+    "expr": "execute",
+    "expected_category": "internal",
+    "expected_target": "app.db.execute"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/services/orders.py",
+    "line": 12,
+    "caller": "app.services.orders.create_order",
+    "expr": "sum",
+    "expected_category": "builtin",
+    "expected_target": "sum"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/services/orders.py",
+    "line": 13,
+    "caller": "app.services.orders.create_order",
+    "expr": "execute",
+    "expected_category": "internal",
+    "expected_target": "app.db.execute"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/services/orders.py",
+    "line": 20,
+    "caller": "app.services.orders.create_order",
+    "expr": "inventory.reserve",
+    "expected_category": "internal",
+    "expected_target": "app.services.inventory.reserve"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/services/orders.py",
+    "line": 21,
+    "caller": "app.services.orders.create_order",
+    "expr": "bus.publish",
+    "expected_category": "internal",
+    "expected_target": "app.events.EventBus.publish"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/services/orders.py",
+    "line": 22,
+    "caller": "app.services.orders.create_order",
+    "expr": "payments.process_payment",
+    "expected_category": "internal",
+    "expected_target": "app.services.payments.process_payment"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/services/orders.py",
+    "line": 28,
+    "caller": "app.services.orders.fetch_order",
+    "expr": "execute",
+    "expected_category": "internal",
+    "expected_target": "app.db.execute"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/services/payments.py",
+    "line": 17,
+    "caller": "app.services.payments.process_payment",
+    "expr": "ValueError",
+    "expected_category": "builtin",
+    "expected_target": "ValueError"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/services/payments.py",
+    "line": 19,
+    "caller": "app.services.payments.process_payment",
+    "expr": "execute",
+    "expected_category": "internal",
+    "expected_target": "app.db.execute"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/services/payments.py",
+    "line": 24,
+    "caller": "app.services.payments.process_payment",
+    "expr": "bus.publish",
+    "expected_category": "internal",
+    "expected_target": "app.events.EventBus.publish"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/services/payments.py",
+    "line": 30,
+    "caller": "app.services.payments.process_payment",
+    "expr": "bool",
+    "expected_category": "builtin",
+    "expected_target": "bool"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "app/workers/payment_worker.py",
+    "line": 11,
+    "caller": "app.workers.payment_worker.handle_payment_processed",
+    "expr": "inventory.reserve",
+    "expected_category": "internal",
+    "expected_target": "app.services.inventory.reserve"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "tests/test_orders.py",
+    "line": 8,
+    "caller": "tests.test_orders.test_create_order_returns_identifier",
+    "expr": "orders.create_order",
+    "expected_category": "internal",
+    "expected_target": "app.services.orders.create_order"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "tests/test_orders.py",
+    "line": 15,
+    "caller": "tests.test_orders.test_fetch_order_reports_currency",
+    "expr": "orders.fetch_order",
+    "expected_category": "internal",
+    "expected_target": "app.services.orders.fetch_order"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "tests/test_orders.py",
+    "line": 20,
+    "caller": "tests.test_orders.test_reserve_stock_succeeds",
+    "expr": "inventory.reserve",
+    "expected_category": "internal",
+    "expected_target": "app.services.inventory.reserve"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "tests/test_payments.py",
+    "line": 8,
+    "caller": "tests.test_payments.test_process_payment_records_amount",
+    "expr": "process_payment",
+    "expected_category": "internal",
+    "expected_target": "app.services.payments.process_payment"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "tests/test_payments.py",
+    "line": 15,
+    "caller": "tests.test_payments.test_process_payment_rejects_non_positive_amount",
+    "expr": "process_payment",
+    "expected_category": "internal",
+    "expected_target": "app.services.payments.process_payment"
+  },
+  {
+    "corpus": "commerce-lab",
+    "split": "calibration",
+    "path": "tests/test_payments.py",
+    "line": 18,
+    "caller": "tests.test_payments.test_process_payment_rejects_non_positive_amount",
+    "expr": "AssertionError",
+    "expected_category": "builtin",
+    "expected_target": "AssertionError"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 59,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "TraversalResult",
+    "expected_category": "internal",
+    "expected_target": "butterfly.graph.TraversalResult"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 72,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "graph.in_edges",
+    "expected_category": "internal",
+    "expected_target": "butterfly.model.Graph.in_edges"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 76,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "graph.in_edges",
+    "expected_category": "internal",
+    "expected_target": "butterfly.model.Graph.in_edges"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 103,
+    "caller": "butterfly.graph.forward_bfs",
+    "expr": "TraversalResult",
+    "expected_category": "internal",
+    "expected_target": "butterfly.graph.TraversalResult"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 116,
+    "caller": "butterfly.graph.forward_bfs",
+    "expr": "graph.out_edges",
+    "expected_category": "internal",
+    "expected_target": "butterfly.model.Graph.out_edges"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 218,
+    "caller": "butterfly.graph.has_cycle",
+    "expr": "strongly_connected_components",
+    "expected_category": "internal",
+    "expected_target": "butterfly.graph.strongly_connected_components"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 232,
+    "caller": "butterfly.graph.reachable",
+    "expr": "graph.in_edges",
+    "expected_category": "internal",
+    "expected_target": "butterfly.model.Graph.in_edges"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 232,
+    "caller": "butterfly.graph.reachable",
+    "expr": "graph.out_edges",
+    "expected_category": "internal",
+    "expected_target": "butterfly.model.Graph.out_edges"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 216,
+    "caller": "butterfly.impact.analyze",
+    "expr": "changes.by_node",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff.ChangeSet.by_node"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 220,
+    "caller": "butterfly.impact.analyze",
+    "expr": "_primary",
+    "expected_category": "internal",
+    "expected_target": "butterfly.impact._primary"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 229,
+    "caller": "butterfly.impact.analyze",
+    "expr": "reverse_bfs",
+    "expected_category": "internal",
+    "expected_target": "butterfly.graph.reverse_bfs"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 233,
+    "caller": "butterfly.impact.analyze",
+    "expr": "_category_depth",
+    "expected_category": "internal",
+    "expected_target": "butterfly.impact._category_depth"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 243,
+    "caller": "butterfly.impact.analyze",
+    "expr": "shortest_path_edges",
+    "expected_category": "internal",
+    "expected_target": "butterfly.graph.shortest_path_edges"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 246,
+    "caller": "butterfly.impact.analyze",
+    "expr": "_limitations",
+    "expected_category": "internal",
+    "expected_target": "butterfly.impact._limitations"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 248,
+    "caller": "butterfly.impact.analyze",
+    "expr": "Finding",
+    "expected_category": "internal",
+    "expected_target": "butterfly.impact.Finding"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 254,
+    "caller": "butterfly.impact.analyze",
+    "expr": "_consequence_kind",
+    "expected_category": "internal",
+    "expected_target": "butterfly.impact._consequence_kind"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 255,
+    "caller": "butterfly.impact.analyze",
+    "expr": "_severity",
+    "expected_category": "internal",
+    "expected_target": "butterfly.impact._severity"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 257,
+    "caller": "butterfly.impact.analyze",
+    "expr": "_confidence",
+    "expected_category": "internal",
+    "expected_target": "butterfly.impact._confidence"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 264,
+    "caller": "butterfly.impact.analyze",
+    "expr": "_deduplicate",
+    "expected_category": "internal",
+    "expected_target": "butterfly.impact._deduplicate"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 265,
+    "caller": "butterfly.impact.analyze",
+    "expr": "_prioritize",
+    "expected_category": "internal",
+    "expected_target": "butterfly.impact._prioritize"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 273,
+    "caller": "butterfly.impact.analyze",
+    "expr": "_summary",
+    "expected_category": "internal",
+    "expected_target": "butterfly.impact._summary"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 274,
+    "caller": "butterfly.impact.analyze",
+    "expr": "ImpactReport",
+    "expected_category": "internal",
+    "expected_target": "butterfly.impact.ImpactReport"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 434,
+    "caller": "butterfly.impact.neighbors",
+    "expr": "graph.find",
+    "expected_category": "internal",
+    "expected_target": "butterfly.model.Graph.find"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 438,
+    "caller": "butterfly.impact.neighbors",
+    "expr": "graph.out_edges",
+    "expected_category": "internal",
+    "expected_target": "butterfly.model.Graph.out_edges"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 440,
+    "caller": "butterfly.impact.neighbors",
+    "expr": "graph.in_edges",
+    "expected_category": "internal",
+    "expected_target": "butterfly.model.Graph.in_edges"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 103,
+    "caller": "butterfly.semdiff.EntityChange.change_id",
+    "expr": "stable_digest",
+    "expected_category": "internal",
+    "expected_target": "butterfly.util.stable_digest"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 169,
+    "caller": "butterfly.semdiff.compute_changes",
+    "expr": "EntityChange",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff.EntityChange"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 187,
+    "caller": "butterfly.semdiff.compute_changes",
+    "expr": "EntityChange",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff.EntityChange"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 212,
+    "caller": "butterfly.semdiff.compute_changes",
+    "expr": "_hash_detail",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff._hash_detail"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 214,
+    "caller": "butterfly.semdiff.compute_changes",
+    "expr": "_declaration_path",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff._declaration_path"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 215,
+    "caller": "butterfly.semdiff.compute_changes",
+    "expr": "_declaration_path",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff._declaration_path"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 218,
+    "caller": "butterfly.semdiff.compute_changes",
+    "expr": "EntityChange",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff.EntityChange"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 235,
+    "caller": "butterfly.semdiff.compute_changes",
+    "expr": "EntityChange",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff.EntityChange"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 251,
+    "caller": "butterfly.semdiff.compute_changes",
+    "expr": "EntityChange",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff.EntityChange"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 276,
+    "caller": "butterfly.semdiff.compute_changes",
+    "expr": "EntityChange",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff.EntityChange"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 296,
+    "caller": "butterfly.semdiff.compute_changes",
+    "expr": "EntityChange",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff.EntityChange"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 309,
+    "caller": "butterfly.semdiff.compute_changes",
+    "expr": "_annotate_possible_renames",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff._annotate_possible_renames"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 316,
+    "caller": "butterfly.semdiff.compute_changes",
+    "expr": "_file_changes",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff._file_changes"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 325,
+    "caller": "butterfly.semdiff.compute_changes",
+    "expr": "ChangeSet",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff.ChangeSet"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 397,
+    "caller": "butterfly.semdiff._file_changes",
+    "expr": "FileChange",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff.FileChange"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 30,
+    "caller": "butterfly.report.render",
+    "expr": "render_json",
+    "expected_category": "internal",
+    "expected_target": "butterfly.report.render_json"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 32,
+    "caller": "butterfly.report.render",
+    "expr": "render_markdown",
+    "expected_category": "internal",
+    "expected_target": "butterfly.report.render_markdown"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 34,
+    "caller": "butterfly.report.render",
+    "expr": "render_sarif",
+    "expected_category": "internal",
+    "expected_target": "butterfly.report.render_sarif"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 36,
+    "caller": "butterfly.report.render",
+    "expr": "render_human",
+    "expected_category": "internal",
+    "expected_target": "butterfly.report.render_human"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 76,
+    "caller": "butterfly.report.render_human",
+    "expr": "_line",
+    "expected_category": "internal",
+    "expected_target": "butterfly.report._line"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 77,
+    "caller": "butterfly.report.render_human",
+    "expr": "_line",
+    "expected_category": "internal",
+    "expected_target": "butterfly.report._line"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 78,
+    "caller": "butterfly.report.render_human",
+    "expr": "_line",
+    "expected_category": "internal",
+    "expected_target": "butterfly.report._line"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 79,
+    "caller": "butterfly.report.render_human",
+    "expr": "_line",
+    "expected_category": "internal",
+    "expected_target": "butterfly.report._line"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 80,
+    "caller": "butterfly.report.render_human",
+    "expr": "_line",
+    "expected_category": "internal",
+    "expected_target": "butterfly.report._line"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 88,
+    "caller": "butterfly.report.render_human",
+    "expr": "_line",
+    "expected_category": "internal",
+    "expected_target": "butterfly.report._line"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 91,
+    "caller": "butterfly.report.render_human",
+    "expr": "_line",
+    "expected_category": "internal",
+    "expected_target": "butterfly.report._line"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 103,
+    "caller": "butterfly.report.render_human",
+    "expr": "_human_category",
+    "expected_category": "internal",
+    "expected_target": "butterfly.report._human_category"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 104,
+    "caller": "butterfly.report.render_human",
+    "expr": "sanitize",
+    "expected_category": "internal",
+    "expected_target": "butterfly.util.sanitize"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 107,
+    "caller": "butterfly.report.render_human",
+    "expr": "sanitize",
+    "expected_category": "internal",
+    "expected_target": "butterfly.util.sanitize"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 108,
+    "caller": "butterfly.report.render_human",
+    "expr": "sanitize",
+    "expected_category": "internal",
+    "expected_target": "butterfly.util.sanitize"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 122,
+    "caller": "butterfly.report.render_human",
+    "expr": "sanitize",
+    "expected_category": "internal",
+    "expected_target": "butterfly.util.sanitize"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 126,
+    "caller": "butterfly.report.render_human",
+    "expr": "sanitize",
+    "expected_category": "internal",
+    "expected_target": "butterfly.util.sanitize"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 134,
+    "caller": "butterfly.report.render_human",
+    "expr": "sanitize",
+    "expected_category": "internal",
+    "expected_target": "butterfly.util.sanitize"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 143,
+    "caller": "butterfly.report.render_human",
+    "expr": "sanitize",
+    "expected_category": "internal",
+    "expected_target": "butterfly.util.sanitize"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 150,
+    "caller": "butterfly.report.render_human",
+    "expr": "_next_action",
+    "expected_category": "internal",
+    "expected_target": "butterfly.report._next_action"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 26,
+    "caller": "butterfly.graph.TraversalResult",
+    "expr": "field",
+    "expected_category": "external",
+    "expected_target": "dataclasses.field"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 27,
+    "caller": "butterfly.graph.TraversalResult",
+    "expr": "field",
+    "expected_category": "external",
+    "expected_target": "dataclasses.field"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 28,
+    "caller": "butterfly.graph.TraversalResult",
+    "expr": "field",
+    "expected_category": "external",
+    "expected_target": "dataclasses.field"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 31,
+    "caller": "butterfly.graph.TraversalResult",
+    "expr": "field",
+    "expected_category": "external",
+    "expected_target": "dataclasses.field"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 60,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "deque",
+    "expected_category": "external",
+    "expected_target": "collections.deque"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 104,
+    "caller": "butterfly.graph.forward_bfs",
+    "expr": "deque",
+    "expected_category": "external",
+    "expected_target": "collections.deque"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 139,
+    "caller": "butterfly.impact.Finding",
+    "expr": "field",
+    "expected_category": "external",
+    "expected_target": "dataclasses.field"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 191,
+    "caller": "butterfly.impact.ImpactReport",
+    "expr": "field",
+    "expected_category": "external",
+    "expected_target": "dataclasses.field"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/impact.py",
+    "line": 192,
+    "caller": "butterfly.impact.ImpactReport",
+    "expr": "field",
+    "expected_category": "external",
+    "expected_target": "dataclasses.field"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 77,
+    "caller": "butterfly.semdiff.EntityChange",
+    "expr": "field",
+    "expected_category": "external",
+    "expected_target": "dataclasses.field"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/semdiff.py",
+    "line": 126,
+    "caller": "butterfly.semdiff.ChangeSet",
+    "expr": "field",
+    "expected_category": "external",
+    "expected_target": "dataclasses.field"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/report.py",
+    "line": 41,
+    "caller": "butterfly.report.render_json",
+    "expr": "json.dumps",
+    "expected_category": "external",
+    "expected_target": "json.dumps"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 34,
+    "caller": "butterfly.graph.TraversalResult.nodes_in_order",
+    "expr": "list",
+    "expected_category": "builtin",
+    "expected_target": "list"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 38,
+    "caller": "butterfly.graph.TraversalResult.to_dict",
+    "expr": "len",
+    "expected_category": "builtin",
+    "expected_target": "len"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 40,
+    "caller": "butterfly.graph.TraversalResult.to_dict",
+    "expr": "max",
+    "expected_category": "builtin",
+    "expected_target": "max"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 42,
+    "caller": "butterfly.graph.TraversalResult.to_dict",
+    "expr": "list",
+    "expected_category": "builtin",
+    "expected_target": "list"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 61,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "sorted",
+    "expected_category": "builtin",
+    "expected_target": "sorted"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 61,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "set",
+    "expected_category": "builtin",
+    "expected_target": "set"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 68,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "set",
+    "expected_category": "builtin",
+    "expected_target": "set"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 83,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "len",
+    "expected_category": "builtin",
+    "expected_target": "len"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 105,
+    "caller": "butterfly.graph.forward_bfs",
+    "expr": "sorted",
+    "expected_category": "builtin",
+    "expected_target": "sorted"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 105,
+    "caller": "butterfly.graph.forward_bfs",
+    "expr": "set",
+    "expected_category": "builtin",
+    "expected_target": "set"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 110,
+    "caller": "butterfly.graph.forward_bfs",
+    "expr": "set",
+    "expected_category": "builtin",
+    "expected_target": "set"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 122,
+    "caller": "butterfly.graph.forward_bfs",
+    "expr": "len",
+    "expected_category": "builtin",
+    "expected_target": "len"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 146,
+    "caller": "butterfly.graph.shortest_path_edges",
+    "expr": "len",
+    "expected_category": "builtin",
+    "expected_target": "len"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 177,
+    "caller": "butterfly.graph.successors",
+    "expr": "sorted",
+    "expected_category": "builtin",
+    "expected_target": "sorted"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 40,
+    "caller": "butterfly.graph.TraversalResult.to_dict",
+    "expr": "self.depth.values",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 66,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "result.order.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 67,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "queue.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 70,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "queue.popleft",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 74,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "result.reasons.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 78,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "edge_filter",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 85,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "result.reasons.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 87,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "seen.add",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 90,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "result.order.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 91,
+    "caller": "butterfly.graph.reverse_bfs",
+    "expr": "queue.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 109,
+    "caller": "butterfly.graph.forward_bfs",
+    "expr": "queue.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 112,
+    "caller": "butterfly.graph.forward_bfs",
+    "expr": "queue.popleft",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 118,
+    "caller": "butterfly.graph.forward_bfs",
+    "expr": "edge_filter",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "calibration",
+    "path": "butterfly/graph.py",
+    "line": 124,
+    "caller": "butterfly.graph.forward_bfs",
+    "expr": "result.reasons.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 79,
+    "caller": "butterfly.engine.load_workflows",
+    "expr": "ConfigError",
+    "expected_category": "internal",
+    "expected_target": "butterfly.errors.ConfigError"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 84,
+    "caller": "butterfly.engine.load_workflows",
+    "expr": "ConfigError",
+    "expected_category": "internal",
+    "expected_target": "butterfly.errors.ConfigError"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 85,
+    "caller": "butterfly.engine.load_workflows",
+    "expr": "parse_workflows",
+    "expected_category": "internal",
+    "expected_target": "butterfly.contracts.parse_workflows"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 112,
+    "caller": "butterfly.engine._build",
+    "expr": "build_graph",
+    "expected_category": "internal",
+    "expected_target": "butterfly.resolve.build_graph"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 112,
+    "caller": "butterfly.engine._build",
+    "expr": "_fact_provider",
+    "expected_category": "internal",
+    "expected_target": "butterfly.engine._fact_provider"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 138,
+    "caller": "butterfly.engine.Comparison.to_dict",
+    "expr": "old.to_summary",
+    "expected_category": "internal",
+    "expected_target": "butterfly.source.Snapshot.to_summary"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 139,
+    "caller": "butterfly.engine.Comparison.to_dict",
+    "expr": "new.to_summary",
+    "expected_category": "internal",
+    "expected_target": "butterfly.source.Snapshot.to_summary"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 148,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "fs_snapshot",
+    "expected_category": "internal",
+    "expected_target": "butterfly.source.fs_snapshot"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 149,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "Comparison",
+    "expected_category": "internal",
+    "expected_target": "butterfly.engine.Comparison"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 151,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "gitutil.is_repository",
+    "expected_category": "internal",
+    "expected_target": "butterfly.gitutil.is_repository"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 152,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "GitError",
+    "expected_category": "internal",
+    "expected_target": "butterfly.errors.GitError"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 160,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "ConfigError",
+    "expected_category": "internal",
+    "expected_target": "butterfly.errors.ConfigError"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 161,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "gitutil.rev_parse",
+    "expected_category": "internal",
+    "expected_target": "butterfly.gitutil.rev_parse"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 162,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "gitutil.rev_parse",
+    "expected_category": "internal",
+    "expected_target": "butterfly.gitutil.rev_parse"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 165,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "gitutil.merge_base",
+    "expected_category": "internal",
+    "expected_target": "butterfly.gitutil.merge_base"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 171,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "git_snapshot",
+    "expected_category": "internal",
+    "expected_target": "butterfly.source.git_snapshot"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 172,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "git_snapshot",
+    "expected_category": "internal",
+    "expected_target": "butterfly.source.git_snapshot"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 173,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "Comparison",
+    "expected_category": "internal",
+    "expected_target": "butterfly.engine.Comparison"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 177,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "gitutil.is_shallow",
+    "expected_category": "internal",
+    "expected_target": "butterfly.gitutil.is_shallow"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 183,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "gitutil.has_unmerged",
+    "expected_category": "internal",
+    "expected_target": "butterfly.gitutil.has_unmerged"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 185,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "gitutil.head_commit",
+    "expected_category": "internal",
+    "expected_target": "butterfly.gitutil.head_commit"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 187,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "empty_snapshot",
+    "expected_category": "internal",
+    "expected_target": "butterfly.source.empty_snapshot"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 190,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "git_snapshot",
+    "expected_category": "internal",
+    "expected_target": "butterfly.source.git_snapshot"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 191,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "index_snapshot",
+    "expected_category": "internal",
+    "expected_target": "butterfly.source.index_snapshot"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 192,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "Comparison",
+    "expected_category": "internal",
+    "expected_target": "butterfly.engine.Comparison"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 196,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "gitutil.head_commit",
+    "expected_category": "internal",
+    "expected_target": "butterfly.gitutil.head_commit"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 198,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "empty_snapshot",
+    "expected_category": "internal",
+    "expected_target": "butterfly.source.empty_snapshot"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 201,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "git_snapshot",
+    "expected_category": "internal",
+    "expected_target": "butterfly.source.git_snapshot"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 202,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "fs_snapshot",
+    "expected_category": "internal",
+    "expected_target": "butterfly.source.fs_snapshot"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 203,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "gitutil.untracked_files",
+    "expected_category": "internal",
+    "expected_target": "butterfly.gitutil.untracked_files"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 206,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "Comparison",
+    "expected_category": "internal",
+    "expected_target": "butterfly.engine.Comparison"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 209,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "ConfigError",
+    "expected_category": "internal",
+    "expected_target": "butterfly.errors.ConfigError"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 220,
+    "caller": "butterfly.engine.contract_changes",
+    "expr": "_openapi_artifacts",
+    "expected_category": "internal",
+    "expected_target": "butterfly.engine._openapi_artifacts"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 221,
+    "caller": "butterfly.engine.contract_changes",
+    "expr": "_openapi_artifacts",
+    "expected_category": "internal",
+    "expected_target": "butterfly.engine._openapi_artifacts"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 226,
+    "caller": "butterfly.engine.contract_changes",
+    "expr": "parse_openapi",
+    "expected_category": "internal",
+    "expected_target": "butterfly.contracts.parse_openapi"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 227,
+    "caller": "butterfly.engine.contract_changes",
+    "expr": "parse_openapi",
+    "expected_category": "internal",
+    "expected_target": "butterfly.contracts.parse_openapi"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 234,
+    "caller": "butterfly.engine.contract_changes",
+    "expr": "diff_openapi",
+    "expected_category": "internal",
+    "expected_target": "butterfly.contracts.diff_openapi"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 235,
+    "caller": "butterfly.engine.contract_changes",
+    "expr": "make_node_id",
+    "expected_category": "internal",
+    "expected_target": "butterfly.model.make_node_id"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 238,
+    "caller": "butterfly.engine.contract_changes",
+    "expr": "EntityChange",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff.EntityChange"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 255,
+    "caller": "butterfly.engine._openapi_artifacts",
+    "expr": "snapshot.analysed",
+    "expected_category": "internal",
+    "expected_target": "butterfly.source.Snapshot.analysed"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 260,
+    "caller": "butterfly.engine._openapi_artifacts",
+    "expr": "snapshot.text",
+    "expected_category": "internal",
+    "expected_target": "butterfly.source.Snapshot.text"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 266,
+    "caller": "butterfly.engine._yaml_contract_note",
+    "expr": "snapshot.analysed",
+    "expected_category": "internal",
+    "expected_target": "butterfly.source.Snapshot.analysed"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 309,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "load_config",
+    "expected_category": "internal",
+    "expected_target": "butterfly.config.load_config"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 311,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "load_workflows",
+    "expected_category": "internal",
+    "expected_target": "butterfly.engine.load_workflows"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 315,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "FactCache",
+    "expected_category": "internal",
+    "expected_target": "butterfly.store.FactCache"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 318,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "select_snapshots",
+    "expected_category": "internal",
+    "expected_target": "butterfly.engine.select_snapshots"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 320,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "_build",
+    "expected_category": "internal",
+    "expected_target": "butterfly.engine._build"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 321,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "_build",
+    "expected_category": "internal",
+    "expected_target": "butterfly.engine._build"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 325,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "compute_changes",
+    "expected_category": "internal",
+    "expected_target": "butterfly.semdiff.compute_changes"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 329,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "contract_changes",
+    "expected_category": "internal",
+    "expected_target": "butterfly.engine.contract_changes"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 334,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "impact_mod.analyze",
+    "expected_category": "internal",
+    "expected_target": "butterfly.impact.analyze"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 342,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "select_tests",
+    "expected_category": "internal",
+    "expected_target": "butterfly.testimpact.select"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 343,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "_merge_unresolved",
+    "expected_category": "internal",
+    "expected_target": "butterfly.engine._merge_unresolved"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 347,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "apply_uncertainty",
+    "expected_category": "internal",
+    "expected_target": "butterfly.testimpact.apply_uncertainty"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 349,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "uncertainty.assess",
+    "expected_category": "internal",
+    "expected_target": "butterfly.uncertainty.assess"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 358,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "_yaml_contract_note",
+    "expected_category": "internal",
+    "expected_target": "butterfly.engine._yaml_contract_note"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 410,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "has_cycle",
+    "expected_category": "internal",
+    "expected_target": "butterfly.graph.has_cycle"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 412,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "has_cycle",
+    "expected_category": "internal",
+    "expected_target": "butterfly.graph.has_cycle"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 417,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "load_policy",
+    "expected_category": "internal",
+    "expected_target": "butterfly.policy.load_policy"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 418,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "evaluate_policy",
+    "expected_category": "internal",
+    "expected_target": "butterfly.policy.evaluate"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 72,
+    "caller": "butterfly.engine.load_workflows",
+    "expr": "os.path.join",
+    "expected_category": "external",
+    "expected_target": "os.path.join"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 73,
+    "caller": "butterfly.engine.load_workflows",
+    "expr": "os.path.exists",
+    "expected_category": "external",
+    "expected_target": "os.path.exists"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 77,
+    "caller": "butterfly.engine.load_workflows",
+    "expr": "json.load",
+    "expected_category": "external",
+    "expected_target": "json.load"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 128,
+    "caller": "butterfly.engine.Comparison",
+    "expr": "field",
+    "expected_category": "external",
+    "expected_target": "dataclasses.field"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 687,
+    "caller": "butterfly.engine.analysis_path",
+    "expr": "os.path.join",
+    "expected_category": "external",
+    "expected_target": "os.path.join"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 692,
+    "caller": "butterfly.engine.save_analysis",
+    "expr": "os.makedirs",
+    "expected_category": "external",
+    "expected_target": "os.makedirs"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 692,
+    "caller": "butterfly.engine.save_analysis",
+    "expr": "os.path.dirname",
+    "expected_category": "external",
+    "expected_target": "os.path.dirname"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 695,
+    "caller": "butterfly.engine.save_analysis",
+    "expr": "json.dump",
+    "expected_category": "external",
+    "expected_target": "json.dump"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 697,
+    "caller": "butterfly.engine.save_analysis",
+    "expr": "os.replace",
+    "expected_category": "external",
+    "expected_target": "os.replace"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 703,
+    "caller": "butterfly.engine.load_analysis",
+    "expr": "os.path.exists",
+    "expected_category": "external",
+    "expected_target": "os.path.exists"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 707,
+    "caller": "butterfly.engine.load_analysis",
+    "expr": "json.load",
+    "expected_category": "external",
+    "expected_target": "json.load"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 716,
+    "caller": "butterfly.engine.index_path",
+    "expr": "os.path.join",
+    "expected_category": "external",
+    "expected_target": "os.path.join"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 721,
+    "caller": "butterfly.engine.save_index",
+    "expr": "os.makedirs",
+    "expected_category": "external",
+    "expected_target": "os.makedirs"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 721,
+    "caller": "butterfly.engine.save_index",
+    "expr": "os.path.dirname",
+    "expected_category": "external",
+    "expected_target": "os.path.dirname"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 730,
+    "caller": "butterfly.engine.save_index",
+    "expr": "json.dump",
+    "expected_category": "external",
+    "expected_target": "json.dump"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 76,
+    "caller": "butterfly.engine.load_workflows",
+    "expr": "open",
+    "expected_category": "builtin",
+    "expected_target": "open"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 140,
+    "caller": "butterfly.engine.Comparison.to_dict",
+    "expr": "list",
+    "expected_category": "builtin",
+    "expected_target": "list"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 175,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "list",
+    "expected_category": "builtin",
+    "expected_target": "list"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 179,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "list",
+    "expected_category": "builtin",
+    "expected_target": "list"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 203,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "len",
+    "expected_category": "builtin",
+    "expected_target": "len"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 223,
+    "caller": "butterfly.engine.contract_changes",
+    "expr": "sorted",
+    "expected_category": "builtin",
+    "expected_target": "sorted"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 223,
+    "caller": "butterfly.engine.contract_changes",
+    "expr": "set",
+    "expected_category": "builtin",
+    "expected_target": "set"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 291,
+    "caller": "butterfly.engine._merge_unresolved",
+    "expr": "dict",
+    "expected_category": "builtin",
+    "expected_target": "dict"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 294,
+    "caller": "butterfly.engine._merge_unresolved",
+    "expr": "list",
+    "expected_category": "builtin",
+    "expected_target": "list"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 344,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "list",
+    "expected_category": "builtin",
+    "expected_target": "list"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 352,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "dict",
+    "expected_category": "builtin",
+    "expected_target": "dict"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 354,
+    "caller": "butterfly.engine.analyze_repository",
+    "expr": "list",
+    "expected_category": "builtin",
+    "expected_target": "list"
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 93,
+    "caller": "butterfly.engine.provider",
+    "expr": "cache.get",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 96,
+    "caller": "butterfly.engine.provider",
+    "expr": "extract_python",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 101,
+    "caller": "butterfly.engine.provider",
+    "expr": "entry.rel_path.endswith",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 104,
+    "caller": "butterfly.engine.provider",
+    "expr": "cache.put",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 167,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "notes.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 178,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "notes.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 184,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "notes.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 188,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "notes.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 199,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "notes.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 205,
+    "caller": "butterfly.engine.select_snapshots",
+    "expr": "notes.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 224,
+    "caller": "butterfly.engine.contract_changes",
+    "expr": "old_artifacts.get",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 225,
+    "caller": "butterfly.engine.contract_changes",
+    "expr": "new_artifacts.get",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  },
+  {
+    "corpus": "butterfly",
+    "split": "held-out",
+    "path": "butterfly/engine.py",
+    "line": 229,
+    "caller": "butterfly.engine.contract_changes",
+    "expr": "notes.append",
+    "expected_category": "local_receiver",
+    "expected_target": null
+  }
+]

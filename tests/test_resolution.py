@@ -24,8 +24,10 @@ def snapshot(files: dict[str, str], label: str = "test") -> Snapshot:
     data = {}
     for path, text in sorted(files.items()):
         encoded = text.encode("utf-8")
+        lower = path.lower()
+        lang = "config-json" if lower.endswith(".json") else "python"
         entries.append(
-            DiscoveredFile(path, len(encoded), sha256_text(text), "python", "analyzed", "")
+            DiscoveredFile(path, len(encoded), sha256_text(text), lang, "analyzed", "")
         )
         data[path] = encoded
     return Snapshot(label=label, snapshot_id="snap:test-" + label, files=data, entries=entries)
@@ -457,6 +459,32 @@ class AnnotationAndFrameworkTests(unittest.TestCase):
         })
         self.assertEqual(result.coverage["call_edges"], 0)
         self.assertEqual(result.coverage["call_unresolved_blocking"], 1)
+
+    def test_openapi_only_endpoint_links_consumer_before_call_resolution(self):
+        result = build({
+            "openapi.json": (
+                '{"openapi":"3.0.3","paths":{"/tokens":{"delete":{"responses":{"204":{"description":"ok"}}}}}}'
+            ),
+            "client.py": (
+                "import requests\n\n"
+                "def revoke():\n"
+                "    return requests.delete('https://auth.internal/tokens')\n"
+            ),
+        })
+        self.assertIn(("function:client.revoke", "consumes_api", "endpoint:DELETE /tokens"),
+                      edges(result, EdgeKind.CONSUMES_API))
+        self.assertFalse(any(u["category"] == "unmatched_api_consumer" for u in result.unresolved))
+
+    def test_from_dot_import_submodule_resolves(self):
+        result = build({
+            "pkg/__init__.py": "VERSION = '1'\n",
+            "pkg/util.py": "def helper():\n    return 1\n",
+            "pkg/main.py": "from . import util\ndef run():\n    return util.helper()\n",
+        })
+        self.assertIn(("function:pkg.main.run", "calls", "function:pkg.util.helper"),
+                      edges(result, EdgeKind.CALLS))
+        self.assertIn(("module:pkg.main", "imports", "module:pkg.util"),
+                      edges(result, EdgeKind.IMPORTS))
 
 
 if __name__ == "__main__":  # pragma: no cover

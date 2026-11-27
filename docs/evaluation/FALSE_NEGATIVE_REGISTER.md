@@ -31,6 +31,10 @@ reviewer who ignores the `PARTIAL` status is relying on an incomplete answer.
 | FN-08 | Behavioural regression caused by a body change in a dynamically-called function | `body_changed` low severity; no call path | any |
 | FN-09 | Non-Python code (JS client, Go worker) consuming the same API | `UNSUPPORTED_LANGUAGES` (blocking) | any contract change |
 | FN-10 | Tests that would fail for reasons unrelated to static dependency (flaky, shared state) | none; the plan says unselected tests are not proven safe | any |
+| FN-11 | Ternary receiver (`FastClient() if flag else SlowClient()`) | `local_binding` (informational) | call dispatch |
+| FN-12 | Chained constructor/method calls (`Runner().execute()`) | constructor `calls` only; chained method unextracted (`_expr_parts`) | method signature change |
+| FN-13 | Event publisher edit propagating forward across `Event` to subscriber | publisher signature/body does not follow `subscribes` in reverse traversal | event contracts |
+| FN-14 | Module-level constant instantiations (`settings = Settings()`) | `defines` on module constant rather than module `calls` edge | class `__init__` changes |
 
 FN-01/FN-02 are the largest measured gaps: 14 of 42 call sites in the acceptance
 fixture are local-receiver calls. They are informational because a method on an

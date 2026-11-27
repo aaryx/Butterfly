@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "created": "2026-11-27",
+  "purpose": "Reproducible empirical evaluation corpus manifest for Butterfly Phase 4",
+  "authorized_local_corpora": [
+    {
+      "id": "commerce-lab-call-sites",
+      "split": "calibration",
+      "path": "fixtures/butterfly-commerce-lab",
+      "kind": "synthetic-service-fixture",
+      "call_sites_labeled": 50,
+      "notes": "Synthetic calibration fixture originally authored with Butterfly; used alongside 7 scenario overlays."
+    },
+    {
+      "id": "butterfly-self-host-calibration",
+      "split": "calibration",
+      "path": "butterfly/{graph,impact,semdiff,report}.py",
+      "kind": "real-python-codebase",
+      "call_sites_labeled": 100,
+      "notes": "Independently sampled from real Butterfly source modules using pure stdlib AST symbol inspection."
+    },
+    {
+      "id": "butterfly-self-host-heldout",
+      "split": "held-out",
+      "path": "butterfly/{engine,policy,uncertainty,store,contracts}.py",
+      "kind": "real-python-codebase",
+      "call_sites_labeled": 100,
+      "notes": "Disjoint module split never tuned against during Phase 2 resolver changes."
+    },
+    {
+      "id": "butterfly-change-scenarios-calibration",
+      "split": "calibration",
+      "path": "benchmarks/eval_corpus.py#calibration",
+      "kind": "git-commit-change-scenarios",
+      "scenario_count": 16,
+      "notes": "7 fixtures/scenarios/* acceptance scenarios + 9 multi-module feature calibration scenarios."
+    },
+    {
+      "id": "butterfly-change-scenarios-heldout",
+      "split": "held-out",
+      "path": "benchmarks/eval_corpus.py#held-out",
+      "kind": "git-commit-change-scenarios",
+      "scenario_count": 16,
+      "notes": "16 unseen multi-service + real butterfly module refactoring commits evaluated without modifying rules."
+    }
+  ],
+  "external_public_repositories": [
+    {
+      "id": "pallets/flask",
+      "status": "BLOCKED",
+      "reason": "Network cloning/download of external repositories not authorized in this session."
+    },
+    {
+      "id": "pallets/click",
+      "status": "BLOCKED",
+      "reason": "Network cloning/download of external repositories not authorized in this session."
+    },
+    {
+      "id": "psf/requests",
+      "status": "BLOCKED",
+      "reason": "Network cloning/download of external repositories not authorized in this session."
+    },
+    {
+      "id": "encode/httpx",
+      "status": "BLOCKED",
+      "reason": "Network cloning/download of external repositories not authorized in this session."
+    },
+    {
+      "id": "tiangolo/fastapi",
+      "status": "BLOCKED",
+      "reason": "Network cloning/download of external repositories not authorized in this session."
+    }
+  ]
+}
+

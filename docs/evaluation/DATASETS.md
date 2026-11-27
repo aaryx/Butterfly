@@ -67,13 +67,21 @@ Constructed inline in `tests/test_security.py`:
 | malformed patch, patch outside the file | simulation safety |
 | malicious policy and config JSON | validation |
 
-## 5. Not included (and why)
+## 5. Phase 4 Evaluation Corpus (`docs/evaluation/corpus_manifest.json`)
 
-- **Public repository corpus.** Not assembled; see `METHODOLOGY.md` §6.
-- **Historical bug-fix commits with known regressions.** Would provide real ground
-  truth (the fix commit's test change), but requires executing the suite to
-  establish the regression, which is out of scope for a static-only tool.
-- **Runtime coverage/trace data.** Butterfly does not import it in 0.1.
+- **`docs/evaluation/call_site_labels.json`**: 247 independently AST-verified
+  call sites spanning `fixtures/butterfly-commerce-lab` (47 calibration sites),
+  `butterfly/{graph,impact,semdiff,report}.py` (100 calibration sites), and
+  `butterfly/{engine,policy,uncertainty,store,contracts}.py` (100 held-out
+  sites). Labels distinguish internal symbols/typed parameters vs builtins,
+  external modules, and untracked local receivers without invoking Butterfly.
+- **`benchmarks/eval_corpus.py`**: 32 Git-commit change scenarios (16 calibration,
+  16 held-out including 3 real deltas over copies of `butterfly/*.py`).
+- **External public repositories (`flask`, `click`, `requests`, `httpx`,
+  `fastapi`)**: explicitly recorded as `BLOCKED` (network download not
+  authorized in this session).
+- **Historical bug-fix commit execution / runtime coverage data**: out of scope
+  because Butterfly never executes analyzed repository code.
 
 ## 6. Dataset hygiene rules
 

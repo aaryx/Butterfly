@@ -11,9 +11,13 @@ real problems.
 |---|---|---|---|---|
 | — | — | none found | — | — |
 
-No confirmed false positive was found in the labelled scenarios. The
-false-positive guards in `tests/test_scenarios.py` (cross-table bleed, fabricated
-consumer, invented removal) all hold.
+No confirmed false positive was found in the labelled scenarios or the 32-scenario
+Phase 4 change-impact evaluation (`guard_FP = 0/32`, formatting zero-FP `4/4`).
+On the 247 hand-labeled call sites, 1 line-granularity label mismatch was
+observed at `butterfly/engine.py:203` where builtin `len(...)` shares line 203
+with the resolved inner call `gitutil.untracked_files(root)`. The false-positive
+guards in `tests/test_scenarios.py` (cross-table bleed, fabricated consumer,
+invented removal) all hold.
 
 ## Precision defects (true but low-information)
 

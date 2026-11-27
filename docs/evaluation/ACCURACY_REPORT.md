@@ -139,3 +139,51 @@ The mission's suggested goal of ≥90% precision and recall for labelled fixture
 met *only* in the sense that all asserted expectations pass; the sample is 7
 scenarios and 31 consequences, and the fixture was co-designed with the analyser.
 That is disclosed rather than presented as a 90% accuracy claim.
+
+---
+
+## 7. Phase 4 Empirical Evaluation Laboratory (`benchmarks/eval_corpus.py`)
+
+Measured on Windows 11 / CPython 3.14.3 after Phase 2–4 fixes (`_apply_openapi`
+before `_resolve_calls`, relative `from . import submodule` resolution). External
+public repositories (`flask`, `click`, `requests`, `httpx`, `fastapi`) are
+explicitly recorded as `BLOCKED` in `docs/evaluation/corpus_manifest.json`
+because external network cloning is not authorized in this session.
+
+### 7.1 Self-Hosting vs Calibration Corpus Metrics
+
+| Corpus | Files | Call Sites | Internal Edges | Builtin | External | Info Unresolved | Blocking Unresolved | Internal Res Rate |
+|---|---|---|---|---|---|---|---|---|
+| `fixtures/butterfly-commerce-lab` | 19 Python / 21 analyzed | 47 | 25 | 6 | 6 | 9 | 1 | `0.9615` |
+| `butterfly/` + `tests/` + `benchmarks/` (self-host) | 68 Python / 77 analyzed | 5,164 | 1,632 | 1,147 | 418 | 1,897 | 70 | `0.9589` |
+
+### 7.2 247 Independently AST-Labeled Call Sites (`docs/evaluation/call_site_labels.json`)
+
+| Slice | Split | Sites | Internal | TP | FP | FN | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|---|---|---|
+| `commerce-lab` | calibration | 47 | 27 | 24 | 0 | 3 | `1.0000` | `0.8889` | `0.9412` |
+| `butterfly-cal` | calibration | 100 | 60 | 60 | 0 | 0 | `1.0000` | `1.0000` | `1.0000` |
+| `butterfly-held` | held-out | 100 | 60 | 60 | 1 | 0 | `0.9836` | `1.0000` | `0.9917` |
+| **Overall** | all | **247** | **147** | **144** | **1** | **3** | **`0.9931`** | **`0.9796`** | **`0.9863`** |
+
+Observed mismatches:
+- 3 module-level constructor assignments (`Settings()`, `EventBus()`, `Router()` in `commerce-lab`) emit `defines` on the module constant rather than a `calls` edge from the module node.
+- 1 line-granularity collision on `butterfly/engine.py:203` (`len(gitutil.untracked_files(root))` shares line 203 with an internal call edge on the same line).
+
+### 7.3 32 Labeled Git-Commit Change Scenarios vs Baselines (`16 calibration` + `16 held-out`)
+
+Evaluated across 16 calibration scenarios (7 `fixtures/scenarios/*` + 9 multi-module patterns) and 16 held-out scenarios (3 refactorings on copies of `butterfly/` modules + 13 unseen patterns):
+
+| Method | Cal P / R / F1 | Held-out P / R / F1 | Overall TP / FN / Guard-FP | Overall P / R / F1 | Formatting Zero-FP | Scope Accuracy |
+|---|---|---|---|---|---|---|
+| **Butterfly v0.2** | `1.0000 / 1.0000 / 1.0000` | `1.0000 / 0.7857 / 0.8800` | `27 / 3 / 0` | **`1.0000 / 0.9000 / 0.9474`** | `4/4` | `4/4` |
+| `direct_only` (`max_depth=1`) | `1.0000 / 0.9375 / 0.9677` | `1.0000 / 0.5714 / 0.7273` | `23 / 7 / 0` | `1.0000 / 0.7667 / 0.8679` | `4/4` | n/a |
+| `naive_transitive` | `0.7143 / 0.6250 / 0.6667` | `0.7857 / 0.7857 / 0.7857` | `21 / 9 / 7` | `0.7500 / 0.7000 / 0.7241` | `2/4` | n/a |
+| `file_level` | `0.6842 / 0.8125 / 0.7429` | `0.6154 / 0.5714 / 0.5926` | `21 / 9 / 11` | `0.6562 / 0.7000 / 0.6774` | `0/4` | n/a |
+| `module_import` | `0.7000 / 0.4375 / 0.5385` | `0.6364 / 0.5000 / 0.5600` | `14 / 16 / 7` | `0.6667 / 0.4667 / 0.5490` | `4/4` | n/a |
+
+Remaining 3 held-out false negatives (all documented in `FALSE_NEGATIVE_REGISTER.md` rather than tuned on held-out):
+1. `held-event-bus-cascade`: publisher argument change does not traverse forward through `Event` node to subscribers.
+2. `held-conditional-receiver`: ternary `IfExp` (`FastClient() if flag else SlowClient()`) produces `local_binding` instead of multi-candidate tracking (`if`/`else` blocks are tracked).
+3. `held-cross-package-constructor-call`: chained call `Runner().execute(c)` extracts `Runner()` constructor call only, not chained `.execute()`.
+

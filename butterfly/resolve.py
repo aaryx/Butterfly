@@ -265,11 +265,11 @@ class _Builder:
         self._resolve_imports()
         self._resolve_bases()
         self._create_endpoints()
+        self._apply_openapi()
         self._resolve_calls(facts)
         self._resolve_reads(facts)
         self._apply_env_reads(facts)
         self._apply_sql(facts)
-        self._apply_openapi()
         self._apply_config_files()
         self._apply_config_declarations(facts)
         self._apply_workflows()
@@ -427,7 +427,7 @@ class _Builder:
         pending_reexports: list[tuple[ModuleInfo, Any, str, str, str]] = []
         for module in self.modules.values():
             for import_fact in module.facts.imports:
-                if import_fact.module is None:
+                if import_fact.module is None and import_fact.level == 0:
                     for name, alias in import_fact.names:
                         binding_name = (alias or name).split(".")[0]
                         target = name
@@ -477,7 +477,7 @@ class _Builder:
                 if target_module is None:
                     self._record_unresolved(
                         path=module.path, line=import_fact.lineno,
-                        expression=f"from {'.' * import_fact.level}{import_fact.module} import ...",
+                        expression=f"from {'.' * import_fact.level}{import_fact.module or ''} import ...",
                         category="unresolved_import",
                         reason="relative import does not resolve to a file in this snapshot",
                         enclosing=module.name,
@@ -526,6 +526,9 @@ class _Builder:
                         continue
                     submodule = f"{target_module}.{name}"
                     if submodule in self.modules:
+                        self._add_edge(module.node_id, self.modules[submodule].node_id, EdgeKind.IMPORTS,
+                                       path=module.path, line=import_fact.lineno,
+                                       method=EXTERNAL_IMPORT_METHOD)
                         module.bindings[binding_name] = Binding("module", submodule)
                         continue
                     if target_info is None:
