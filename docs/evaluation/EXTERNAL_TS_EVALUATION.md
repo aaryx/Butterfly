@@ -70,3 +70,4 @@ Key empirical takeaways:
 2. Every non-root finding across all `51` commits carried valid evidence provenance (`evidence_path_validity = 1.0000`) with **`0` parse errors**.
 3. The single `calibration` no-op miss (`zod-e32e0883`) genuinely added a new TypeScript route module (`packages/docs/app/sitemap.ts`) under the configured `roots=["packages"]` workspace path in a docs commit; frozen ground truth was preserved untouched.
 4. All measurements are reproducible offline via `.\.venv\Scripts\python.exe benchmarks\eval_ts_external.py --json`.
+

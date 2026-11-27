@@ -20,6 +20,7 @@ POLICY_FILE = "policy.json"
 WORKFLOWS_FILE = "workflows.json"
 LAST_ANALYSIS_FILE = "last-analysis.json"
 CACHE_FILE = "cache.sqlite3"
+EVIDENCE_FILE = "evidence.json"
 
 ALLOWED_KEYS = {
     "schema_version",

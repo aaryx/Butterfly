@@ -188,6 +188,31 @@ def build_parser() -> argparse.ArgumentParser:
     backend_stat = backend_sub.add_parser("status", help="list registered adapters and backend readiness")
     _add_output_options(backend_stat, ("human", "json"))
 
+    ev = subparsers.add_parser("evidence", help="import, validate, and inspect runtime/coverage evidence")
+    ev_sub = ev.add_subparsers(dest="evidence_command")
+    for op in ("import", "validate"):
+        p_ev = ev_sub.add_parser(op, help=f"{op} a runtime or coverage evidence artifact")
+        p_ev.add_argument("file", help="path to JSON or LCOV evidence file")
+        p_ev.add_argument(
+            "--type",
+            dest="evidence_type",
+            choices=["auto", "native", "otel", "coverage-json", "lcov", "istanbul", "service-deps"],
+            default="auto",
+        )
+        p_ev.add_argument("--git-sha", default=None, help="commit SHA the telemetry matches")
+        p_ev.add_argument("--label", default=None, help="human label for the artifact")
+        p_ev.add_argument("--source-id", default=None, help="explicit artifact id")
+        _add_output_options(p_ev, ("human", "json"))
+    ev_list = ev_sub.add_parser("list", help="list imported evidence artifacts")
+    _add_output_options(ev_list, ("human", "json"))
+    ev_status = ev_sub.add_parser("status", help="classify evidence snapshot compatibility")
+    _add_output_options(ev_status, ("human", "json"))
+    ev_inspect = ev_sub.add_parser("inspect", help="inspect one imported evidence artifact")
+    ev_inspect.add_argument("evidence_id", help="evidence artifact id (e.g. ev-...)")
+    _add_output_options(ev_inspect, ("human", "json"))
+    ev_clear = ev_sub.add_parser("clear", help="remove imported evidence artifacts")
+    _add_output_options(ev_clear, ("human", "json"))
+
     subparsers.add_parser("version", help="print the version")
     return parser
 
@@ -917,6 +942,122 @@ def cmd_backend(args: argparse.Namespace) -> int:
     return EXIT_OK if payload["ok"] else EXIT_INTERNAL
 
 
+def cmd_evidence(args: argparse.Namespace) -> int:
+    from .evidence import (
+        classify_bundle,
+        clear_evidence,
+        import_evidence,
+        load_evidence_store,
+    )
+    from .services import load_services_file
+
+    root = _root(args)
+    sub = getattr(args, "evidence_command", None) or "status"
+    fmt = getattr(args, "format", "human")
+    cfg = load_config(root)
+    snapshot = fs_snapshot(root, cfg)
+    head_sha = gitutil.rev_parse(root, "HEAD") if gitutil.is_repository(root) else None
+    services = load_services_file(root)
+    known_services = {s.name for s in services}
+
+    if sub in ("import", "validate"):
+        bundle = import_evidence(
+            root,
+            args.file,
+            fmt=getattr(args, "evidence_type", "auto"),
+            git_sha=getattr(args, "git_sha", None),
+            label=getattr(args, "label", None),
+            source_id=getattr(args, "source_id", None),
+            persist=(sub == "import"),
+        )
+        cls = classify_bundle(
+            bundle,
+            snapshot=snapshot,
+            head_sha=head_sha,
+            known_services=known_services,
+        )
+        payload = {
+            "command": f"evidence {sub}",
+            "persisted": sub == "import",
+            "artifact": {
+                "evidence_id": bundle.evidence_id,
+                "format": bundle.format,
+                "source_kind": bundle.source_kind,
+                "label": bundle.label,
+                "git_sha": bundle.git_sha,
+                "record_count": len(bundle.records),
+                "diagnostics": bundle.diagnostics,
+            },
+            "classification": cls,
+        }
+        if fmt == "json":
+            _emit(json.dumps(payload, indent=2, sort_keys=True) + "\n", args)
+        else:
+            print(f"BUTTERFLY evidence {sub}")
+            print(f"  id             {bundle.evidence_id}")
+            print(f"  format         {bundle.format} ({bundle.source_kind})")
+            print(f"  records        {len(bundle.records)}")
+            print(f"  compatibility  {cls['compatibility']} (authoritative={cls['authoritative']})")
+            for reason in cls["reasons"][:4]:
+                print(f"  note           {sanitize(reason, 120)}")
+        return EXIT_OK
+
+    if sub == "clear":
+        removed = clear_evidence(root)
+        payload = {"command": "evidence clear", "removed": removed}
+        if fmt == "json":
+            _emit(json.dumps(payload, indent=2, sort_keys=True) + "\n", args)
+        else:
+            print(f"BUTTERFLY evidence clear: {'removed' if removed else 'none present'}")
+        return EXIT_OK
+
+    bundles = load_evidence_store(root)
+    if sub == "inspect":
+        target = args.evidence_id
+        matched = next((b for b in bundles if b.evidence_id == target), None)
+        if matched is None:
+            raise UsageError(f"evidence artifact not found: {target}")
+        cls = classify_bundle(
+            matched,
+            snapshot=snapshot,
+            head_sha=head_sha,
+            known_services=known_services,
+        )
+        payload = {"artifact": matched.to_dict(), "classification": cls}
+        if fmt == "json":
+            _emit(json.dumps(payload, indent=2, sort_keys=True) + "\n", args)
+        else:
+            print(f"BUTTERFLY evidence {matched.evidence_id}")
+            print(f"  format         {matched.format} ({matched.source_kind})")
+            print(f"  records        {len(matched.records)}")
+            print(f"  compatibility  {cls['compatibility']} (authoritative={cls['authoritative']})")
+            for rec in matched.records[:10]:
+                print(f"    {rec.kind:<14} {sanitize(rec.src or rec.file, 50)} -> {sanitize(rec.dst or str(len(rec.lines)) + ' lines', 50)}")
+        return EXIT_OK
+
+    items = []
+    for b in bundles:
+        cls = classify_bundle(b, snapshot=snapshot, head_sha=head_sha, known_services=known_services)
+        items.append({
+            "evidence_id": b.evidence_id,
+            "format": b.format,
+            "source_kind": b.source_kind,
+            "label": b.label,
+            "git_sha": b.git_sha,
+            "record_count": len(b.records),
+            "classification": cls,
+        })
+    payload = {"command": f"evidence {sub}", "count": len(items), "artifacts": items}
+    if fmt == "json":
+        _emit(json.dumps(payload, indent=2, sort_keys=True) + "\n", args)
+    else:
+        print(f"BUTTERFLY evidence {sub} ({len(items)} artifact(s))")
+        for it in items:
+            c = it["classification"]
+            print(f"  {it['evidence_id']}  {it['format']:<14} {c['compatibility']:<16} records={it['record_count']}")
+    return EXIT_OK
+
+
 def _read_text(path: str) -> str:
     try:
         with open(path, "r", encoding="utf-8-sig") as handle:
@@ -945,6 +1086,7 @@ COMMANDS = {
     "report": cmd_report,
     "cache": cmd_cache,
     "backend": cmd_backend,
+    "evidence": cmd_evidence,
     "version": cmd_version,
 }
 

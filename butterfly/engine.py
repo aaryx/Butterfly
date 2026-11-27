@@ -66,6 +66,7 @@ class AnalysisResult:
     policy: dict[str, Any]
     build_old: BuildResult
     build_new: BuildResult
+    fusion: Any = None
 
     def findings(self) -> list[impact_mod.Finding]:
         return self.impact.findings
@@ -414,6 +415,44 @@ def analyze_repository(
     ]
 
     snapshots = {"old": old_snapshot.snapshot_id, "new": new_snapshot.snapshot_id}
+    from .evidence import load_evidence_store
+    from .fusion import fuse_evidence
+
+    evidence_bundles = load_evidence_store(root)
+    head_sha = getattr(comparison, "head_commit", None)
+    fusion_report = fuse_evidence(
+        old_build.graph,
+        new_build.graph,
+        change_set,
+        report,
+        evidence_bundles,
+        snapshot=new_snapshot,
+        head_sha=head_sha,
+        services=services,
+    )
+
+    finding_dicts = []
+    for finding in report.findings:
+        fdoc = finding.to_dict(snapshots)
+        prov = fusion_report.finding_provenance.get(finding.impact_id)
+        if prov is not None:
+            fdoc["provenance"] = prov
+        finding_dicts.append(fdoc)
+
+    tests_doc = selection.to_dict()
+    if fusion_report.observed_test_links:
+        selected_by_path = {entry.get("path"): entry for entry in tests_doc.get("selected", [])}
+        observed_tests: list[dict[str, Any]] = []
+        for test_path, links in sorted(fusion_report.observed_test_links.items()):
+            observed_tests.append({
+                "test_file": test_path,
+                "provenance": "test_coverage_observed",
+                "covered_changed_files": links,
+            })
+            if test_path in selected_by_path:
+                selected_by_path[test_path]["runtime_observed"] = True
+        tests_doc["runtime_observed_tests"] = observed_tests
+
     document: dict[str, Any] = {
         "tool": {
             "name": "butterfly",
@@ -425,19 +464,25 @@ def analyze_repository(
         "status": uncertainty_doc["status"],
         "change_set": change_set.to_dict(),
         "impact": {
-            "findings": [finding.to_dict(snapshots) for finding in report.findings],
+            "findings": finding_dicts,
             "summary": report.summary,
             "truncated": report.truncated,
             "truncation_reasons": report.truncation_reasons,
             "skipped_categories": report.skipped_categories,
         },
-        "tests": selection.to_dict(),
+        "tests": tests_doc,
         "coverage": uncertainty_doc["coverage"],
         "limitations": uncertainty_doc,
         "unresolved": unresolved[:500],
         "parse_errors": list(new_build.parse_errors),
         "diagnostics": diagnostics,
         "workflows": workflow_doc,
+        "evidence": {
+            "imported_count": len(evidence_bundles),
+            "active_ids": list(fusion_report.active_ids),
+            "excluded_count": len(fusion_report.excluded_artifacts),
+        },
+        "fusion": fusion_report.to_dict(),
         "graphs": {
             "old": {"snapshot": old_snapshot.snapshot_id, "stats": old_build.graph.stats(),
                     "has_cycle": has_cycle(old_build.graph)},
@@ -462,6 +507,7 @@ def analyze_repository(
         policy=document["policy"],
         build_old=old_build,
         build_new=new_build,
+        fusion=fusion_report,
     )
 
 

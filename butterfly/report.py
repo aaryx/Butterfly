@@ -145,6 +145,21 @@ def render_human(document: dict[str, Any]) -> str:
             lines.append(f"  {item.get('code')}: {sanitize(item.get('message', ''), 150)}")
         lines.append("")
 
+    fusion = document.get("fusion") or {}
+    f_sum = fusion.get("summary") or {}
+    if f_sum.get("active_artifacts") or f_sum.get("excluded_artifacts"):
+        lines.append("RUNTIME EVIDENCE & FUSION")
+        lines.append(
+            f"  artifacts      active={f_sum.get('active_artifacts', 0)} "
+            f"excluded={f_sum.get('excluded_artifacts', 0)} "
+            f"corroborated={f_sum.get('corroborated_findings', 0)}"
+        )
+        if f_sum.get("runtime_only_impacts"):
+            lines.append(f"  runtime-only   {f_sum['runtime_only_impacts']} uncovered impact gap(s)")
+        if f_sum.get("conflicts"):
+            lines.append(f"  conflicts      {f_sum['conflicts']} static-vs-runtime disagreement(s)")
+        lines.append("")
+
     lines.append(f"Policy verdict: {policy.get('verdict', 'UNKNOWN')}")
     triggered = policy.get("triggered") or []
     if triggered:
