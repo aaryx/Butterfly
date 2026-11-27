@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable
 
@@ -30,7 +31,7 @@ from .config import (
     load_config,
 )
 from .contracts import WorkflowDeclaration, diff_openapi, parse_openapi, parse_workflows
-from .errors import ConfigError, GitError
+from .errors import ConfigError, GitError, UsageError
 from .graph import has_cycle
 from .model import Edge, EdgeKind, Graph, Node, NodeKind, make_node_id
 from .policy import evaluate as evaluate_policy, load_policy
@@ -38,6 +39,7 @@ from .pyextract import FileFacts
 from .resolve import BuildResult, build_graph
 from .services import load_services_file, scoped_endpoint_qualname, service_for_path
 from .semdiff import ChangeSet, EntityChange, compute_changes
+from .util import clamp_int, decode_text, is_within, sanitize
 from .source import (
     Snapshot,
     empty_snapshot,
@@ -562,7 +564,15 @@ def simulate_patch(
         "unresolved": list(new_build.unresolved)[:500],
         "parse_errors": list(new_build.parse_errors),
         "diagnostics": list(new_build.diagnostics),
-        "workflows": [],
+        "workflows": [
+            {
+                "id": wf.id,
+                "name": wf.name,
+                "criticality": wf.criticality,
+                "members": wf.members,
+            }
+            for wf in workflows
+        ],
         "graphs": {
             "old": {"snapshot": base_snapshot.snapshot_id, "stats": base_graph.graph.stats(),
                     "has_cycle": has_cycle(base_graph.graph)},
@@ -757,28 +767,374 @@ def load_index(root: str) -> dict[str, Any] | None:
     return data if isinstance(data, dict) else None
 
 
+_SECRET_ASSIGN_RE = re.compile(
+    r"(?i)(\b(?:api_?key|secret|token|password|passwd|private_?key|access_?key|auth_?token"
+    r"|client_?secret|signing_?key)\b\s*[:=]\s*)([\"'])([^\"']{4,})\2"
+)
+_SECRET_BEARER_RE = re.compile(r"(?i)(authorization\s*[:=]\s*[\"']?bearer\s+)([^\s\"']+)")
+_SECRET_TOKEN_RE = re.compile(r"\b(ghp_[A-Za-z0-9]{16,}|sk-[A-Za-z0-9]{16,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\b")
+_SECRET_PEM_RE = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")
+
+
+def redact_secrets(text: str) -> str:
+    """Scrub likely credentials and key material before emitting source context."""
+    scrubbed = _SECRET_ASSIGN_RE.sub(r"\1\2[REDACTED]\2", text)
+    scrubbed = _SECRET_BEARER_RE.sub(r"\1[REDACTED]", scrubbed)
+    scrubbed = _SECRET_TOKEN_RE.sub("[REDACTED]", scrubbed)
+    if _SECRET_PEM_RE.search(scrubbed):
+        return "[REDACTED PRIVATE KEY MATERIAL]"
+    return scrubbed
+
+
+def _finding_key(finding: dict[str, Any]) -> tuple[str, str, str, str]:
+    change = finding.get("change") or {}
+    affected = finding.get("affected") or {}
+    return (
+        str(change.get("node_id", "")),
+        str(affected.get("node_id", "")),
+        str(finding.get("consequence", "")),
+        str(finding.get("rule", "")),
+    )
+
+
+def _finding_brief(finding: dict[str, Any]) -> dict[str, Any]:
+    change = finding.get("change") or {}
+    affected = finding.get("affected") or {}
+    return {
+        "impact_id": finding.get("impact_id"),
+        "change_node": change.get("node_id"),
+        "affected_node": affected.get("node_id"),
+        "consequence": finding.get("consequence"),
+        "severity": finding.get("severity"),
+        "rule": finding.get("rule"),
+        "failure_mode": finding.get("failure_mode"),
+    }
+
+
+def _limitation_metrics(result: AnalysisResult) -> tuple[str, int, int, set[str]]:
+    limitations = result.document.get("limitations") or {}
+    items = limitations.get("items") or []
+    codes = {
+        str(item.get("code"))
+        for item in items
+        if item.get("code") and item.get("severity") == "blocking"
+    }
+    blocking_count = int(limitations.get("blocking_count", len(codes)))
+    unresolved_summary = limitations.get("unresolved") or {}
+    unresolved_blocking = int(
+        unresolved_summary.get(
+            "blocking",
+            sum(1 for item in result.document.get("unresolved", []) if item.get("blocking", True)),
+        )
+    )
+    return (
+        str(result.document.get("status", "UNKNOWN")),
+        blocking_count,
+        unresolved_blocking,
+        codes,
+    )
+
+
+def _impacted_workflows(document: dict[str, Any]) -> list[str]:
+    affected_nodes = {
+        str((f.get("affected") or {}).get("node_id", ""))
+        for f in document.get("impact", {}).get("findings", [])
+    } | {
+        str((f.get("change") or {}).get("node_id", ""))
+        for f in document.get("impact", {}).get("findings", [])
+    } | {
+        str(c.get("node_id", ""))
+        for c in document.get("change_set", {}).get("changes", [])
+    }
+    names: set[str] = set()
+    for finding in document.get("impact", {}).get("findings", []):
+        affected = finding.get("affected") or {}
+        if affected.get("kind") == "workflow" or finding.get("consequence") == "workflow_impact":
+            name = affected.get("qualname") or affected.get("node_id")
+            if name:
+                names.add(str(name))
+    for wf in document.get("workflows", []):
+        wf_id = str(wf.get("id", ""))
+        members = {str(m) for m in wf.get("members", [])}
+        if wf_id in affected_nodes or (members & affected_nodes):
+            names.add(str(wf.get("name") or wf_id))
+    return sorted(names)
+
+
 def compare_simulations(left: AnalysisResult, right: AnalysisResult) -> dict[str, Any]:
+    """Compare two static patch simulations cleanly without conflating size with safety."""
+
     def affected(result: AnalysisResult) -> dict[str, dict[str, Any]]:
         return {
             finding["affected"]["node_id"]: finding
             for finding in result.document["impact"]["findings"]
         }
 
+    def by_consequence(result: AnalysisResult) -> dict[tuple[str, str, str, str], dict[str, Any]]:
+        mapping: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+        for finding in result.document["impact"]["findings"]:
+            mapping.setdefault(_finding_key(finding), finding)
+        return mapping
+
     left_map, right_map = affected(left), affected(right)
+    left_cons, right_cons = by_consequence(left), by_consequence(right)
+    left_keys, right_keys = set(left_cons), set(right_cons)
+
+    new_consequences = [
+        _finding_brief(right_cons[key]) for key in sorted(right_keys - left_keys)
+    ]
+    removed_consequences = [
+        _finding_brief(left_cons[key]) for key in sorted(left_keys - right_keys)
+    ]
+    shared_consequences = [
+        {
+            **_finding_brief(right_cons[key]),
+            "left_severity": left_cons[key].get("severity"),
+            "right_severity": right_cons[key].get("severity"),
+            "severity_changed": left_cons[key].get("severity") != right_cons[key].get("severity"),
+        }
+        for key in sorted(left_keys & right_keys)
+    ]
+
+    severities = ("high", "medium", "low", "info", "unknown")
+    left_sev = {s: 0 for s in severities}
+    right_sev = {s: 0 for s in severities}
+    for finding in left.document["impact"]["findings"]:
+        sev = str(finding.get("severity", "unknown"))
+        left_sev[sev] = left_sev.get(sev, 0) + 1
+    for finding in right.document["impact"]["findings"]:
+        sev = str(finding.get("severity", "unknown"))
+        right_sev[sev] = right_sev.get(sev, 0) + 1
+    severity_deltas = {
+        sev: {"left": left_sev[sev], "right": right_sev[sev], "delta": right_sev[sev] - left_sev[sev]}
+        for sev in severities
+    }
+
+    l_status, l_block, l_unres_block, l_codes = _limitation_metrics(left)
+    r_status, r_block, r_unres_block, r_codes = _limitation_metrics(right)
+    uncertainty_delta = {
+        "left_status": l_status,
+        "right_status": r_status,
+        "left_blocking_count": l_block,
+        "right_blocking_count": r_block,
+        "blocking_delta": r_block - l_block,
+        "left_unresolved_blocking": l_unres_block,
+        "right_unresolved_blocking": r_unres_block,
+        "unresolved_blocking_delta": r_unres_block - l_unres_block,
+        "added_limitation_codes": sorted(r_codes - l_codes),
+        "removed_limitation_codes": sorted(l_codes - r_codes),
+    }
+
+    l_wf = set(_impacted_workflows(left.document))
+    r_wf = set(_impacted_workflows(right.document))
+    workflow_delta = {
+        "left_impacted": sorted(l_wf),
+        "right_impacted": sorted(r_wf),
+        "newly_impacted": sorted(r_wf - l_wf),
+        "no_longer_impacted": sorted(l_wf - r_wf),
+    }
+
+    l_aff = int(left.document["impact"]["summary"].get("affected_entities", len(left_map)))
+    r_aff = int(right.document["impact"]["summary"].get("affected_entities", len(right_map)))
+    smaller_not_safer_warning: str | None = None
+    if r_aff < l_aff and (r_unres_block > l_unres_block or r_block > l_block):
+        smaller_not_safer_warning = (
+            f"Right patch affects fewer entities ({r_aff} vs {l_aff}) but introduces more "
+            f"blocking uncertainty (unresolved blocking {r_unres_block} vs {l_unres_block}); "
+            "a smaller predicted blast radius is not evidence of safety."
+        )
+    elif l_aff < r_aff and (l_unres_block > r_unres_block or l_block > r_block):
+        smaller_not_safer_warning = (
+            f"Left patch affects fewer entities ({l_aff} vs {r_aff}) but introduces more "
+            f"blocking uncertainty (unresolved blocking {l_unres_block} vs {r_unres_block}); "
+            "a smaller predicted blast radius is not evidence of safety."
+        )
+
     return {
         "left": {
             "changes": left.document["change_set"]["counts"],
             "affected": sorted(left_map),
             "summary": left.document["impact"]["summary"],
+            "status": l_status,
+            "unresolved_blocking": l_unres_block,
         },
         "right": {
             "changes": right.document["change_set"]["counts"],
             "affected": sorted(right_map),
             "summary": right.document["impact"]["summary"],
+            "status": r_status,
+            "unresolved_blocking": r_unres_block,
         },
         "only_in_left": sorted(set(left_map) - set(right_map)),
         "only_in_right": sorted(set(right_map) - set(left_map)),
         "in_both": sorted(set(left_map) & set(right_map)),
+        "new_consequences": new_consequences,
+        "removed_consequences": removed_consequences,
+        "shared_consequences": shared_consequences,
+        "severity_deltas": severity_deltas,
+        "uncertainty_delta": uncertainty_delta,
+        "workflow_delta": workflow_delta,
+        "smaller_not_safer_warning": smaller_not_safer_warning,
         "note": "Both sides are static predictions for hypothetical patches; neither is a "
                 "runtime observation.",
+    }
+
+
+def _read_bounded_snippet(
+    root: str, rel_path: str, line_no: int, *, context: int
+) -> dict[str, Any] | None:
+    if not rel_path or line_no <= 0:
+        return None
+    norm = rel_path.replace("/", os.sep)
+    candidate = os.path.join(root, norm)
+    if not is_within(root, candidate) or not os.path.isfile(candidate):
+        return None
+    try:
+        with open(candidate, "rb") as handle:
+            raw = handle.read(512 * 1024)
+    except OSError:
+        return None
+    text, _, _ = decode_text(raw)
+    if text is None:
+        return None
+    all_lines = text.splitlines()
+    start = max(1, line_no - context)
+    end = min(len(all_lines), line_no + context)
+    snippet_lines = [
+        {"line": idx, "text": sanitize(redact_secrets(all_lines[idx - 1]), 220)}
+        for idx in range(start, end + 1)
+    ]
+    return {
+        "path": rel_path,
+        "target_line": line_no,
+        "start_line": start,
+        "end_line": end,
+        "lines": snippet_lines,
+    }
+
+
+def build_evidence_slice(
+    root: str,
+    impact_id: str,
+    *,
+    include_source: bool = False,
+    context_lines: int = 4,
+) -> dict[str, Any]:
+    """Build a bounded, deterministic, secret-safe evidence slice for one saved finding."""
+    document = load_analysis(root)
+    if document is None:
+        raise UsageError(
+            "no stored analysis",
+            hint="run 'butterfly analyze' first (results are stored in .butterfly/last-analysis.json)",
+        )
+    findings = document.get("impact", {}).get("findings", [])
+    match = next((item for item in findings if item.get("impact_id") == impact_id), None)
+    if match is None:
+        raise UsageError(
+            f"no finding with id {impact_id}",
+            hint="ids are printed by 'butterfly analyze' and are stable for identical inputs",
+        )
+
+    change = dict(match.get("change") or {})
+    affected = dict(match.get("affected") or {})
+    evidence = dict(match.get("evidence") or {})
+    evidence_path = list(evidence.get("path") or [])
+
+    node_ids: set[str] = set()
+    for cand in (change.get("node_id"), affected.get("node_id")):
+        if cand:
+            node_ids.add(str(cand))
+    path_locs: list[tuple[str, int]] = []
+    for loc_holder in (change, affected):
+        loc = loc_holder.get("location") or {}
+        if loc.get("path"):
+            path_locs.append((str(loc["path"]), int(loc.get("line") or 0)))
+    for step in evidence_path:
+        if step.get("from"):
+            node_ids.add(str(step["from"]))
+        if step.get("to"):
+            node_ids.add(str(step["to"]))
+        loc = step.get("location") or {}
+        if loc.get("path"):
+            path_locs.append((str(loc["path"]), int(loc.get("line") or 0)))
+
+    paths = sorted({p for p, _ in path_locs if p})
+    all_unresolved = [u for u in document.get("unresolved", []) if u.get("blocking", True)]
+    slice_unresolved = [
+        u for u in all_unresolved
+        if str(u.get("scope", "")) in node_ids or str(u.get("path", "")) in paths
+    ]
+    slice_unresolved.sort(
+        key=lambda item: (
+            str(item.get("path", "")),
+            int(item.get("line") or 0),
+            str(item.get("category", "")),
+            str(item.get("target", "")),
+        )
+    )
+
+    affected_workflows = [
+        {
+            "id": wf.get("id"),
+            "name": wf.get("name"),
+            "criticality": wf.get("criticality"),
+        }
+        for wf in document.get("workflows", [])
+        if str(wf.get("id", "")) in node_ids or (set(wf.get("members", [])) & node_ids)
+    ]
+
+    selected_tests = document.get("tests", {}).get("selected", [])
+    relevant_tests = [
+        item for item in selected_tests
+        if str(item.get("reason", "")) and any(nid in str(item.get("reason", "")) for nid in node_ids)
+    ]
+    if not relevant_tests:
+        relevant_tests = [
+            item for item in selected_tests
+            if str(item.get("via", "")) in node_ids or str(item.get("target", "")) in node_ids
+        ]
+
+    clamped_context = clamp_int(context_lines, default=4, minimum=0, maximum=12)
+    snippets: list[dict[str, Any]] = []
+    if include_source:
+        seen_locs: set[tuple[str, int]] = set()
+        for rel_path, line_no in sorted(path_locs):
+            if (rel_path, line_no) in seen_locs or line_no <= 0:
+                continue
+            seen_locs.add((rel_path, line_no))
+            snippet = _read_bounded_snippet(root, rel_path, line_no, context=clamped_context)
+            if snippet is not None:
+                snippets.append(snippet)
+            if len(snippets) >= 10:
+                break
+
+    return {
+        "tool": document.get("tool"),
+        "impact_id": impact_id,
+        "analysis_status": document.get("status", "UNKNOWN"),
+        "consequence": match.get("consequence"),
+        "severity": match.get("severity"),
+        "confidence": match.get("confidence"),
+        "rule": match.get("rule"),
+        "depth": match.get("depth"),
+        "failure_mode": match.get("failure_mode"),
+        "failure_note": match.get("failure_note"),
+        "change": change,
+        "affected": affected,
+        "evidence_path": evidence_path,
+        "node_ids": sorted(node_ids),
+        "paths": paths,
+        "blocking_unresolved": slice_unresolved[:25],
+        "unresolved_in_slice_count": len(slice_unresolved),
+        "repo_blocking_unresolved_count": len(all_unresolved),
+        "affected_workflows": affected_workflows,
+        "relevant_tests": relevant_tests[:20],
+        "source_included": bool(include_source),
+        "context_lines": clamped_context if include_source else 0,
+        "source_snippets": snippets,
+        "snapshots": evidence.get("snapshots") or {},
+        "note": (
+            "Bounded static evidence slice from saved analysis; external transmission is never "
+            "performed and source snippets omit secrets."
+        ),
     }

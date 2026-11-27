@@ -108,6 +108,23 @@ def build_parser() -> argparse.ArgumentParser:
     explain.add_argument("impact_id", help="finding identifier, e.g. IMPACT-0007")
     _add_output_options(explain, ("human", "json"))
 
+    slice_cmd = subparsers.add_parser(
+        "slice", help="extract bounded evidence slice for one saved finding"
+    )
+    slice_cmd.add_argument("impact_id", help="finding identifier, e.g. IMPACT-0007")
+    slice_cmd.add_argument(
+        "--include-source",
+        action="store_true",
+        help="include bounded secret-redacted local source snippets around evidence locations",
+    )
+    slice_cmd.add_argument(
+        "--context-lines",
+        type=int,
+        default=4,
+        help="number of source lines before/after each evidence line (0-12)",
+    )
+    _add_output_options(slice_cmd, ("human", "json"))
+
     graph = subparsers.add_parser("graph", help="export the dependency graph")
     graph.add_argument("--format", choices=["dot", "json"], default="dot")
     graph.add_argument("--limit", type=int, default=5000, help="maximum nodes to export")
@@ -574,6 +591,38 @@ def cmd_explain(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_slice(args: argparse.Namespace) -> int:
+    root = _root(args)
+    packet = engine.build_evidence_slice(
+        root,
+        args.impact_id,
+        include_source=bool(getattr(args, "include_source", False)),
+        context_lines=int(getattr(args, "context_lines", 4)),
+    )
+    if args.format == "json":
+        _emit(json.dumps(packet, indent=2, sort_keys=True) + "\n", args)
+        return EXIT_OK
+    change = packet.get("change") or {}
+    affected = packet.get("affected") or {}
+    print(f"BUTTERFLY evidence slice {packet['impact_id']}")
+    print(f"  status           {packet['analysis_status']}")
+    print(f"  consequence      {packet['consequence']} ({packet['severity']} / {packet['confidence']})")
+    if packet.get("failure_mode"):
+        print(f"  failure_mode     {packet['failure_mode']}")
+    if change.get("behavioral_signals"):
+        print(f"  signals          {', '.join(change['behavioral_signals'])}")
+    print(f"  changed          {sanitize(change.get('qualname', ''), 80)}")
+    print(f"  affected         {sanitize(affected.get('qualname', ''), 80)}")
+    print(f"  unresolved_slice {packet['unresolved_in_slice_count']} "
+          f"(repo blocking: {packet['repo_blocking_unresolved_count']})")
+    if packet["source_snippets"]:
+        print(f"  snippets         {len(packet['source_snippets'])}")
+        for snip in packet["source_snippets"]:
+            print(f"    {sanitize(snip['path'], 70)}:{snip['target_line']}")
+    print(f"  note             {packet['note']}")
+    return EXIT_OK
+
+
 def cmd_graph(args: argparse.Namespace) -> int:
     root = _root(args)
     graph, _coverage = _load_graph(root, use_cache=not args.no_cache)
@@ -670,21 +719,39 @@ def cmd_simulate(args: argparse.Namespace) -> int:
         if args.format == "json":
             _emit(json.dumps(document, indent=2, sort_keys=True) + "\n", args)
             return EXIT_OK
-        diff = document["diff"]
-        print("BUTTERFLY patch comparison")
-        print(f"  left    {document['comparison']['left']}  "
-              f"({diff['left']['summary'].get('affected_entities', 0)} affected)")
-        print(f"  right   {document['comparison']['right']}  "
-              f"({diff['right']['summary'].get('affected_entities', 0)} affected)")
-        print(f"  only in left   {len(diff['only_in_left'])}")
-        for node in diff["only_in_left"][:20]:
-            print(f"    {sanitize(node, 80)}")
-        print(f"  only in right  {len(diff['only_in_right'])}")
-        for node in diff["only_in_right"][:20]:
-            print(f"    {sanitize(node, 80)}")
+        _print_patch_comparison(document["diff"])
         return EXIT_OK
     _emit(render(left.document, args.format), args)
     return EXIT_OK
+
+
+def _print_patch_comparison(diff: dict[str, Any]) -> None:
+    print("BUTTERFLY patch comparison")
+    for side in ("left", "right"):
+        print(
+            f"  {side:<6} status={diff[side].get('status', 'UNKNOWN')}"
+            f"  affected={diff[side]['summary'].get('affected_entities', 0)}"
+            f"  changes={diff[side]['changes'].get('changes', 0)}"
+            f"  blocking_unresolved={diff[side].get('unresolved_blocking', 0)}"
+        )
+    print(f"  only in left   {len(diff['only_in_left'])}")
+    for node in diff["only_in_left"][:20]:
+        print(f"    {sanitize(node, 80)}")
+    print(f"  only in right  {len(diff['only_in_right'])}")
+    for node in diff["only_in_right"][:20]:
+        print(f"    {sanitize(node, 80)}")
+    print(f"  new consequences      {len(diff.get('new_consequences', []))}")
+    print(f"  removed consequences  {len(diff.get('removed_consequences', []))}")
+    unres_delta = diff.get("uncertainty_delta", {}).get("unresolved_blocking_delta", 0)
+    print(f"  unresolved delta      {unres_delta:+d}")
+    wf_delta = diff.get("workflow_delta") or {}
+    if wf_delta.get("newly_impacted") or wf_delta.get("no_longer_impacted"):
+        print(
+            f"  workflows             +{len(wf_delta.get('newly_impacted', []))} "
+            f"-{len(wf_delta.get('no_longer_impacted', []))}"
+        )
+    if diff.get("smaller_not_safer_warning"):
+        print(f"  WARNING: {sanitize(diff['smaller_not_safer_warning'], 180)}")
 
 
 def cmd_compare(args: argparse.Namespace) -> int:
@@ -706,17 +773,7 @@ def cmd_compare(args: argparse.Namespace) -> int:
     if args.format == "json":
         _emit(json.dumps(document, indent=2, sort_keys=True) + "\n", args)
         return EXIT_OK
-    diff = document["diff"]
-    print("BUTTERFLY patch comparison")
-    for side in ("left", "right"):
-        print(f"  {side:<6} affected {diff[side]['summary'].get('affected_entities', 0)}"
-              f"  changes {diff[side]['changes'].get('changes', 0)}")
-    print(f"  only in left   {len(diff['only_in_left'])}")
-    for node in diff["only_in_left"][:20]:
-        print(f"    {sanitize(node, 80)}")
-    print(f"  only in right  {len(diff['only_in_right'])}")
-    for node in diff["only_in_right"][:20]:
-        print(f"    {sanitize(node, 80)}")
+    _print_patch_comparison(document["diff"])
     return EXIT_OK
 
 
@@ -824,6 +881,7 @@ COMMANDS = {
     "diff": cmd_diff,
     "impact": cmd_impact,
     "explain": cmd_explain,
+    "slice": cmd_slice,
     "graph": cmd_graph,
     "coverage": cmd_coverage,
     "tests": cmd_tests,
