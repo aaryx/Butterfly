@@ -129,5 +129,39 @@ class ReportInvariantTests(TempRepoCase):
         self.assertEqual(ids, sorted(ids))
 
 
+class AlgebraicPropertyTests(unittest.TestCase):
+    def test_random_graph_dict_roundtrip_and_digest_idempotence(self):
+        from butterfly.model import Edge, EdgeKind, Graph, Location, Node, NodeKind
+
+        for seed in range(25):
+            rng = random.Random(8000 + seed)
+            g = Graph(f"snap:prop-{seed}", f"prop-{seed}")
+            n_count = rng.randint(3, 15)
+            for i in range(n_count):
+                kind = rng.choice([NodeKind.FUNCTION, NodeKind.METHOD, NodeKind.MODULE, NodeKind.CLASS])
+                g.add_node(Node(f"{kind.value}:m.n{i}", kind, f"n{i}", f"m.n{i}", Location("m.py", i + 1)))
+            nids = list(g.nodes)
+            for _ in range(rng.randint(2, 20)):
+                g.add_edge(Edge(rng.choice(nids), rng.choice(nids), rng.choice([EdgeKind.CALLS, EdgeKind.DEFINES]), "prop"))
+            g.finalize()
+            restored = Graph.from_dict(g.to_dict())
+            self.assertEqual(restored.digest(), g.digest())
+            self.assertEqual(Graph.from_dict(restored.to_dict()).digest(), g.digest())
+
+    def test_disjoint_file_patches_commute(self):
+        import difflib
+
+        a_old = "def a():\n    return 1\n"
+        a_new = "def a():\n    return 2\n"
+        b_old = "def b():\n    return 10\n"
+        b_new = "def b():\n    return 20\n"
+        pa = "\n".join(difflib.unified_diff(a_old.splitlines(), a_new.splitlines(), fromfile="a/a.py", tofile="b/a.py", lineterm=""))
+        pb = "\n".join(difflib.unified_diff(b_old.splitlines(), b_new.splitlines(), fromfile="a/b.py", tofile="b/b.py", lineterm=""))
+        base = {"a.py": a_old, "b.py": b_old}
+        r1, _ = apply_patches(base, parse_patch(pa + "\n" + pb))
+        r2, _ = apply_patches(base, parse_patch(pb + "\n" + pa))
+        self.assertEqual(r1, r2)
+
+
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

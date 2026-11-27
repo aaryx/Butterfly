@@ -178,5 +178,99 @@ class DotTests(unittest.TestCase):
         self.assertTrue(dot.rstrip().endswith("}"))
 
 
+class IndependentPropertyOracleTests(unittest.TestCase):
+    @staticmethod
+    def _independent_reverse_distances(
+        edges: list[tuple[str, EK, str]],
+        starts: list[str],
+        allowed: set[EK],
+    ) -> dict[str, int]:
+        from collections import deque
+
+        adj: dict[str, set[str]] = {}
+        for src, kind, dst in edges:
+            if kind in allowed:
+                adj.setdefault(dst, set()).add(src)
+        dist: dict[str, int] = {}
+        q: deque[str] = deque()
+        for s in sorted(set(starts)):
+            dist[s] = 0
+            q.append(s)
+        while q:
+            cur = q.popleft()
+            for prev in sorted(adj.get(cur, ())):
+                if prev not in dist:
+                    dist[prev] = dist[cur] + 1
+                    q.append(prev)
+        return {k: v for k, v in dist.items() if k not in set(starts)}
+
+    def test_distances_paths_and_containment_suppression_across_60_random_graphs(self):
+        allowed = {EK.CALLS, EK.REFERENCES, EK.READS, EK.IMPORTS}
+        for seed in range(60):
+            rng = random.Random(1000 + seed)
+            n_nodes = rng.randint(4, 24)
+            nodes = [f"n{i}" for i in range(n_nodes)]
+            edges = []
+            for _ in range(rng.randint(4, 3 * n_nodes)):
+                kind = rng.choice([EK.CALLS, EK.REFERENCES, EK.READS, EK.IMPORTS, EK.DEFINES, EK.CONTAINS])
+                edges.append((rng.choice(nodes), kind, rng.choice(nodes)))
+            graph = make_graph(edges, nodes)
+            starts = sorted({rng.choice(nodes) for _ in range(rng.randint(1, 3))})
+            expected_dist = self._independent_reverse_distances(edges, starts, allowed)
+            res = reverse_bfs(
+                graph, starts,
+                edge_filter=lambda e: e.kind in allowed,
+                max_depth=1000, max_nodes=10000,
+            )
+            self.assertEqual({k: v for k, v in res.depth.items() if k not in set(starts)}, expected_dist, f"distance mismatch on seed {seed}")
+            for target, dist in expected_dist.items():
+                path = shortest_path_edges(graph, res.parent_edge, target, target)
+                # Trace from any start using shortest_path_edges: find matching start
+                matched = []
+                for s in starts:
+                    p = shortest_path_edges(graph, res.parent_edge, s, target)
+                    if p and len(p) == dist:
+                        matched = p
+                        break
+                self.assertEqual(len(matched), dist, f"bad path length for {target} seed {seed}")
+                for e in matched:
+                    self.assertIn(e.kind, allowed)
+            # Containment-only nodes must never appear unless reachable via allowed edges.
+            for k in expected_dist:
+                self.assertGreater(expected_dist[k], 0)
+
+    def test_edge_insertion_order_does_not_affect_bfs_determinism(self):
+        rng = random.Random(909)
+        nodes = [f"n{i}" for i in range(18)]
+        base_edges = [(rng.choice(nodes), EK.CALLS, rng.choice(nodes)) for _ in range(45)]
+        shuffled = list(base_edges)
+        rng.shuffle(shuffled)
+        g1 = make_graph(base_edges, nodes)
+        g2 = make_graph(shuffled, nodes)
+        r1 = reverse_bfs(g1, ["n0", "n3"], max_depth=8, max_nodes=50)
+        r2 = reverse_bfs(g2, ["n3", "n0"], max_depth=8, max_nodes=50)
+        self.assertEqual(r1.order, r2.order)
+        self.assertEqual(r1.depth, r2.depth)
+        self.assertEqual(r1.parent_edge, r2.parent_edge)
+
+    def test_scc_partition_and_condensation_dag_across_40_random_graphs(self):
+        for seed in range(40):
+            rng = random.Random(5000 + seed)
+            nodes = [f"v{i}" for i in range(rng.randint(3, 15))]
+            edges = [(rng.choice(nodes), EK.CALLS, rng.choice(nodes)) for _ in range(rng.randint(2, 28))]
+            graph = make_graph(edges, nodes)
+            comps = strongly_connected_components(graph)
+            flat = [n for c in comps for n in c]
+            self.assertEqual(sorted(flat), sorted(nodes), f"not a partition on seed {seed}")
+            self.assertEqual(len(flat), len(set(flat)))
+            comp_of = {n: idx for idx, c in enumerate(comps) for n in c}
+            # Reachability closure
+            reach = {n: reachable(graph, [n], [EK.CALLS], reverse=False) for n in nodes}
+            for u in nodes:
+                for v in nodes:
+                    mutual = (v in reach[u]) and (u in reach[v]) if u != v else True
+                    self.assertEqual(comp_of[u] == comp_of[v], mutual, f"SCC mismatch ({u},{v}) seed {seed}")
+
+
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

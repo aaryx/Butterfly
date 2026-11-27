@@ -112,5 +112,77 @@ class ClassificationTests(unittest.TestCase):
         self.assertIn("may be a rename", removed[0].detail)
 
 
+class AdversarialSemdiffTests(unittest.TestCase):
+    def test_same_module_relocation_and_quote_formatting_are_not_semantic(self):
+        base = {
+            "app.py": (
+                "def alpha(x):\n    return 'hi' + x\n\n\n"
+                "def beta(x):\n    return alpha(x)\n"
+            ),
+        }
+        updated = {
+            "app.py": (
+                '"""Doc."""\n\n'
+                "def beta(x):\n    return alpha(x)\n\n"
+                "# moved alpha down with double quotes\n"
+                'def alpha(x):\n    return "hi" + x\n'
+            ),
+        }
+        cs = change_categories(base, updated)
+        self.assertEqual(cs.changes, [])
+
+    def test_cross_module_relocation_emits_removed_and_added_with_hint(self):
+        base = {
+            "pkg/__init__.py": "",
+            "pkg/a.py": "def helper(x):\n    return x + 42\n",
+            "pkg/b.py": "def other():\n    return 0\n",
+        }
+        updated = {
+            "pkg/__init__.py": "",
+            "pkg/a.py": "",
+            "pkg/b.py": "def other():\n    return 0\n\ndef helper(x):\n    return x + 42\n",
+        }
+        cs = change_categories(base, updated)
+        cats = {(c.qualname, c.category): c for c in cs.changes}
+        self.assertIn(("pkg.a.helper", "entity_removed"), cats)
+        self.assertIn(("pkg.b.helper", "entity_added"), cats)
+
+    def test_decorator_reorder_and_argument_change_and_param_annotation(self):
+        base = {
+            "app.py": (
+                "def d1(f): return f\ndef d2(arg): return lambda f: f\n\n"
+                "@d1\n@d2('old')\ndef run(x: int = 1):\n    return x\n"
+            ),
+        }
+        updated = {
+            "app.py": (
+                "def d1(f): return f\ndef d2(arg): return lambda f: f\n\n"
+                "@d2('new')\n@d1\ndef run(x: float = 1):\n    return x\n"
+            ),
+        }
+        cats = {c.category for c in change_categories(base, updated).changes}
+        self.assertIn("decorators_changed", cats)
+        self.assertIn("signature_changed", cats)
+
+    def test_import_alias_swap_and_duplicate_short_names_do_not_collide(self):
+        base = {
+            "pkg/__init__.py": "",
+            "pkg/a.py": "def save(x):\n    return x\n",
+            "pkg/b.py": "def save(x):\n    return x\n",
+            "pkg/use.py": "from pkg.a import save as op\ndef go(v):\n    return op(v)\n",
+        }
+        updated = {
+            "pkg/__init__.py": "",
+            "pkg/a.py": "def save(x):\n    return x + 1\n",
+            "pkg/b.py": "def save(x):\n    return x\n",
+            "pkg/use.py": "from pkg.b import save as op\ndef go(v):\n    return op(v)\n",
+        }
+        cs = change_categories(base, updated)
+        changed_qns = {c.qualname for c in cs.changes}
+        self.assertIn("pkg.a.save", changed_qns)
+        self.assertNotIn("pkg.b.save", changed_qns)
+        self.assertIn("pkg.use.go", changed_qns)
+
+
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()
