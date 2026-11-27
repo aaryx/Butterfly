@@ -8,8 +8,9 @@ import os
 import re
 from typing import Any, Iterable
 
-#: Characters that must never appear unescaped in a single-line diagnostic.
-_CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+#: Characters that must never appear unescaped in a single-line diagnostic:
+#: ASCII C0 controls (including \n/\r), DEL, C1 controls (\x80-\x9f), and Unicode bidi overrides.
+_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]")
 
 
 def sha256_bytes(data: bytes) -> str:

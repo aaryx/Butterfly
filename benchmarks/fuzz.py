@@ -1,0 +1,282 @@
+"""Deterministic stdlib hostile-input fuzzer for Butterfly parsers (Phase 8).
+
+Note: `atheris` (libFuzzer extension) is not installed in this environment; this
+harness runs a deterministic seed-driven grammar + byte-mutation fuzzer purely
+on Python standard library across the untrusted input boundaries:
+  1. `pyextract.extract_python` (Python AST / encoding / nesting limits)
+  2. `contracts.parse_sql` & `parse_migration` & `parse_openapi` & `parse_config_keys`
+  3. `simulate.parse_patch` & `apply_patches`
+  4. `config._validate_config` / `load_config` & `policy.validate_policy`
+  5. `report.render` (human / markdown / json / sarif on hostile strings)
+
+Usage:
+  python benchmarks/fuzz.py
+  python benchmarks/fuzz.py --iterations 500
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import sys
+import tempfile
+import time
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from butterfly.config import load_config
+from butterfly.contracts import parse_config_keys, parse_migration, parse_openapi, parse_sql
+from butterfly.errors import ConfigError, PatchError
+from butterfly.policy import validate_policy
+from butterfly.pyextract import extract_python
+from butterfly.report import render
+from butterfly.simulate import apply_patches, parse_patch
+
+
+def _mutate_text(rng: random.Random, seeds: list[str]) -> str:
+    base = rng.choice(seeds)
+    mode = rng.choice(["splice", "repeat", "bytes", "unicode", "nested", "truncate"])
+    if mode == "splice" and len(base) > 2:
+        a = rng.randint(0, len(base))
+        b = rng.randint(0, len(base))
+        other = rng.choice(seeds)
+        return base[:a] + other[:b] + base[a:]
+    if mode == "repeat":
+        chunk = rng.choice(["(", ")", "{", "}", "[", "]", "\n    if x:", "SELECT ", "a.", "/* ", "*/", "@dec\n", "../"])
+        return chunk * rng.randint(10, 400) + base
+    if mode == "bytes":
+        raw = bytearray(base.encode("utf-8", errors="replace"))
+        for _ in range(rng.randint(1, max(2, len(raw) // 8))):
+            idx = rng.randrange(0, max(1, len(raw)))
+            if raw:
+                raw[idx] = rng.randint(0, 255)
+        return raw.decode("utf-8", errors="replace")
+    if mode == "unicode":
+        hostile = ["\x00", "\x1b[31m", "\u202e", "\u200b", "🧪", "é", "\r\n", "\x7f", "\\x00"]
+        return rng.choice(hostile) * rng.randint(1, 20) + base + rng.choice(hostile)
+    if mode == "nested":
+        depth = rng.randint(20, 220)
+        return ("(" * depth) + "x" + (")" * depth)
+    cut = rng.randint(0, len(base))
+    return base[:cut]
+
+
+def fuzz_pyextract(rng: random.Random, n: int) -> list[dict[str, Any]]:
+    seeds = [
+        "from . import x\ndef f(a: int = 1):\n    return a\n",
+        "class A(B):\n    @router.get('/x')\n    def m(self): self.x.y()\n",
+        "from pkg import *\nval = [i for i in items]\n",
+        "def o():\n  def i():\n    nonlocal z\n    global g\n    return g()\n  return i\n",
+        "importlib.import_module(x)\neval('1')\n",
+        ("def deep():\n" + "    if True:\n" * 60 + "        pass\n"),
+    ]
+    failures: list[dict[str, Any]] = []
+    for i in range(n):
+        src = _mutate_text(rng, seeds)
+        if i % 25 == 0:
+            # Deeply nested AST approaching recursion limits
+            src = "def f():\n" + "    try:\n" * 180 + "        pass\n" + "    except Exception:\n        pass\n" * 180
+        try:
+            res = extract_python(f"fuzz_{i}.py", f"fuzz_{i}", src, "deadbeef")
+            assert res.status in ("ok", "parse_error")
+        except Exception as exc:
+            failures.append({"target": "pyextract", "iter": i, "error": repr(exc), "sample": src[:120]})
+    return failures
+
+
+def fuzz_contracts(rng: random.Random, n: int) -> list[dict[str, Any]]:
+    sql_seeds = [
+        "CREATE TABLE t (id INTEGER, v TEXT);",
+        "ALTER TABLE t DROP COLUMN v;",
+        "INSERT INTO t (a, b) VALUES (1, 2);",
+        "WITH cte AS (SELECT x FROM y) SELECT a FROM cte JOIN z ON cte.x=z.id;",
+        "SELECT * FROM (SELECT 1);",
+    ]
+    api_seeds = [
+        '{"openapi":"3.0.3","paths":{"/x":{"get":{"responses":{"200":{"description":"ok"}}}}}}',
+        '{"paths": null, "info": [1, 2, 3]}',
+        'openapi: 3.0.0\npaths:\n  /x:\n    get: {}',
+    ]
+    cfg_seeds = [
+        '{"a":{"b":1},"arr":[1,2]}',
+        'KEY=value\n# comment\nSECRET_TOKEN = "abc"\n',
+        '[tool]\nname = "x"\nitems = [1, 2]\n',
+    ]
+    failures: list[dict[str, Any]] = []
+    for i in range(n):
+        sql = _mutate_text(rng, sql_seeds)
+        try:
+            parse_sql(sql, {"t": {"id", "v"}})
+            parse_migration(sql)
+        except Exception as exc:
+            failures.append({"target": "sql", "iter": i, "error": repr(exc), "sample": sql[:120]})
+        api = _mutate_text(rng, api_seeds)
+        try:
+            parse_openapi(api)
+        except Exception as exc:
+            failures.append({"target": "openapi", "iter": i, "error": repr(exc), "sample": api[:120]})
+        cfg = _mutate_text(rng, cfg_seeds)
+        lang = rng.choice(["config-json", "config-toml", "env", "config-yaml", "config-ini"])
+        try:
+            parse_config_keys(cfg, lang)
+        except Exception as exc:
+            failures.append({"target": f"config:{lang}", "iter": i, "error": repr(exc), "sample": cfg[:120]})
+    return failures
+
+
+def fuzz_patches(rng: random.Random, n: int) -> list[dict[str, Any]]:
+    seeds = [
+        "--- a/app.py\n+++ b/app.py\n@@ -1,2 +1,2 @@\n-x = 1\n+x = 2\n y = 3\n",
+        "--- /dev/null\n+++ b/new.py\n@@ -0,0 +1 @@\n+x = 1\n",
+        "--- a/../../../etc/passwd\n+++ b/../../../etc/passwd\n@@ -1 +1 @@\n-a\n+b\n",
+    ]
+    failures: list[dict[str, Any]] = []
+    for i in range(n):
+        patch_text = _mutate_text(rng, seeds)
+        try:
+            patches = parse_patch(patch_text)
+            apply_patches({"app.py": "x = 1\ny = 3\n"}, patches)
+        except (ValueError, PatchError):
+            pass
+        except Exception as exc:
+            failures.append({"target": "patch", "iter": i, "error": repr(exc), "sample": patch_text[:120]})
+    return failures
+
+
+def fuzz_config_policy(rng: random.Random, n: int) -> list[dict[str, Any]]:
+    failures: list[dict[str, Any]] = []
+    with tempfile.TemporaryDirectory(prefix="butterfly-fuzz-") as td:
+        tmp = Path(td)
+        (tmp / ".butterfly").mkdir()
+        for i in range(n):
+            payload = rng.choice([
+                json.dumps({"schema_version": rng.choice([1, 2, "1", None, -1]), "roots": rng.choice([["."], ["/etc"], ["../out"], "bad", [123]])}),
+                "{corrupt",
+                json.dumps({rng.choice(["unknown_key", "max_files"]): rng.choice([0, -5, "ten", 999999999, None])}),
+            ])
+            (tmp / ".butterfly" / "config.json").write_text(payload, encoding="utf-8", errors="replace")
+            try:
+                load_config(str(tmp))
+            except ConfigError:
+                pass
+            except Exception as exc:
+                failures.append({"target": "config", "iter": i, "error": repr(exc), "sample": payload[:120]})
+
+            pol = rng.choice([
+                {"schema_version": 1, "unknown_handling": rng.choice(["fail", "warn", "bad"]), "rules": []},
+                {"schema_version": 1, "rules": [{"id": "X", "type": "bad_type", "verdict": "fail"}]},
+                "not a dict",
+                {"rules": "bad"},
+            ])
+            try:
+                validate_policy(pol)  # type: ignore[arg-type]
+            except ConfigError:
+                pass
+            except Exception as exc:
+                failures.append({"target": "policy", "iter": i, "error": repr(exc), "sample": repr(pol)[:120]})
+    return failures
+
+
+def fuzz_report(rng: random.Random, n: int) -> list[dict[str, Any]]:
+    failures: list[dict[str, Any]] = []
+    for i in range(n):
+        bad_str = _mutate_text(rng, ["app\x1b[31m.py", "evil\u202ename\x00", "a\nb\rc", "x\"y\\z"])
+        doc = {
+            "tool": {"name": "butterfly", "version": "0.1.0", "schema_version": 1},
+            "comparison": {"mode": "working-tree", "base": "HEAD", "head": "wt"},
+            "status": "PARTIAL",
+            "change_set": {"summary": {"changed_entities": 1}, "changes": [], "file_changes": []},
+            "impact": {
+                "summary": {"changed_entities": 1, "direct_dependents": 1, "transitive_dependents": 0, "potential_breakages": 1, "relevant_tests": 0},
+                "truncated": False,
+                "findings": [{
+                    "impact_id": f"IMPACT-{i:04d}",
+                    "rule": "R2-SIGNATURE-CALLERS",
+                    "severity": "high",
+                    "consequence": "confirmed_dependency",
+                    "confidence": "statically_resolved",
+                    "depth": 1,
+                    "change": {"qualname": bad_str, "category": "signature_changed", "detail": bad_str},
+                    "affected": {"qualname": bad_str, "kind": "function", "location": {"path": bad_str, "line": 1}},
+                    "evidence": {
+                        "path": [{"from": bad_str, "edge": "calls", "location": {"path": bad_str, "line": 1}}],
+                        "limitations": [bad_str],
+                    },
+                    "limitations": [],
+                }],
+            },
+            "tests": {"mode": "targeted", "selected": [], "reasons": []},
+            "coverage": {"call_sites": 1, "call_edges": 1, "unresolved_by_category": {}},
+            "limitations": {"blocking": 1, "blocking_codes": ["X"], "items": [{"code": "X", "severity": "blocking", "message": bad_str}]},
+            "unresolved": [],
+            "parse_errors": [],
+            "diagnostics": [],
+            "workflows": [],
+            "graphs": {},
+            "files": {},
+            "policy": {"verdict": "WARN", "scope": "repository", "effective_status": "PARTIAL", "global_status": "PARTIAL", "triggered": ["X"], "note": bad_str},
+        }
+        for fmt in ("human", "markdown", "json", "sarif"):
+            try:
+                out = render(doc, fmt)
+                if fmt in ("json", "sarif"):
+                    json.loads(out)
+                elif fmt == "human":
+                    assert "\x1b" not in out and "\u202e" not in out, "terminal control/bidi leak"
+            except Exception as exc:
+                failures.append({"target": f"report:{fmt}", "iter": i, "error": repr(exc), "sample": bad_str[:80]})
+    return failures
+
+
+def run_fuzz(iterations: int = 400, seed: int = 20261127) -> dict[str, Any]:
+    rng = random.Random(seed)
+    t0 = time.perf_counter()
+    targets = [
+        ("pyextract", fuzz_pyextract, iterations),
+        ("contracts", fuzz_contracts, iterations),
+        ("patches", fuzz_patches, iterations),
+        ("config_policy", fuzz_config_policy, iterations // 2),
+        ("report", fuzz_report, iterations // 2),
+    ]
+    all_failures: list[dict[str, Any]] = []
+    exec_counts: dict[str, int] = {}
+    for name, fn, count in targets:
+        f = fn(rng, count)
+        exec_counts[name] = count
+        all_failures.extend(f)
+    elapsed = time.perf_counter() - t0
+    return {
+        "seed": seed,
+        "duration_s": round(elapsed, 3),
+        "executions": exec_counts,
+        "total_executions": sum(exec_counts.values()),
+        "failures": len(all_failures),
+        "failure_samples": all_failures[:20],
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Butterfly Phase 8 stdlib hostile-input fuzzer")
+    parser.add_argument("--iterations", type=int, default=400)
+    parser.add_argument("--seed", type=int, default=20261127)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    report = run_fuzz(args.iterations, args.seed)
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        print(f"Fuzz campaign: {report['total_executions']} executions in {report['duration_s']}s | seed={report['seed']} | failures={report['failures']}")
+        print("  Executions per target:", report["executions"])
+        for sample in report["failure_samples"]:
+            print("  FAILURE:", sample)
+    return 1 if report["failures"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

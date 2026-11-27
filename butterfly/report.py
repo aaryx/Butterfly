@@ -111,8 +111,8 @@ def render_human(document: dict[str, Any]) -> str:
             lines.append(f"  {rendered}")
             last = path[-1]
             location = last.get("location") or {}
-            where = f"{location.get('path', '?')}:{location.get('line', 0)}"
-            lines.append(f"  Evidence: {last.get('edge', 'edge')} edge at {where}")
+            where = f"{sanitize(location.get('path', '?'), 160)}:{location.get('line', 0)}"
+            lines.append(f"  Evidence: {sanitize(last.get('edge', 'edge'), 40)} edge at {where}")
         lines.append(
             f"  Consequence: {finding.get('consequence')} "
             f"({finding.get('confidence')}) via {finding.get('rule')}"

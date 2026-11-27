@@ -887,7 +887,10 @@ def extract_python(rel_path: str, module: str, text: str, content_hash: str,
         is_test_file=is_test_file,
     )
     try:
-        tree = ast.parse(text, filename=rel_path)
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            tree = ast.parse(text, filename=rel_path)
     except SyntaxError as exc:
         facts.status = "parse_error"
         facts.error = f"{exc.__class__.__name__}: {exc.msg} at line {exc.lineno}"
