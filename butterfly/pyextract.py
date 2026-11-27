@@ -207,6 +207,10 @@ class FileFacts:
     class_attributes: dict[str, dict[str, Any]] = field(default_factory=dict)
     router_prefixes: dict[str, str] = field(default_factory=dict)
     event_namespaces: dict[str, str] = field(default_factory=dict)
+    language: str = "python"
+    exports: list[dict[str, Any]] = field(default_factory=list)
+    unresolved: list[dict[str, Any]] = field(default_factory=list)
+    service_metadata: dict[str, str] = field(default_factory=dict)
 
 
 # --------------------------------------------------------------------------

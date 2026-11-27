@@ -326,8 +326,11 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     add("write access", "ok" if writable else "fail", directory)
 
     failures = [c for c in checks if c["status"] == "fail"]
+    from .adapters import DEFAULT_ADAPTER_REGISTRY
+
+    adapters_summary = DEFAULT_ADAPTER_REGISTRY.summary()
     if args.format == "json":
-        _emit(json.dumps({"checks": checks, "ok": not failures}, indent=2) + "\n", args)
+        _emit(json.dumps({"checks": checks, "adapters": adapters_summary, "ok": not failures}, indent=2) + "\n", args)
     else:
         for check in checks:
             print(f"[{check['status']:>4}] {check['check']:<14} {check['detail']}")

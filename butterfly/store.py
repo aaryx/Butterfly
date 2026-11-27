@@ -297,6 +297,10 @@ def facts_from_dict(data: dict[str, Any]) -> FileFacts:
     facts.class_attributes = dict(data.get("class_attributes") or {})
     facts.router_prefixes = dict(data.get("router_prefixes") or {})
     facts.event_namespaces = dict(data.get("event_namespaces") or {})
+    facts.language = str(data.get("language") or "python")
+    facts.exports = [dict(item) for item in data.get("exports", [])]
+    facts.unresolved = [dict(item) for item in data.get("unresolved", [])]
+    facts.service_metadata = dict(data.get("service_metadata") or {})
     return facts
 
 

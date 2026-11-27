@@ -1723,6 +1723,7 @@ class _Builder:
                     "declared": declared_edges,
                     "total": len(self.graph.edges),
                 },
+                "adapters": self._adapter_coverage(),
             }
         )
         if attempted:
@@ -1737,6 +1738,21 @@ class _Builder:
             self.coverage["call_resolution_rate"] = None
             self.coverage["call_resolution_rate_excluding_local_receivers"] = None
             self.coverage["call_resolution_rate_internal"] = None
+
+    def _adapter_coverage(self) -> dict[str, Any]:
+        from .adapters import DEFAULT_ADAPTER_REGISTRY
+
+        probes = DEFAULT_ADAPTER_REGISTRY.probe_all()
+        return {
+            lang: {
+                "adapter_name": entry["capability"]["adapter_name"],
+                "adapter_version": entry["capability"]["adapter_version"],
+                "cache_schema_version": entry["capability"]["cache_schema_version"],
+                "status": entry["availability"]["status"],
+                "available": entry["availability"]["available"],
+            }
+            for lang, entry in sorted(probes.items())
+        }
 
 
 def _join_route_path(prefix: str, route_path: str) -> str:

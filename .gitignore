@@ -30,6 +30,8 @@ coverage.xml
 htmlcov/
 .pytest_cache/
 .eval-corpus/
+.butterfly-backends/
+node_modules/
 tmp/
 *.sarif
 *.orig
