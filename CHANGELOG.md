@@ -1,0 +1,97 @@
+# Changelog
+
+All notable changes to this project. Format loosely follows Keep a Changelog;
+versions follow Semantic Versioning once 1.0 is reached. Every entry describes
+behaviour that exists in the tagged tree.
+
+## [0.1.0] — 2026-11-27
+
+First verified alpha. Python 3.11+ (verified on 3.14), Git required, zero runtime
+dependencies.
+
+### Added
+
+**Analysis**
+- Repository discovery with ignore rules, language detection, file classification
+  (`analyzed`, `ignored`, `unsupported`, `missing`, `unreadable`), content hashing,
+  size/count caps and symlink containment.
+- Snapshots from the filesystem, the Git index, committed trees (via
+  `git cat-file --batch`) and in-memory overlays.
+- Python extraction via the standard library `ast`: modules, functions, methods,
+  classes, constants, imports, calls, attribute reads, SQL literals, environment
+  reads, decorators, parameters and annotations.
+- Resolution for modules, imports (absolute/relative/aliased), class-qualified
+  calls, `self`/`cls` receivers, single and multiple inheritance, and module
+  attribute chains — with an unresolved ledger (category, reason, candidates,
+  blocking flag, effect).
+- Unified consequence graph: 16 node kinds, 15 edge kinds, forward/reverse indexes,
+  edge deduplication with corroboration metadata, referential integrity and
+  snapshot isolation.
+- Graph algorithms: reverse/forward BFS with budgets, iterative Tarjan SCC, cycle
+  detection, shortest-path evidence reconstruction, DOT export, and an independent
+  `reachable()` oracle used by tests.
+- Semantic Git diff with typed change categories, non-semantic classification
+  (comments, formatting, docstrings, alias-only imports) and rename heuristics that
+  stay uncertain.
+- Typed consequence propagation with per-category edge rules, severity rubric,
+  deduplication, deterministic numbering and evidence paths.
+- Cross-layer analysis: OpenAPI operations and response fields, SQL tables/columns
+  and migrations, configuration keys and declarations, events, and declared
+  business workflows.
+
+**Product surfaces**
+- CLI: `init`, `doctor`, `index`, `status`, `analyze`, `diff`, `impact`, `explain`,
+  `graph`, `coverage`, `tests`, `simulate`, `compare`, `policy`, `check`, `report`,
+  `cache`, `version`.
+- Exit-code contract 0/1/2/3/4 with `--strict` and `--require-complete`.
+- Policy engine with six rule types and separate `PASS`/`WARN`/`FAIL`/`UNKNOWN`
+  verdicts.
+- Test selection plan with escalation triggers; never claims unselected tests are
+  safe.
+- Counterfactual simulation of a patch or a symbol removal, and comparison of two
+  patches, without touching the working tree.
+- Human, JSON, Markdown and SARIF reports; no ANSI escapes in machine output;
+  `NO_COLOR` respected.
+- SQLite fact cache (content-hash keyed), disposable index and last-analysis
+  artefacts; `cache status`/`cache clear` scoped to Butterfly-owned data.
+
+**Verification**
+- 165 `unittest` tests: unit, integration, end-to-end CLI, property-based
+  (determinism, oracle agreement, incremental equivalence), security and
+  adversarial input.
+- Seven acceptance scenarios on `fixtures/butterfly-commerce-lab`.
+- Benchmarks: synthetic graphs at 1 k/10 k/100 k nodes in five shapes, plus the
+  full pipeline; measured numbers in `docs/PERFORMANCE.md`.
+- Statement coverage harness (`benchmarks/coverage.py`): 81.4% overall.
+
+**Documentation**
+- Vision, product specification, architecture, domain and graph models, CLI
+  specification, analysis contract, language support, threat model, policy rules,
+  performance, roadmap, five ADRs, research (prior art, competitive analysis,
+  academic grounding, algorithm evaluation, technology selection, novelty),
+  evaluation (methodology, datasets, accuracy, false-positive/negative registers),
+  and engineering logs (plan, progress, decisions, blockers, defect register,
+  release gates, continuation, standards, toolchain, skill inventory and routing).
+
+### Known limitations
+
+- Python only; other code files force `PARTIAL`.
+- No type inference: calls on parameters/locals are unresolved (`local_binding`).
+- Dynamic constructs (`importlib`, `getattr`, computed SQL/URLs) are unresolved and
+  blocking; with `--strict` they make every change exit 4 (DEF-0008).
+- OpenAPI `$ref` and YAML are not supported; SQL support is a documented subset.
+- Container entities (module, file) can appear as affected consequences
+  (DEF-0007).
+- No mutation or fuzz campaign, no SBOM, and Linux/macOS CI has not been executed.
+- The editable install (`pip install -e .`) was not verified in the build
+  environment (`setuptools` absent, B-09); run `python -m butterfly` from the
+  checkout.
+- No real-repository precision/recall evaluation.
+
+### Security
+
+- Analysis never executes repository code; Git is used read-only with hooks,
+  fsmonitor and external diff disabled; analysis roots and symlinks are contained;
+  report output excludes configuration values and secret literals.
+- See `SECURITY.md` and `docs/THREAT_MODEL.md`, including residual risks and the
+  absence of SHA-pinned CI actions (DEF-0018).

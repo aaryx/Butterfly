@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Third-party agent skills and lockfile (keep Butterfly project skills only)
+skills/*
+!skills/butterfly-*/
+.agents/skills
+skills-lock.json
+
+# Tool state (disposable; a repository analysed by Butterfly writes its own)
+.butterfly/cache.sqlite3*
+.butterfly/index.json
+.butterfly/last-analysis.json
+.freebuff/
+
+# Benchmarks, coverage, fuzz/mutation scratch, and evaluation corpora
+bench-coverage.txt
+benchmarks/*.json
+benchmarks/*.tmp
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+.eval-corpus/
+tmp/
+*.sarif
+*.orig
+*.rej
+
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

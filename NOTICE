@@ -1,0 +1,31 @@
+Butterfly
+Copyright 2026 The Butterfly Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party notices
+-------------------
+
+The Butterfly source tree contains no third-party code, and the package declares
+no runtime dependencies. Everything in `butterfly/` and `benchmarks/` is original
+work and uses only the Python standard library.
+
+The `skills/` and `.agents/skills/` directories contain agent skill definitions
+copied from public repositories and pinned in `skills-lock.json`:
+
+- trailofbits/skills (97 skills)
+- betterlmy/agent-skills (21 skills)
+- obra/superpowers (15 skills)
+- rolandbrecht/agent-skills (4 skills)
+- anthropics/skills (1 skill)
+- apollographql/skills (1 skill)
+- vercel-labs/skills (1 skill)
+
+Each skill retains its upstream `SKILL.md` and any licence file it shipped with;
+their licences are those of the upstream projects, not Apache-2.0. They are
+documentation for agent workflows and are not linked into, imported by, or
+distributed with the Butterfly package. See `docs/engineering/SKILL_INVENTORY.md`
+and the `source`/`skills-lock.json` pins for provenance.
+
+The fixtures under `fixtures/` are synthetic and original; they contain no
+third-party code. All credentials in fixtures are obviously fake values.

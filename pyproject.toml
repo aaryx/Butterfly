@@ -1,0 +1,53 @@
+[project]
+name = "butterfly-change-intelligence"
+version = "0.1.0"
+description = "Local-first software change intelligence: semantic diffs, consequence graphs and evidence."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Project Butterfly contributors" }]
+keywords = ["static-analysis", "change-impact-analysis", "dependency-graph", "developer-tools"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Quality Assurance",
+]
+# Intentionally zero runtime dependencies. See docs/adr/0002-zero-runtime-dependencies.md
+dependencies = []
+
+[project.optional-dependencies]
+dev = []
+
+[project.scripts]
+butterfly = "butterfly.cli:main"
+
+[project.urls]
+Documentation = "https://github.com/butterfly-tools/butterfly#readme"
+Repository = "https://github.com/butterfly-tools/butterfly"
+Issues = "https://github.com/butterfly-tools/butterfly/issues"
+
+# NOTE: [tool.ruff] and [tool.black] below are conventions for contributors who have
+# those tools installed. Neither is installed in the environment where this release
+# was verified, so neither was run; see docs/engineering/TOOLCHAIN.md.
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["butterfly"]
+include-package-data = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.black]
+line-length = 100

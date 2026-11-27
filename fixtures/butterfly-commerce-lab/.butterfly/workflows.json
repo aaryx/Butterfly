@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "workflows": [
+    {
+      "id": "checkout",
+      "name": "Customer checkout",
+      "criticality": "critical",
+      "description": "A customer submits a cart and receives an accepted order.",
+      "members": [
+        "function:app.api.checkout",
+        "function:app.services.orders.create_order",
+        "function:app.services.payments.process_payment",
+        "table:orders",
+        "column:orders.currency",
+        "event:order.created"
+      ]
+    },
+    {
+      "id": "payment-settlement",
+      "name": "Payment settlement",
+      "criticality": "high",
+      "description": "Published payment events settle inventory and accounting.",
+      "members": [
+        "function:app.services.payments.process_payment",
+        "event:payment.processed",
+        "function:app.workers.payment_worker.handle_payment_processed"
+      ]
+    }
+  ]
+}

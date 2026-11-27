@@ -1,0 +1,71 @@
+# Sample: run Butterfly against a pull request.
+#
+# Copy this into the repository you want analysed; it expects Butterfly to be
+# installed from source or a pinned wheel. Read-only permissions, no secrets.
+#
+# Notes for adopters:
+#   * `fetch-depth: 0` (or a targeted fetch) is required for merge-base analysis.
+#     Without the merge base Butterfly exits 2 instead of silently analysing
+#     nothing.
+#   * `--strict` turns an incomplete analysis into exit 4 (review required). Start
+#     without it if your repository contains dynamic constructs that are expected.
+#   * SARIF upload needs `security-events: write`.
+name: butterfly
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # Replace with a pinned reference to your Butterfly checkout or wheel.
+      - name: Install Butterfly
+        run: python -m pip install "butterfly @ git+https://example.invalid/butterfly@v0.1.0"
+
+      - name: Analyse the pull request
+        id: impact
+        continue-on-error: true
+        run: |
+          butterfly check \
+            --base "origin/${{ github.base_ref }}" \
+            --head HEAD \
+            --format sarif \
+            --output butterfly.sarif
+
+      - name: Human-readable summary
+        if: always()
+        run: butterfly report --format markdown --output butterfly.md || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: butterfly-report
+          path: |
+            butterfly.sarif
+            butterfly.md
+          if-no-files-found: warn
+
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always() && hashFiles('butterfly.sarif') != ''
+        with:
+          sarif_file: butterfly.sarif
+          category: butterfly
+
+      - name: Fail the job when policy failed
+        if: steps.impact.outcome == 'failure'
+        run: exit 1
