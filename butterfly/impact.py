@@ -26,6 +26,7 @@ from .model import (
     Graph,
     Node,
     NodeKind,
+    Resolution,
     Severity,
     SEVERITY_RANK,
 )
@@ -299,6 +300,8 @@ def _primary(changes: list[EntityChange]) -> EntityChange:
 def _consequence_kind(change: EntityChange, path: list[Edge], affected: Node) -> ConsequenceKind:
     if affected.kind is NodeKind.TEST:
         return ConsequenceKind.CONFIRMED_DEPENDENCY
+    if any(edge.resolution in (Resolution.INFERRED, Resolution.DECLARED) for edge in path):
+        return ConsequenceKind.POTENTIAL
     if any(edge.kind in (EdgeKind.CONSUMES_API, EdgeKind.EXPOSES_API) for edge in path):
         return ConsequenceKind.POTENTIAL
     if change.category in ("schema_object_removed", "config_declaration_removed",

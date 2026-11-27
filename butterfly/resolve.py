@@ -97,6 +97,8 @@ class ClassInfo:
     methods: dict[str, str] = field(default_factory=dict)
     bases_text: list[str] = field(default_factory=list)
     bases: list[str] = field(default_factory=list)
+    attr_assignments: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    attr_annotations: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -108,6 +110,8 @@ class ModuleInfo:
     node_id: str = ""
     top_symbols: dict[str, str] = field(default_factory=dict)
     bindings: dict[str, Binding] = field(default_factory=dict)
+    all_exports: list[str] | None = None
+    router_prefixes: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -116,6 +120,10 @@ class Candidate:
     kind: str  # ok | builtin | external | unresolved
     reason: str = ""
     candidates: list[str] = field(default_factory=list)
+    resolution: Resolution = Resolution.RESOLVED
+    confidence: Confidence = Confidence.STATIC
+    method: str = ""
+    note: str = ""
 
 
 @dataclass
@@ -157,6 +165,8 @@ class _Builder:
         self.classes: dict[str, ClassInfo] = {}
         self._by_qualname: dict[str, str] = {}
         self._facts_by_qualname: dict[str, SymbolFact] = {}
+        self._scope_bindings: dict[str, dict[str, Any]] = {}
+        self._scope_modules: dict[str, str] = {}
         self.unresolved: list[dict[str, Any]] = []
         self.diagnostics: list[dict[str, Any]] = []
         self.parse_errors: list[dict[str, Any]] = []
@@ -350,11 +360,17 @@ class _Builder:
                 facts=fact,
                 is_package=fact.is_package,
                 node_id=node_id,
+                all_exports=list(fact.all_exports) if fact.all_exports is not None else None,
+                router_prefixes=dict(fact.router_prefixes),
             )
             self._by_qualname[fact.module] = node_id
+            for scope_name, scope_info in fact.scope_bindings.items():
+                self._scope_bindings[scope_name] = scope_info
+                self._scope_modules[scope_name] = fact.module
 
     def _create_symbols(self) -> None:
         for module in self.modules.values():
+            class_attrs = module.facts.class_attributes
             for fact in module.facts.symbols:
                 kind = _NODE_KIND_BY_SYMBOL.get(fact.kind, NodeKind.FUNCTION)
                 meta = {
@@ -371,22 +387,29 @@ class _Builder:
                                          fact.end_lineno, meta)
                 self._by_qualname[fact.qualname] = node_id
                 self._facts_by_qualname[fact.qualname] = fact
+                self._scope_modules.setdefault(fact.qualname, module.name)
                 if fact.kind == "class":
+                    attrs = class_attrs.get(fact.qualname, {})
                     self.classes[fact.qualname] = ClassInfo(
                         qualname=fact.qualname,
                         node_id=node_id,
                         module=module.name,
                         path=module.path,
                         bases_text=list(fact.bases),
+                        attr_assignments=dict(attrs.get("assignments") or {}),
+                        attr_annotations=dict(attrs.get("annotations") or {}),
                     )
                 if fact.kind == "method" and fact.enclosing_class:
                     info = self.classes.get(fact.enclosing_class)
                     if info is None:
+                        attrs = class_attrs.get(fact.enclosing_class, {})
                         info = ClassInfo(
                             qualname=fact.enclosing_class,
                             node_id=self._by_qualname.get(fact.enclosing_class, module.node_id),
                             module=module.name,
                             path=module.path,
+                            attr_assignments=dict(attrs.get("assignments") or {}),
+                            attr_annotations=dict(attrs.get("annotations") or {}),
                         )
                         self.classes[fact.enclosing_class] = info
                     info.methods.setdefault(fact.name, node_id)
@@ -401,6 +424,7 @@ class _Builder:
 
     # -- imports --------------------------------------------------------
     def _resolve_imports(self) -> None:
+        pending_reexports: list[tuple[ModuleInfo, Any, str, str, str]] = []
         for module in self.modules.values():
             for import_fact in module.facts.imports:
                 if import_fact.module is None:
@@ -408,7 +432,11 @@ class _Builder:
                         binding_name = (alias or name).split(".")[0]
                         target = name
                         module_info = self.modules.get(target)
-                        if module_info is None and target.split(".")[0] in self._project_roots():
+                        top_pkg = target.split(".")[0]
+                        if module_info is None and top_pkg in self.modules:
+                            # ``import pkg.sub`` where pkg exists, check if top_pkg exists
+                            module_info = self.modules.get(top_pkg)
+                        if module_info is None and top_pkg in self._project_roots():
                             self._record_unresolved(
                                 path=module.path, line=import_fact.lineno,
                                 expression=f"import {name}",
@@ -419,12 +447,25 @@ class _Builder:
                             module.bindings[binding_name] = Binding("unresolved", target)
                             continue
                         if module_info is not None:
-                            self._add_edge(module.node_id, module_info.node_id, EdgeKind.IMPORTS,
-                                           path=module.path, line=import_fact.lineno,
-                                           method=EXTERNAL_IMPORT_METHOD)
-                            module.bindings[binding_name] = Binding("module", module_info.name)
+                            exact = self.modules.get(target)
+                            if exact is not None:
+                                self._add_edge(module.node_id, exact.node_id, EdgeKind.IMPORTS,
+                                               path=module.path, line=import_fact.lineno,
+                                               method=EXTERNAL_IMPORT_METHOD)
+                                module.bindings[binding_name] = Binding(
+                                    "module", module_info.name if alias is None else exact.name
+                                )
+                            else:
+                                self._record_unresolved(
+                                    path=module.path, line=import_fact.lineno,
+                                    expression=f"import {name}",
+                                    category="unresolved_import",
+                                    reason="project module not found for absolute import",
+                                    enclosing=module.name,
+                                )
+                                module.bindings[binding_name] = Binding("unresolved", target)
                         else:
-                            external = self._external_node(target.split(".")[0])
+                            external = self._external_node(top_pkg)
                             self._add_edge(module.node_id, external, EdgeKind.IMPORTS,
                                            path=module.path, line=import_fact.lineno,
                                            method=EXTERNAL_IMPORT_METHOD)
@@ -469,6 +510,15 @@ class _Builder:
                                    path=module.path, line=import_fact.lineno,
                                    method=EXTERNAL_IMPORT_METHOD)
                 for name, alias in import_fact.names:
+                    if name == "*":
+                        self._record_unresolved(
+                            path=module.path, line=import_fact.lineno,
+                            expression=f"from {target_module} import *",
+                            category="star_import",
+                            reason="wildcard import hides imported names",
+                            enclosing=module.name,
+                        )
+                        continue
                     binding_name = alias or name
                     if target_info is not None and name in target_info.top_symbols:
                         module.bindings[binding_name] = Binding(
@@ -481,15 +531,61 @@ class _Builder:
                     if target_info is None:
                         module.bindings[binding_name] = Binding("external", f"{target_module}.{name}")
                         continue
-                    self._record_unresolved(
-                        path=module.path, line=import_fact.lineno,
-                        expression=f"from {target_module} import {name}",
-                        category="unresolved_import_symbol",
-                        reason="module resolved but exported name is not defined in it",
-                        enclosing=module.name,
-                    )
-                    module.bindings[binding_name] = Binding("unresolved",
-                                                            f"{target_module}.{name}")
+                    pending_reexports.append((module, import_fact, target_module, name, binding_name))
+        self._resolve_reexports(pending_reexports)
+
+    def _resolve_reexports(self, pending: list[tuple[ModuleInfo, Any, str, str, str]]) -> None:
+        """Follow explicit re-exports across module bindings with cycle protection."""
+        unresolved: list[tuple[ModuleInfo, Any, str, str, str]] = []
+        changed = True
+        remaining = list(pending)
+        while remaining and changed:
+            changed = False
+            next_round: list[tuple[ModuleInfo, Any, str, str, str]] = []
+            for item in remaining:
+                module, import_fact, target_module, name, binding_name = item
+                resolved = self._follow_export(target_module, name)
+                if resolved is not None:
+                    module.bindings[binding_name] = resolved
+                    changed = True
+                else:
+                    next_round.append(item)
+            remaining = next_round
+        unresolved = remaining
+        for module, import_fact, target_module, name, binding_name in unresolved:
+            self._record_unresolved(
+                path=module.path, line=import_fact.lineno,
+                expression=f"from {target_module} import {name}",
+                category="unresolved_import_symbol",
+                reason="module resolved but exported name is not defined in it",
+                enclosing=module.name,
+            )
+            module.bindings[binding_name] = Binding("unresolved", f"{target_module}.{name}")
+
+    def _follow_export(self, module_name: str, name: str) -> Binding | None:
+        visited: set[tuple[str, str]] = set()
+        current_mod = module_name
+        current_name = name
+        for _ in range(16):
+            key = (current_mod, current_name)
+            if key in visited:
+                return None
+            visited.add(key)
+            info = self.modules.get(current_mod)
+            if info is None:
+                return None
+            if current_name in info.top_symbols:
+                return Binding("symbol", f"{info.name}.{current_name}")
+            submodule = f"{current_mod}.{current_name}"
+            if submodule in self.modules:
+                return Binding("module", submodule)
+            binding = info.bindings.get(current_name)
+            if binding is None:
+                return None
+            if binding.kind in ("symbol", "module", "external"):
+                return Binding(binding.kind, binding.target, binding.reason)
+            return None
+        return None
 
     def _project_roots(self) -> set[str]:
         return {name.split(".")[0] for name in self.modules}
@@ -550,25 +646,30 @@ class _Builder:
                     continue
                 if not decorator.parts or decorator.parts[-1] not in pyextract.ROUTE_METHODS:
                     continue
-                path = next((a for a in decorator.args if a.startswith("/")), None)
-                if path is None:
+                raw_path = next((a for a in decorator.args if a.startswith("/")), None)
+                if raw_path is None:
                     continue
-                method = decorator.parts[-1]
-                if method in ("route", "api_route", "websocket"):
+                prefix = module.router_prefixes.get(decorator.parts[0], "")
+                path = _join_route_path(prefix, raw_path)
+                method_name = decorator.parts[-1]
+                if method_name in ("route", "api_route", "websocket"):
                     declared = decorator.keywords.get("methods")
                     if isinstance(declared, list) and declared:
-                        method = str(declared[0]).lower()
+                        methods = [str(m).lower() for m in declared]
                     else:
-                        method = "get"
-                qualname = endpoint_qualname(method, path)
-                endpoint_id = self._add_node(
-                    NodeKind.ENDPOINT, qualname, module.path, decorator.lineno,
-                    meta={"framework": decorator.parts[0], "source": "route_decorator"},
-                )
+                        methods = ["get"]
+                else:
+                    methods = [method_name]
                 handler = self._by_qualname.get(decorator.enclosing)
-                self._add_edge(handler, endpoint_id, EdgeKind.EXPOSES_API,
-                               path=module.path, line=decorator.lineno,
-                               method="route_decorator")
+                for method in methods:
+                    qualname = endpoint_qualname(method, path)
+                    endpoint_id = self._add_node(
+                        NodeKind.ENDPOINT, qualname, module.path, decorator.lineno,
+                        meta={"framework": decorator.parts[0], "source": "route_decorator"},
+                    )
+                    self._add_edge(handler, endpoint_id, EdgeKind.EXPOSES_API,
+                                   path=module.path, line=decorator.lineno,
+                                   method="route_decorator")
 
     def _apply_openapi(self) -> None:
         for entry in self.snapshot.analysed():
@@ -601,6 +702,10 @@ class _Builder:
     def _resolve_calls(self, facts: list[FileFacts]) -> None:
         attempted = 0
         resolved = 0
+        builtin_calls = 0
+        external_calls = 0
+        info_unresolved = 0
+        blocking_unresolved = 0
         for fact in facts:
             module = self.modules.get(fact.module)
             if module is None:
@@ -608,26 +713,51 @@ class _Builder:
             for call in fact.calls:
                 attempted += 1
                 src = self._src_node(fact, call.enclosing)
-                if self._handle_framework_call(call, fact, module, src, "call"):
+                fw_status = self._handle_framework_call(call, fact, module, src, "call")
+                if fw_status == "resolved":
                     resolved += 1
                     continue
-                result = self._resolve(call.parts, fact.module, set(call.local_names),
-                                       call.enclosing_class)
+                if fw_status == "unresolved":
+                    blocking_unresolved += 1
+                    continue
+                result = self._resolve(
+                    call.parts,
+                    fact.module,
+                    set(call.local_names),
+                    call.enclosing_class,
+                    enclosing=call.enclosing,
+                    outer_locals=set(call.outer_locals),
+                )
                 if result.kind == "ok" and result.node_id:
                     kind = EdgeKind.TESTS if self._is_test_symbol(call.enclosing) else EdgeKind.CALLS
-                    self._add_edge(src, result.node_id, kind, path=fact.path, line=call.lineno,
-                                   method="call_resolution")
+                    self._add_edge(
+                        src,
+                        result.node_id,
+                        kind,
+                        path=fact.path,
+                        line=call.lineno,
+                        method=result.method or "call_resolution",
+                        resolution=result.resolution,
+                        confidence=result.confidence,
+                        note=result.note,
+                    )
                     resolved += 1
-                elif result.kind in ("builtin",):
+                elif result.kind == "builtin":
+                    builtin_calls += 1
                     continue
                 elif result.kind == "external":
+                    external_calls += 1
                     continue
                 else:
                     category = result.reason or result.kind
                     informational = category in _INFORMATIONAL_CATEGORIES
+                    if informational:
+                        info_unresolved += 1
+                    else:
+                        blocking_unresolved += 1
                     self._record_unresolved(
                         path=fact.path, line=call.lineno,
-                        expression=".".join(call.parts) + "()",
+                        expression=self._format_call_expr(call.parts),
                         category=category,
                         reason=result.reason or "callee not resolved by documented rules",
                         enclosing=call.enclosing,
@@ -640,6 +770,18 @@ class _Builder:
                     )
         self.coverage["call_sites"] = attempted
         self.coverage["call_edges"] = resolved
+        self.coverage["call_builtin"] = builtin_calls
+        self.coverage["call_external"] = external_calls
+        self.coverage["call_unresolved_informational"] = info_unresolved
+        self.coverage["call_unresolved_blocking"] = blocking_unresolved
+
+    @staticmethod
+    def _format_call_expr(parts: list[str]) -> str:
+        if parts and parts[0] == "__super__":
+            return "super()." + ".".join(parts[1:]) + "()"
+        if parts and parts[0] == "__super_explicit__" and len(parts) >= 2:
+            return f"super({parts[1]}, ...)." + ".".join(parts[2:]) + "()"
+        return ".".join(parts) + "()"
 
     def _src_node(self, fact: FileFacts, qualname: str) -> str | None:
         if qualname == fact.module:
@@ -652,10 +794,10 @@ class _Builder:
         return bool(fact and fact.kind == "test")
 
     def _handle_framework_call(self, call: CallFact, fact: FileFacts, module: ModuleInfo,
-                               src: str | None, origin: str) -> bool:
+                               src: str | None, origin: str) -> str:
         parts = call.parts
         if not parts:
-            return False
+            return "not_handled"
         root = parts[0]
         last = parts[-1]
         strings = call.positional_strings
@@ -665,12 +807,12 @@ class _Builder:
             event_id = self._add_node(NodeKind.EVENT, strings[0], meta={"kind": "event"})
             self._add_edge(src, event_id, EdgeKind.PUBLISHES, path=fact.path, line=call.lineno,
                            method="event_publish_call")
-            return True
+            return "resolved"
         if root in pyextract.SUBSCRIBE_ROOTS and last in pyextract.SUBSCRIBE_NAMES and strings:
             event_id = self._add_node(NodeKind.EVENT, strings[0], meta={"kind": "event"})
             self._add_edge(src, event_id, EdgeKind.SUBSCRIBES, path=fact.path, line=call.lineno,
                            method="event_subscribe_call")
-            return True
+            return "resolved"
 
         # Dynamic loading constructs: never guessed, always reported.
         if last == "import_module" or root == "importlib":
@@ -681,7 +823,7 @@ class _Builder:
                 enclosing=call.enclosing,
                 effect="imported code and its dependencies are unknown",
             )
-            return True
+            return "unresolved"
         if parts == ["getattr"] or parts[-1] == "getattr":
             self._record_unresolved(
                 path=fact.path, line=call.lineno, expression="getattr(...)",
@@ -690,7 +832,7 @@ class _Builder:
                 enclosing=call.enclosing,
                 effect="the selected implementation cannot be confirmed statically",
             )
-            return True
+            return "unresolved"
         if parts and parts[0] in ("__import__", "eval", "exec"):
             self._record_unresolved(
                 path=fact.path, line=call.lineno, expression=".".join(parts) + "()",
@@ -699,7 +841,7 @@ class _Builder:
                 enclosing=call.enclosing,
                 effect="no static dependency can be established",
             )
-            return True
+            return "unresolved"
 
         # HTTP clients: only literal URLs/paths, and only to declared operations.
         if root in pyextract.HTTP_CLIENT_ROOTS and last in pyextract.HTTP_METHODS:
@@ -712,7 +854,7 @@ class _Builder:
                     enclosing=call.enclosing,
                     effect="API consumer relationship cannot be established",
                 )
-                return True
+                return "unresolved"
             if url:
                 path = _path_of(url)
                 target_method = last.upper()
@@ -726,7 +868,7 @@ class _Builder:
                                    resolution=Resolution.INFERRED,
                                    confidence=Confidence.HEURISTIC,
                                    note="matched by literal URL path; runtime routing may differ")
-                    return True
+                    return "resolved"
                 self._record_unresolved(
                     path=fact.path, line=call.lineno, expression=".".join(parts) + "()",
                     category="unmatched_api_consumer",
@@ -734,8 +876,8 @@ class _Builder:
                     enclosing=call.enclosing,
                     effect="consumer relationship not established",
                 )
-                return True
-        return False
+                return "unresolved"
+        return "not_handled"
 
     # -- reads ----------------------------------------------------------
     def _resolve_reads(self, facts: list[FileFacts]) -> None:
@@ -757,8 +899,14 @@ class _Builder:
                                    note="key identity inferred from attribute name")
                     resolved += 1
                     continue
-                result = self._resolve(read.parts, fact.module, set(read.local_names),
-                                       read.enclosing_class)
+                result = self._resolve(
+                    read.parts,
+                    fact.module,
+                    set(read.local_names),
+                    read.enclosing_class,
+                    enclosing=read.enclosing,
+                    outer_locals=set(read.outer_locals),
+                )
                 if result.kind != "ok" or not result.node_id:
                     continue
                 node = self.graph.nodes.get(result.node_id)
@@ -766,8 +914,17 @@ class _Builder:
                     continue
                 kind = EdgeKind.TESTS if self._is_test_symbol(read.enclosing) else EdgeKind.REFERENCES
                 src = self._src_node(fact, read.enclosing)
-                if self._add_edge(src, result.node_id, kind, path=fact.path, line=read.lineno,
-                                  method="name_resolution"):
+                if self._add_edge(
+                    src,
+                    result.node_id,
+                    kind,
+                    path=fact.path,
+                    line=read.lineno,
+                    method=result.method or "name_resolution",
+                    resolution=result.resolution,
+                    confidence=result.confidence,
+                    note=result.note,
+                ):
                     resolved += 1
         self.coverage["reference_sites"] = attempted
         self.coverage["reference_edges"] = resolved
@@ -917,84 +1074,368 @@ class _Builder:
     # Name resolution
     # ------------------------------------------------------------------
     def _resolve(self, parts: list[str], module_name: str, local_names: set[str],
-                 enclosing_class: str | None) -> Candidate:
+                 enclosing_class: str | None, *, enclosing: str = "",
+                 outer_locals: set[str] | None = None) -> Candidate:
         if not parts:
             return Candidate(None, "unresolved", "empty_name")
         module = self.modules.get(module_name)
         root = parts[0]
+        if root == "__super__" and enclosing_class:
+            return self._resolve_super_chain(enclosing_class, parts[1:])
+        if root == "__super_explicit__" and enclosing_class and len(parts) >= 2:
+            return self._resolve_super_chain(enclosing_class, parts[2:], explicit_base=parts[1],
+                                             module_name=module_name)
         # ``self`` and ``cls`` are parameters, but they are not ordinary locals:
         # method ownership is resolvable through the enclosing class.
         if root == "self" and enclosing_class:
-            return self._resolve_instance_chain(enclosing_class, parts[1:])
+            return self._resolve_instance_chain(enclosing_class, parts[1:], module_name=module_name)
         if root == "cls" and enclosing_class:
             return self._resolve_class_chain(enclosing_class, parts[1:])
-        if root in local_names:
-            return Candidate(None, "unresolved", "local_binding")
+        outer = outer_locals or set()
+        if root in local_names or root in outer:
+            return self._resolve_local_binding(
+                parts, module_name, enclosing, in_current_locals=(root in local_names)
+            )
         if len(parts) == 1:
-            name = parts[0]
-            if module and name in module.top_symbols:
-                return Candidate(module.top_symbols[name], "ok")
-            binding = module.bindings.get(name) if module else None
-            if binding is not None:
-                if binding.kind == "symbol":
-                    node_id = self._by_qualname.get(binding.target)
-                    if node_id:
-                        return Candidate(node_id, "ok")
-                    return Candidate(None, "unresolved", "unresolved_import_symbol")
-                if binding.kind == "module":
-                    target = self.modules.get(binding.target)
-                    return Candidate(target.node_id, "ok") if target else Candidate(
-                        None, "unresolved", "unresolved_import_module")
-                if binding.kind == "external":
-                    return Candidate(None, "external")
+            return self._resolve_bare_global(parts[0], module)
+        return self._resolve_attribute_global(parts, module, enclosing_class)
+
+    def _resolve_bare_global(self, name: str, module: ModuleInfo | None) -> Candidate:
+        if module and name in module.top_symbols:
+            target_id = module.top_symbols[name]
+            target_node = self.graph.nodes.get(target_id)
+            if target_node is not None and target_node.kind is NodeKind.CONSTANT and module.name in self._scope_bindings:
+                alias_cand = self._resolve_scope_alias([name], module.name, module.name)
+                if alias_cand is not None:
+                    return alias_cand
+            return Candidate(target_id, "ok")
+        binding = module.bindings.get(name) if module else None
+        if binding is not None:
+            if binding.kind == "symbol":
+                node_id = self._by_qualname.get(binding.target)
+                if node_id:
+                    return Candidate(node_id, "ok")
                 return Candidate(None, "unresolved", "unresolved_import_symbol")
-            if name in BUILTIN_NAMES:
-                return Candidate(None, "builtin")
-            return Candidate(None, "unresolved", "unknown_name",
-                             candidates=self._candidates(name))
-        # Attribute chain
+            if binding.kind == "module":
+                target = self.modules.get(binding.target)
+                return Candidate(target.node_id, "ok") if target else Candidate(
+                    None, "unresolved", "unresolved_import_module")
+            if binding.kind == "external":
+                return Candidate(None, "external")
+            return Candidate(None, "unresolved", "unresolved_import_symbol")
+        if name in BUILTIN_NAMES:
+            return Candidate(None, "builtin")
+        return Candidate(None, "unresolved", "unknown_name",
+                         candidates=self._candidates(name))
+
+    def _resolve_attribute_global(self, parts: list[str], module: ModuleInfo | None,
+                                  enclosing_class: str | None) -> Candidate:
+        root = parts[0]
         if root in ("self", "cls") and enclosing_class:
-            return self._resolve_instance_chain(enclosing_class, parts[1:])
+            return self._resolve_instance_chain(enclosing_class, parts[1:],
+                                                module_name=module.name if module else "")
         if module is not None and root in module.top_symbols:
             base_node = module.top_symbols[root]
             node = self.graph.nodes.get(base_node)
             if node is not None and node.kind is NodeKind.CLASS:
                 return self._resolve_class_chain(node.qualname, parts[1:])
+            if node is not None and node.kind is NodeKind.CONSTANT:
+                alias_cand = self._resolve_scope_alias(parts, module.name, module.name)
+                if alias_cand is not None:
+                    return alias_cand
             return Candidate(None, "unresolved", "attribute_on_non_class")
         binding = module.bindings.get(root) if module else None
         if binding is not None:
             if binding.kind == "module":
-                target = self.modules.get(binding.target)
-                if target is None:
-                    return Candidate(None, "external")
-                if len(parts) == 2:
-                    node_id = target.top_symbols.get(parts[1])
-                    if node_id:
-                        return Candidate(node_id, "ok")
-                    if f"{target.name}.{parts[1]}" in self.modules:
-                        return Candidate(self.modules[f"{target.name}.{parts[1]}"].node_id, "ok")
-                    return Candidate(None, "unresolved_attribute",
-                                     candidates=self._candidates(parts[-1]))
-                if len(parts) == 3:
-                    class_id = target.top_symbols.get(parts[1])
-                    class_node = self.graph.nodes.get(class_id) if class_id else None
-                    if class_node is not None and class_node.kind is NodeKind.CLASS:
-                        return self._resolve_class_chain(class_node.qualname, parts[2:])
-                qualified = f"{binding.target}.{'.'.join(parts[1:])}"
-                if qualified in self._by_qualname:
-                    return Candidate(self._by_qualname[qualified], "ok")
-                return Candidate(None, "unresolved_attribute", candidates=self._candidates(parts[-1]))
+                return self._resolve_module_chain(binding.target, parts[1:])
             if binding.kind == "symbol":
-                node = self.graph.nodes.get(self._by_qualname.get(binding.target, ""))
-                if node is not None and node.kind is NodeKind.CLASS:
-                    return self._resolve_class_chain(node.qualname, parts[1:])
-                return Candidate(None, "unresolved", "attribute_on_non_class")
+                node_id = self._by_qualname.get(binding.target, "")
+                if node_id:
+                    return self._resolve_symbol_with_tail(node_id, parts[1:])
+                return Candidate(None, "unresolved", "unresolved_import_symbol")
             if binding.kind == "external":
                 return Candidate(None, "external")
             return Candidate(None, "unresolved", "unresolved_import_symbol")
         return Candidate(None, "unknown_base", candidates=self._candidates(parts[-1]))
 
-    def _resolve_instance_chain(self, class_qualname: str, rest: list[str]) -> Candidate:
+    def _resolve_module_chain(self, module_name: str, rest: list[str]) -> Candidate:
+        target = self.modules.get(module_name)
+        if target is None:
+            return Candidate(None, "external")
+        if not rest:
+            return Candidate(target.node_id, "ok")
+        # Walk nested submodules as far as possible: pkg.sub.mod.fn / pkg.sub.Cls.m
+        current_mod = target
+        idx = 0
+        while idx < len(rest):
+            sub_name = f"{current_mod.name}.{rest[idx]}"
+            if sub_name in self.modules and idx + 1 <= len(rest):
+                next_mod = self.modules[sub_name]
+                if idx + 1 == len(rest):
+                    return Candidate(next_mod.node_id, "ok")
+                # Only step into submodule if current_mod doesn't define a top_symbol with that name
+                if rest[idx] not in current_mod.top_symbols:
+                    current_mod = next_mod
+                    idx += 1
+                    continue
+            break
+        remaining = rest[idx:]
+        if not remaining:
+            return Candidate(current_mod.node_id, "ok")
+        sym_name = remaining[0]
+        tail = remaining[1:]
+        if sym_name in current_mod.top_symbols:
+            node_id = current_mod.top_symbols[sym_name]
+            return self._resolve_symbol_with_tail(node_id, tail)
+        reexport = self._follow_export(current_mod.name, sym_name)
+        if reexport is not None:
+            if reexport.kind == "module":
+                return self._resolve_module_chain(reexport.target, tail)
+            if reexport.kind == "symbol":
+                node_id = self._by_qualname.get(reexport.target)
+                if node_id:
+                    return self._resolve_symbol_with_tail(node_id, tail)
+            if reexport.kind == "external":
+                return Candidate(None, "external")
+        qualified = f"{current_mod.name}.{'.'.join(remaining)}"
+        if qualified in self._by_qualname:
+            return Candidate(self._by_qualname[qualified], "ok")
+        return Candidate(None, "unresolved_attribute", candidates=self._candidates(remaining[-1]))
+
+    def _resolve_symbol_with_tail(self, node_id: str, tail: list[str]) -> Candidate:
+        node = self.graph.nodes.get(node_id)
+        if node is None:
+            return Candidate(None, "unresolved_attribute")
+        if not tail:
+            return Candidate(node_id, "ok")
+        if node.kind is NodeKind.CLASS:
+            return self._resolve_class_chain(node.qualname, tail)
+        if node.kind is NodeKind.CONSTANT:
+            mod_name = ".".join(node.qualname.split(".")[:-1])
+            alias_cand = self._resolve_scope_alias([node.name, *tail], mod_name, mod_name)
+            if alias_cand is not None:
+                return alias_cand
+        return Candidate(None, "unresolved", "attribute_on_non_class")
+
+    def _resolve_local_binding(self, parts: list[str], module_name: str,
+                               enclosing: str, *, in_current_locals: bool) -> Candidate:
+        root = parts[0]
+        # 1. Nested function/class defined in this or an ancestor scope (unless reassigned)
+        nested = self._resolve_nested_definition(enclosing, root, parts[1:], module_name)
+        if nested is not None:
+            return nested
+        # 2. Assignment-based resolution (aliases, constructors, callable objects)
+        if in_current_locals and enclosing in self._scope_bindings:
+            alias_cand = self._resolve_scope_alias(parts, enclosing, module_name)
+            if alias_cand is not None:
+                return alias_cand
+            # 3. Annotation-assisted resolution (inferred, heuristic confidence)
+            ann_cand = self._resolve_from_annotation(parts, enclosing, module_name)
+            if ann_cand is not None:
+                return ann_cand
+        return Candidate(None, "unresolved", "local_binding")
+
+    def _resolve_nested_definition(self, enclosing: str, name: str, tail: list[str],
+                                   module_name: str) -> Candidate | None:
+        if not enclosing:
+            return None
+        scope_info = self._scope_bindings.get(enclosing, {})
+        if name in scope_info.get("params", ()) or name in scope_info.get("assignments", ()):
+            return None
+        parts = enclosing.split(".")
+        mod_len = len(module_name.split(".")) if module_name else 0
+        # Only search enclosing function/class scopes (depth > mod_len); never leak
+        # a local/nonlocal name to a module-level definition (depth == mod_len).
+        for depth in range(len(parts), mod_len, -1):
+            prefix = ".".join(parts[:depth])
+            if prefix in self.classes:
+                continue
+            prefix_info = self._scope_bindings.get(prefix, {})
+            if name in prefix_info.get("params", ()) or name in prefix_info.get("assignments", ()):
+                return None
+            candidate_qual = f"{prefix}.{name}"
+            node_id = self._by_qualname.get(candidate_qual)
+            if node_id is None:
+                continue
+            node = self.graph.nodes.get(node_id)
+            if node is None:
+                continue
+            if not tail:
+                return Candidate(node_id, "ok", method="nested_scope_resolution")
+            if node.kind is NodeKind.CLASS:
+                res = self._resolve_class_chain(node.qualname, tail)
+                if res.kind == "ok":
+                    res.method = "nested_scope_resolution"
+                return res
+            return None
+        return None
+
+    def _resolve_scope_alias(self, parts: list[str], scope_name: str,
+                             module_name: str) -> Candidate | None:
+        scope_info = self._scope_bindings.get(scope_name)
+        if not scope_info:
+            return None
+        root = parts[0]
+        entries = scope_info.get("assignments", {}).get(root)
+        if not entries:
+            return None
+        # Any unknown assignment (e.g. parameter or dynamic factory) prevents static confirmation.
+        if any(entry.get("kind") == "unknown" for entry in entries):
+            return None
+        resolved_targets: list[tuple[str, Candidate]] = []
+        for entry in entries:
+            rhs_parts = entry.get("parts") or []
+            if not rhs_parts:
+                return None
+            target = self._resolve(rhs_parts, module_name, set(), None)
+            resolved_targets.append((entry.get("kind", "name"), target))
+        if any(t.kind == "unresolved" for _, t in resolved_targets):
+            return None
+        if all(t.kind == "external" for _, t in resolved_targets):
+            return Candidate(None, "external")
+        if any(t.kind != "ok" or not t.node_id for _, t in resolved_targets):
+            return None
+        distinct_nodes = sorted({(kind, t.node_id) for kind, t in resolved_targets if t.node_id})
+        if len(distinct_nodes) == 1:
+            assign_kind, target_id = distinct_nodes[0]
+            return self._apply_alias_target(assign_kind, target_id, parts[1:])
+        # Multiple distinct concrete targets (e.g. conditional branch assignment) -> ambiguous!
+        candidate_ids: list[str] = []
+        for assign_kind, target_id in distinct_nodes:
+            applied = self._apply_alias_target(assign_kind, target_id, parts[1:])
+            if applied.kind == "ok" and applied.node_id:
+                candidate_ids.append(applied.node_id)
+            elif applied.candidates:
+                candidate_ids.extend(applied.candidates)
+            else:
+                candidate_ids.append(target_id)
+        return Candidate(
+            None,
+            "unresolved",
+            "ambiguous_receiver",
+            candidates=sorted(set(candidate_ids))[:8],
+        )
+
+    def _apply_alias_target(self, assign_kind: str, target_id: str,
+                            tail: list[str]) -> Candidate:
+        node = self.graph.nodes.get(target_id)
+        if node is None:
+            return Candidate(None, "unresolved", "local_binding")
+        if node.kind is NodeKind.MODULE:
+            res = self._resolve_module_chain(node.qualname, tail)
+            if res.kind == "ok":
+                res.method = "local_alias_resolution"
+            return res
+        if node.kind is NodeKind.CLASS:
+            if not tail:
+                if assign_kind == "call":
+                    call_id, cands = self._lookup_method(node.qualname, "__call__")
+                    if call_id:
+                        return Candidate(call_id, "ok", method="callable_object_resolution")
+                    if cands:
+                        return Candidate(None, "ambiguous_method", candidates=cands)
+                    return Candidate(None, "unresolved", "local_binding")
+                return Candidate(target_id, "ok", method="local_alias_resolution")
+            res = self._resolve_instance_chain(node.qualname, tail)
+            if res.kind == "ok":
+                res.method = (
+                    "constructor_receiver_resolution"
+                    if assign_kind == "call"
+                    else "local_alias_resolution"
+                )
+            return res
+        if not tail and assign_kind == "name":
+            return Candidate(target_id, "ok", method="local_alias_resolution")
+        return Candidate(None, "unresolved", "local_binding")
+
+    def _resolve_from_annotation(self, parts: list[str], scope_name: str,
+                                 module_name: str) -> Candidate | None:
+        scope_info = self._scope_bindings.get(scope_name)
+        if not scope_info:
+            return None
+        ann_name = scope_info.get("annotations", {}).get(parts[0])
+        if not ann_name:
+            return None
+        type_cand = self._resolve_type_name(ann_name, module_name)
+        if type_cand is None or type_cand.kind != "ok" or not type_cand.node_id:
+            return None
+        node = self.graph.nodes.get(type_cand.node_id)
+        if node is None or node.kind is not NodeKind.CLASS:
+            return None
+        tail = parts[1:]
+        if not tail:
+            call_id, cands = self._lookup_method(node.qualname, "__call__")
+            if call_id:
+                return Candidate(
+                    call_id,
+                    "ok",
+                    resolution=Resolution.INFERRED,
+                    confidence=Confidence.HEURISTIC,
+                    method="type_annotation",
+                    note="callable type derived from annotation; runtime type may differ",
+                )
+            if cands:
+                return Candidate(None, "ambiguous_method", candidates=cands)
+            return None
+        res = self._resolve_instance_chain(node.qualname, tail)
+        if res.kind == "ok":
+            res.resolution = Resolution.INFERRED
+            res.confidence = Confidence.HEURISTIC
+            res.method = "type_annotation"
+            res.note = "receiver type derived from annotation; runtime type may differ"
+            return res
+        if res.reason == "ambiguous_method":
+            return res
+        return None
+
+    def _resolve_type_name(self, ann_name: str, module_name: str) -> Candidate | None:
+        parts = [p for p in ann_name.split(".") if p]
+        if not parts:
+            return None
+        return self._resolve(parts, module_name, set(), None)
+
+    def _resolve_super_chain(self, class_qualname: str, rest: list[str], *,
+                             explicit_base: str = "", module_name: str = "") -> Candidate:
+        if not rest:
+            return Candidate(None, "unresolved", "unresolved_method")
+        info = self.classes.get(class_qualname)
+        if info is None:
+            return Candidate(None, "unresolved", "unresolved_method")
+        search_bases = list(info.bases)
+        if explicit_base:
+            target = self._resolve_type_name(explicit_base, module_name or info.module)
+            if target is not None and target.kind == "ok" and target.node_id:
+                t_node = self.graph.nodes.get(target.node_id)
+                if t_node is not None and t_node.kind is NodeKind.CLASS:
+                    if t_node.qualname == class_qualname:
+                        search_bases = list(info.bases)
+                    elif t_node.qualname in info.bases:
+                        idx = info.bases.index(t_node.qualname)
+                        search_bases = info.bases[idx + 1:]
+                    else:
+                        base_info = self.classes.get(t_node.qualname)
+                        search_bases = list(base_info.bases) if base_info else []
+        hits: list[str] = []
+        candidates: list[str] = []
+        visited: set[str] = {class_qualname}
+        for base in search_bases:
+            nid, cands = self._lookup_method(base, rest[0], visited=set(visited))
+            if nid:
+                hits.append(nid)
+            candidates.extend(cands)
+        distinct = sorted(set(hits))
+        if len(distinct) == 1:
+            res = self._resolve_instance_tail(distinct[0], rest)
+            if res.kind == "ok":
+                res.method = "super_resolution"
+            return res
+        if len(distinct) > 1 or candidates:
+            return Candidate(None, "ambiguous_method",
+                             candidates=sorted(set(distinct or candidates))[:8])
+        return Candidate(None, "unresolved_method")
+
+    def _resolve_instance_chain(self, class_qualname: str, rest: list[str],
+                                *, module_name: str = "") -> Candidate:
         if not rest:
             return Candidate(self.classes[class_qualname].node_id
                              if class_qualname in self.classes else None, "ok")
@@ -1002,13 +1443,74 @@ class _Builder:
         if node_id is None:
             if candidates:
                 return Candidate(None, "ambiguous_method", candidates=candidates)
+            if len(rest) >= 2:
+                attr_cand = self._resolve_instance_attr_chain(class_qualname, rest[0], rest[1:],
+                                                              module_name=module_name)
+                if attr_cand is not None:
+                    return attr_cand
             # ``self.<attr>.<method>()``: an instance attribute whose type is not
             # tracked. This is a local receiver, not a repository dependency.
             return Candidate(None, "instance_attribute")
         return self._resolve_instance_tail(node_id, rest)
-        if len(rest) > 1:
-            return Candidate(None, "unresolved", "chained_attribute_on_instance")
-        return Candidate(node_id, "ok")
+
+    def _resolve_instance_attr_chain(self, class_qualname: str, attr: str, tail: list[str],
+                                     *, module_name: str = "") -> Candidate | None:
+        entries, ann, owner_mod = self._lookup_class_attr(class_qualname, attr)
+        mod = module_name or owner_mod
+        if entries and not any(e.get("kind") == "unknown" for e in entries):
+            resolved: list[tuple[str, Candidate]] = []
+            for entry in entries:
+                rhs = entry.get("parts") or []
+                if rhs:
+                    resolved.append((entry.get("kind", "name"), self._resolve(rhs, mod, set(), None)))
+            if resolved and all(t.kind == "ok" and t.node_id for _, t in resolved):
+                distinct = sorted({(k, t.node_id) for k, t in resolved if t.node_id})
+                if len(distinct) == 1:
+                    applied = self._apply_alias_target(distinct[0][0], distinct[0][1], tail)
+                    if applied.kind == "ok":
+                        applied.method = "instance_attr_resolution"
+                    return applied
+                cands: list[str] = []
+                for k, nid in distinct:
+                    applied = self._apply_alias_target(k, nid, tail)
+                    if applied.kind == "ok" and applied.node_id:
+                        cands.append(applied.node_id)
+                return Candidate(None, "unresolved", "ambiguous_receiver",
+                                 candidates=sorted(set(cands))[:8])
+        if ann:
+            type_cand = self._resolve_type_name(ann, mod)
+            if type_cand is not None and type_cand.kind == "ok" and type_cand.node_id:
+                node = self.graph.nodes.get(type_cand.node_id)
+                if node is not None and node.kind is NodeKind.CLASS:
+                    res = self._resolve_instance_chain(node.qualname, tail, module_name=mod)
+                    if res.kind == "ok":
+                        res.resolution = Resolution.INFERRED
+                        res.confidence = Confidence.HEURISTIC
+                        res.method = "type_annotation"
+                        res.note = "instance attribute type derived from annotation; runtime type may differ"
+                        return res
+                    if res.reason == "ambiguous_method":
+                        return res
+        return None
+
+    def _lookup_class_attr(self, class_qualname: str, attr: str,
+                           visited: set[str] | None = None) -> tuple[list[dict[str, Any]], str | None, str]:
+        visited = visited or set()
+        if class_qualname in visited:
+            return [], None, ""
+        visited.add(class_qualname)
+        info = self.classes.get(class_qualname)
+        if info is None:
+            return [], None, ""
+        entries = info.attr_assignments.get(attr, [])
+        ann = info.attr_annotations.get(attr)
+        if entries or ann:
+            return entries, ann, info.module
+        for base in info.bases:
+            b_entries, b_ann, b_mod = self._lookup_class_attr(base, attr, visited)
+            if b_entries or b_ann:
+                return b_entries, b_ann, b_mod
+        return [], None, info.module
 
     def _resolve_class_chain(self, class_qualname: str, rest: list[str]) -> Candidate:
         if not rest:
@@ -1083,6 +1585,9 @@ class _Builder:
                 blocking_count += 1
         attempted = int(self.coverage.get("call_sites", 0))
         resolved_calls = int(self.coverage.get("call_edges", 0))
+        builtin_calls = int(self.coverage.get("call_builtin", 0))
+        external_calls = int(self.coverage.get("call_external", 0))
+        info_calls = int(self.coverage.get("call_unresolved_informational", 0))
         unresolved_calls = max(0, attempted - resolved_calls)
         self.coverage.update(
             {
@@ -1105,14 +1610,26 @@ class _Builder:
         )
         if attempted:
             self.coverage["call_resolution_rate"] = round(resolved_calls / attempted, 4)
-            informational = sum(
-                1 for r in self.unresolved if not r.get("blocking", True))
-            denominator = max(1, attempted - informational)
+            denominator = max(1, attempted - info_calls)
             self.coverage["call_resolution_rate_excluding_local_receivers"] = round(
                 resolved_calls / denominator, 4)
+            internal_denom = max(1, attempted - builtin_calls - external_calls - info_calls)
+            self.coverage["call_resolution_rate_internal"] = round(
+                resolved_calls / internal_denom, 4)
         else:
             self.coverage["call_resolution_rate"] = None
             self.coverage["call_resolution_rate_excluding_local_receivers"] = None
+            self.coverage["call_resolution_rate_internal"] = None
+
+
+def _join_route_path(prefix: str, route_path: str) -> str:
+    if not prefix:
+        return route_path
+    clean_prefix = "/" + prefix.strip("/") if prefix.strip("/") else ""
+    clean_route = route_path if route_path.startswith("/") else "/" + route_path
+    if clean_route == "/":
+        return clean_prefix or "/"
+    return f"{clean_prefix}{clean_route}"
 
 
 def _path_of(url: str) -> str:

@@ -20,11 +20,11 @@ what it refuses to resolve. Every rule here corresponds to code in
 |---|---|
 | `import a.b` | module `a.b`, bound as `a` (attribute access `a.b.f` resolves through the module chain) |
 | `import a.b as c` | module `a.b` bound as `c` |
-| `from a import b` | symbol `a.b` if first-party, else external |
+| `from a import b` | symbol `a.b` if first-party (following explicit re-exports across package `__init__.py`/module bindings), else external |
 | `from a import b as c` | same, bound as `c` |
 | `from . import x` / `from .m import y` | relative resolution against the current package; unresolvable relative imports stay unresolved |
 | `from __future__ import ...` | ignored (not a dependency) |
-| `from a import *` | recorded as unresolved `star_import`; no bindings are invented |
+| `from a import *` | recorded as unresolved `star_import` (blocking); no bindings are invented |
 
 A first-party module that is missing from the snapshot is **not** treated as
 external: it is recorded as `unresolved_import` with reason
@@ -35,30 +35,37 @@ modules produce `external` nodes and no further traversal.
 
 Resolution order for a bare name inside a function:
 
-1. `self` / `cls` (method ownership through the enclosing class),
-2. local bindings of the enclosing function (parameters, assignments,
-   comprehension targets, `with ... as`, `except ... as`, imports inside the
-   function) → `local_binding` (informational, not a missing dependency),
-3. module top-level symbols,
-4. module bindings created by imports,
-5. builtins → `builtin` (no edge, no unresolved record).
+1. `self` / `cls` / `super()` (method ownership through the enclosing class or bases),
+2. `global x` removes `x` from local shadowing so module-level symbols/bindings apply; `nonlocal x` preserves closure shadowing so `x` never leaks to module globals,
+3. local bindings of the enclosing function (parameters, assignments, `with ... as`, `except ... as`, imports inside the function):
+   - unambiguous single alias (`f = mod.fn`) or single-constructor callable (`obj = MyCallable()`) resolves statically (`RESOLVED`),
+   - conflicting/conditional assignments stay unresolved (`ambiguous_receiver` with candidates),
+   - unknown/factory assignments stay `local_binding` (informational),
+   - comprehension loop variables are scoped to the comprehension expression only,
+4. module top-level symbols,
+5. module bindings created by imports,
+6. builtins → `builtin` (no edge, no unresolved record).
 
-Local shadowing is flow-insensitive: if a name is bound anywhere in the function,
-it shadows the module name for the whole body. This is conservative — it can lose
-an edge (reported as `local_binding`), never invent one.
+Local shadowing is flow-insensitive: if a parameter or dynamic assignment binds a name anywhere in the function, it shadows the module name conservatively.
 
 ## 4. Attribute chains
 
 | Expression | Rule | Result |
 |---|---|---|
-| `mod.func()` | module binding + top symbol | resolved |
-| `mod.Class.method()` | module → class → method (walking bases) | resolved |
-| `pkg.mod.func()` | module chain then symbol | resolved |
-| `self.method()` | enclosing class, walking bases | resolved |
-| `self.attr.method()` | attribute type unknown | `instance_attribute`, no edge |
+| `mod.func()` | module binding + top symbol | resolved (`STATIC`) |
+| `mod.Class.method()` | module → class → method (walking bases) | resolved (`STATIC`) |
+| `pkg.sub.mod.func()` | dotted module chain then symbol | resolved (`STATIC`) |
+| `self.method()` | enclosing class, walking bases | resolved (`STATIC`) |
+| `super().method()` | resolved base classes (skipping current class) | resolved (`STATIC`) |
+| `self.attr.method()` | unambiguous `self.attr = Class()` | resolved (`STATIC`) |
+| `self.attr.method()` | class/instance attribute annotation `attr: Class` | inferred (`HEURISTIC`) |
+| `self.attr.method()` | untracked attribute type | `instance_attribute`, no edge |
+| `obj = Cls(); obj.method()` | unambiguous single constructor assignment | resolved (`STATIC`) |
+| `if c: obj = A() else: obj = B(); obj.m()` | conflicting constructor assignments | `ambiguous_receiver` with candidates, no edge |
+| `def f(obj: Cls): obj.method()` | single non-builtin class type annotation | inferred (`HEURISTIC`, `potential_consequence`) |
 | `self.method().other()` | chained call result | `chained_call_result`, no edge |
-| `obj.method()` where `obj` is a parameter/local | type unknown | `local_binding`, no edge |
-| `Class.method()` | class symbol + method | resolved |
+| `obj.method()` where `obj` is an untyped parameter/factory | type unknown | `local_binding`, no edge |
+| `Class.method()` | class symbol + method | resolved (`STATIC`) |
 | anything else | — | `unknown_base` / `unresolved_attribute` with candidates |
 
 Candidate lists are offered for humans (names that exist somewhere in the

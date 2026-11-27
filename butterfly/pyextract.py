@@ -143,6 +143,7 @@ class CallFact:
     positional_strings: list[str]
     n_args: int
     keywords: list[str]
+    outer_locals: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -152,6 +153,7 @@ class ReadFact:
     parts: list[str]
     lineno: int
     local_names: list[str]
+    outer_locals: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -197,6 +199,10 @@ class FileFacts:
     config_declarations: list[list[object]] = field(default_factory=list)
     module_hash: str = ""
     diagnostics: list[str] = field(default_factory=list)
+    all_exports: list[str] | None = None
+    scope_bindings: dict[str, dict[str, Any]] = field(default_factory=dict)
+    class_attributes: dict[str, dict[str, Any]] = field(default_factory=dict)
+    router_prefixes: dict[str, str] = field(default_factory=dict)
 
 
 # --------------------------------------------------------------------------
@@ -212,10 +218,11 @@ class _Recorder:
 
     # ---- symbols ------------------------------------------------------
     def function(self, node: ast.FunctionDef | ast.AsyncFunctionDef, *,
-                 parent: str | None, enclosing_class: str | None) -> SymbolFact:
+                 parent: str | None, enclosing_class: str | None,
+                 outer_locals: list[str] | None = None) -> SymbolFact:
         qualname = f"{parent}.{node.name}" if parent else f"{self.module}.{node.name}"
-        kind = "method" if enclosing_class else "function"
-        if self.is_test_file and node.name.startswith("test"):
+        kind = "method" if enclosing_class and parent == enclosing_class else "function"
+        if self.is_test_file and parent is None and node.name.startswith("test"):
             kind = "test"
         body = _strip_docstring(node.body)
         symbol = SymbolFact(
@@ -240,9 +247,11 @@ class _Recorder:
         self.facts.symbols.append(symbol)
         if node.decorator_list:
             self._decorators(node, qualname, enclosing_class)
-        self._body(node, qualname, enclosing_class)
-        if enclosing_class and _is_settings_class(enclosing_class):
-            self._config_declarations(node)
+        self._body(node, qualname, enclosing_class, outer_locals or [])
+        if enclosing_class and parent == enclosing_class:
+            self._record_class_self_attrs(node, enclosing_class)
+            if _is_settings_class(enclosing_class):
+                self._config_declarations(node)
         return symbol
 
     def _config_declarations(self, func: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
@@ -255,6 +264,38 @@ class _Recorder:
                 if (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name)
                         and target.value.id == "self"):
                     self.facts.config_declarations.append([target.attr, node.lineno])
+
+    def _record_class_self_attrs(self, func: ast.FunctionDef | ast.AsyncFunctionDef,
+                                 enclosing_class: str) -> None:
+        """Record ``self.attr = ...`` and ``self.attr: T`` inside direct methods."""
+        bucket = self.facts.class_attributes.setdefault(
+            enclosing_class, {"assignments": {}, "annotations": {}}
+        )
+        for stmt in func.body:
+            self._scan_self_attrs_stmt(stmt, bucket)
+
+    def _scan_self_attrs_stmt(self, node: ast.AST, bucket: dict[str, Any]) -> None:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            return
+        if isinstance(node, ast.Assign):
+            rhs = _assignment_rhs_fact(node.value)
+            for target in node.targets:
+                if (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name)
+                        and target.value.id == "self"):
+                    bucket["assignments"].setdefault(target.attr, []).append(rhs)
+        elif isinstance(node, ast.AnnAssign):
+            target = node.target
+            if (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name)
+                    and target.value.id == "self"):
+                ann = _extract_annotation_name(node.annotation)
+                if ann:
+                    bucket["annotations"].setdefault(target.attr, ann)
+                if node.value is not None:
+                    bucket["assignments"].setdefault(target.attr, []).append(
+                        _assignment_rhs_fact(node.value)
+                    )
+        for child in ast.iter_child_nodes(node):
+            self._scan_self_attrs_stmt(child, bucket)
 
     def klass(self, node: ast.ClassDef, *, parent: str | None) -> SymbolFact:
         qualname = f"{parent}.{node.name}" if parent else f"{self.module}.{node.name}"
@@ -283,6 +324,15 @@ class _Recorder:
             bases=[_text(b) for b in node.bases],
         )
         self.facts.symbols.append(symbol)
+        attr_bucket = self.facts.class_attributes.setdefault(
+            qualname, {"assignments": {}, "annotations": {}}
+        )
+        is_settings = _is_settings_class(qualname)
+        class_visitor = _CallVisitor(self.facts, qualname, qualname, [], [], recorder=self)
+        for decorator in node.decorator_list:
+            class_visitor.visit(decorator)
+        for base in node.bases:
+            class_visitor.visit(base)
         for stmt in body:
             if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 self.function(stmt, parent=qualname, enclosing_class=qualname)
@@ -290,7 +340,30 @@ class _Recorder:
                 self.klass(stmt, parent=qualname)
             elif isinstance(stmt, (ast.Assign, ast.AnnAssign)):
                 self.constant(stmt, parent=qualname)
+                self._record_class_body_attr(stmt, attr_bucket, is_settings)
+                class_visitor.visit(stmt)
+            else:
+                class_visitor.visit(stmt)
         return symbol
+
+    def _record_class_body_attr(self, node: ast.Assign | ast.AnnAssign,
+                                bucket: dict[str, Any], is_settings: bool) -> None:
+        if isinstance(node, ast.Assign):
+            rhs = _assignment_rhs_fact(node.value)
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    bucket["assignments"].setdefault(target.id, []).append(rhs)
+                    if is_settings:
+                        self.facts.config_declarations.append([target.id, node.lineno])
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            name = node.target.id
+            ann = _extract_annotation_name(node.annotation)
+            if ann:
+                bucket["annotations"].setdefault(name, ann)
+            if node.value is not None:
+                bucket["assignments"].setdefault(name, []).append(_assignment_rhs_fact(node.value))
+            if is_settings:
+                self.facts.config_declarations.append([name, node.lineno])
 
     def constant(self, node: ast.Assign | ast.AnnAssign, *, parent: str | None) -> None:
         targets: list[ast.expr] = []
@@ -327,9 +400,21 @@ class _Recorder:
 
     # ---- bodies -------------------------------------------------------
     def _body(self, func: ast.FunctionDef | ast.AsyncFunctionDef, qualname: str,
-              enclosing_class: str | None) -> None:
-        local_names = _collect_locals(func)
-        visitor = _CallVisitor(self.facts, qualname, enclosing_class, local_names)
+              enclosing_class: str | None, outer_locals: list[str]) -> None:
+        local_names, scope_info = _collect_scope_details(func)
+        self.facts.scope_bindings[qualname] = scope_info
+        globals_set = set(scope_info.get("globals", ()))
+        filtered_outer = sorted(set(outer_locals) - globals_set)
+        visitor = _CallVisitor(
+            self.facts, qualname, enclosing_class, local_names, filtered_outer, recorder=self
+        )
+        for decorator in func.decorator_list:
+            dparts = _decorator_parts(decorator)
+            if dparts and dparts[-1] in (ROUTE_METHODS | SUBSCRIBE_NAMES):
+                continue
+            visitor.visit(decorator)
+        for default in list(func.args.defaults) + [d for d in func.args.kw_defaults if d]:
+            visitor.visit(default)
         for stmt in func.body:
             visitor.visit(stmt)
 
@@ -368,24 +453,83 @@ class _Recorder:
 
 
 class _CallVisitor(ast.NodeVisitor):
-    """Collect calls and top-level reads without descending into nested scopes."""
+    """Collect calls and top-level reads while respecting nested/comprehension scopes."""
 
     def __init__(self, facts: FileFacts, enclosing: str, enclosing_class: str | None,
-                 local_names: list[str]) -> None:
+                 local_names: list[str], outer_locals: list[str] | None = None,
+                 recorder: _Recorder | None = None) -> None:
         self.facts = facts
         self.enclosing = enclosing
         self.enclosing_class = enclosing_class
-        self.local_names = local_names
+        self.local_names = list(local_names)
+        self.outer_locals = list(outer_locals or [])
+        self.recorder = recorder
 
-    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:  # nested: skipped
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        if self.recorder is not None:
+            combined_outer = sorted(set(self.local_names) | set(self.outer_locals))
+            self.recorder.function(
+                node,
+                parent=self.enclosing,
+                enclosing_class=self.enclosing_class,
+                outer_locals=combined_outer,
+            )
+            return
         for decorator in node.decorator_list:
             self.visit(decorator)
 
     visit_AsyncFunctionDef = visit_FunctionDef
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        if self.recorder is not None:
+            self.recorder.klass(node, parent=self.enclosing)
+            return
         for base in node.bases:
             self.visit(base)
+
+    def visit_Lambda(self, node: ast.Lambda) -> None:
+        lambda_params = [a.arg for a in node.args.posonlyargs + node.args.args + node.args.kwonlyargs]
+        if node.args.vararg:
+            lambda_params.append(node.args.vararg.arg)
+        if node.args.kwarg:
+            lambda_params.append(node.args.kwarg.arg)
+        saved = list(self.local_names)
+        self.local_names = sorted(set(self.local_names) | set(lambda_params))
+        try:
+            for default in list(node.args.defaults) + [d for d in node.args.kw_defaults if d]:
+                self.visit(default)
+            self.visit(node.body)
+        finally:
+            self.local_names = saved
+
+    def _visit_comprehension(self, node: ast.AST, inner_exprs: list[ast.expr]) -> None:
+        generators = getattr(node, "generators", ())
+        saved = list(self.local_names)
+        comp_names: set[str] = set()
+        try:
+            for gen in generators:
+                self.visit(gen.iter)
+                comp_names.update(_target_names(gen.target))
+                self.local_names = sorted(set(saved) | comp_names)
+                for cond in gen.ifs:
+                    self.visit(cond)
+            self.local_names = sorted(set(saved) | comp_names)
+            for expr in inner_exprs:
+                self.visit(expr)
+        finally:
+            self.local_names = saved
+
+    def visit_ListComp(self, node: ast.ListComp) -> None:
+        self._visit_comprehension(node, [node.elt])
+
+    def visit_SetComp(self, node: ast.SetComp) -> None:
+        self._visit_comprehension(node, [node.elt])
+
+    def visit_GeneratorExp(self, node: ast.GeneratorExp) -> None:
+        self._visit_comprehension(node, [node.elt])
+
+    def visit_DictComp(self, node: ast.DictComp) -> None:
+        self._visit_comprehension(node, [node.key, node.value])
 
     def visit_Call(self, node: ast.Call) -> None:
         parts = _expr_parts(node.func)
@@ -402,11 +546,17 @@ class _CallVisitor(ast.NodeVisitor):
                     positional_strings=strings,
                     n_args=len(node.args),
                     keywords=[kw.arg for kw in node.keywords if kw.arg],
+                    outer_locals=list(self.outer_locals),
                 )
             )
             self._maybe_sql(parts, node, strings)
             self._maybe_env(parts, node, strings)
         # Visit arguments but not the callee expression (already recorded).
+        if isinstance(node.func, ast.Call):
+            self.visit(node.func)
+        elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Call):
+            if not (parts and parts[0] in ("__super__", "__super_explicit__")):
+                self.visit(node.func.value)
         for arg in node.args:
             self.visit(arg)
         for kw in node.keywords:
@@ -432,6 +582,7 @@ class _CallVisitor(ast.NodeVisitor):
                     parts=parts,
                     lineno=node.lineno,
                     local_names=list(self.local_names),
+                    outer_locals=list(self.outer_locals),
                 )
             )
         # Do not descend into ``value``: the full chain is recorded once.
@@ -445,6 +596,7 @@ class _CallVisitor(ast.NodeVisitor):
                     parts=[node.id],
                     lineno=node.lineno,
                     local_names=list(self.local_names),
+                    outer_locals=list(self.outer_locals),
                 )
             )
 
@@ -484,6 +636,13 @@ def _expr_parts(expr: ast.expr) -> list[str]:
         parts.append(current.attr)
         current = current.value
     if isinstance(current, ast.Call):
+        func_parts = _expr_parts(current.func)
+        if func_parts == ["super"]:
+            if not current.args:
+                return ["__super__", *reversed(parts)]
+            first = _expr_parts(current.args[0])
+            if first:
+                return ["__super_explicit__", ".".join(first), *reversed(parts)]
         return []  # chained call result: not a resolvable name
     if isinstance(current, ast.Name):
         parts.append(current.id)
@@ -491,55 +650,185 @@ def _expr_parts(expr: ast.expr) -> list[str]:
     return []
 
 
-def _collect_locals(func: ast.FunctionDef | ast.AsyncFunctionDef) -> list[str]:
-    """Names bound in a function scope, flow-insensitively.
+def _target_names(target: ast.AST) -> set[str]:
+    if isinstance(target, ast.Name):
+        return {target.id}
+    if isinstance(target, (ast.Tuple, ast.List)):
+        names: set[str] = set()
+        for elt in target.elts:
+            names.update(_target_names(elt))
+        return names
+    if isinstance(target, ast.Starred):
+        return _target_names(target.value)
+    return set()
 
-    Documented limitation: a binding anywhere in the function shadows the module
-    name for the whole body, which is conservative (it yields "unresolved"
-    rather than a wrongly confirmed edge).
-    """
+
+def _extract_annotation_name(expr: ast.expr | None) -> str | None:
+    if expr is None:
+        return None
+    if isinstance(expr, ast.Constant) and isinstance(expr.value, str):
+        try:
+            parsed = ast.parse(expr.value, mode="eval").body
+        except SyntaxError:
+            return None
+        return _extract_annotation_name(parsed)
+    parts = _expr_parts(expr)
+    if parts:
+        return ".".join(parts)
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.BitOr):
+        left = _extract_annotation_name(expr.left)
+        right = _extract_annotation_name(expr.right)
+        if _is_none_type(expr.left) and right:
+            return right
+        if _is_none_type(expr.right) and left:
+            return left
+        return None
+    if isinstance(expr, ast.Subscript):
+        base = _expr_parts(expr.value)
+        if base and base[-1] == "Optional":
+            return _extract_annotation_name(expr.slice)
+        if base and base[-1] == "Union" and isinstance(expr.slice, ast.Tuple):
+            non_none = [e for e in expr.slice.elts if not _is_none_type(e)]
+            if len(non_none) == 1:
+                return _extract_annotation_name(non_none[0])
+            return None
+        if base:
+            return ".".join(base)
+    return None
+
+
+def _is_none_type(expr: ast.expr) -> bool:
+    return (isinstance(expr, ast.Constant) and expr.value is None) or (
+        isinstance(expr, ast.Name) and expr.id == "None"
+    )
+
+
+def _assignment_rhs_fact(expr: ast.expr | None) -> dict[str, Any]:
+    if expr is None:
+        return {"kind": "unknown"}
+    if isinstance(expr, ast.Call):
+        parts = _expr_parts(expr.func)
+        if parts and parts[0] not in ("__super__", "__super_explicit__"):
+            return {"kind": "call", "parts": parts}
+        return {"kind": "unknown"}
+    parts = _expr_parts(expr)
+    if parts and parts[0] not in ("__super__", "__super_explicit__"):
+        return {"kind": "name", "parts": parts}
+    return {"kind": "unknown"}
+
+
+def _collect_scope_details(func: ast.FunctionDef | ast.AsyncFunctionDef) -> tuple[list[str], dict[str, Any]]:
+    """Collect lexical bindings, annotations, and assignments for one function scope."""
     names: set[str] = set()
+    params: list[str] = []
+    annotations: dict[str, str] = {}
+    assignments: dict[str, list[dict[str, Any]]] = {}
+    globals_list: set[str] = set()
+    nonlocals_list: set[str] = set()
+
     args = func.args
-    for a in args.posonlyargs + args.args + args.kwonlyargs:
+    all_args = args.posonlyargs + args.args + args.kwonlyargs
+    for a in all_args:
         names.add(a.arg)
+        params.append(a.arg)
+        ann = _extract_annotation_name(a.annotation)
+        if ann:
+            annotations[a.arg] = ann
+        if a.arg not in ("self", "cls"):
+            assignments.setdefault(a.arg, []).append({"kind": "unknown"})
     if args.vararg:
         names.add(args.vararg.arg)
+        params.append(args.vararg.arg)
+        assignments.setdefault(args.vararg.arg, []).append({"kind": "unknown"})
     if args.kwarg:
         names.add(args.kwarg.arg)
+        params.append(args.kwarg.arg)
+        assignments.setdefault(args.kwarg.arg, []).append({"kind": "unknown"})
+
+    def record_unknown(name: str) -> None:
+        names.add(name)
+        assignments.setdefault(name, []).append({"kind": "unknown"})
 
     def visit(node: ast.AST) -> None:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             names.add(node.name)
-            for decorator in node.decorator_list:
-                visit(decorator)
-            for default in list(node.args.defaults) + [d for d in node.args.kw_defaults if d]:
-                visit(default)
             return
         if isinstance(node, ast.ClassDef):
             names.add(node.name)
             return
-        if isinstance(node, ast.Lambda):
-            for a in node.args.posonlyargs + node.args.args + node.args.kwonlyargs:
-                names.add(a.arg)
-            visit(node.body)
+        if isinstance(node, (ast.Lambda, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
             return
-        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+        if isinstance(node, ast.Assign):
+            rhs = _assignment_rhs_fact(node.value)
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    names.add(target.id)
+                    assignments.setdefault(target.id, []).append(rhs)
+                else:
+                    for name in _target_names(target):
+                        record_unknown(name)
+            return
+        if isinstance(node, ast.AnnAssign):
+            if isinstance(node.target, ast.Name):
+                tname = node.target.id
+                names.add(tname)
+                ann = _extract_annotation_name(node.annotation)
+                if ann:
+                    annotations[tname] = ann
+                if node.value is not None:
+                    assignments.setdefault(tname, []).append(_assignment_rhs_fact(node.value))
+            return
+        if isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name):
+            record_unknown(node.target.id)
+            return
+        if isinstance(node, (ast.For, ast.AsyncFor)):
+            for name in _target_names(node.target):
+                record_unknown(name)
+        elif isinstance(node, (ast.With, ast.AsyncWith)):
+            for item in node.items:
+                if item.optional_vars is not None:
+                    for name in _target_names(item.optional_vars):
+                        record_unknown(name)
+        elif isinstance(node, ast.NamedExpr):
+            record_unknown(node.target.id)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
             names.add(node.id)
         elif isinstance(node, (ast.Import, ast.ImportFrom)):
             for alias in node.names:
-                names.add((alias.asname or alias.name).split(".")[0])
+                bname = (alias.asname or alias.name).split(".")[0]
+                record_unknown(bname)
         elif isinstance(node, ast.ExceptHandler) and node.name:
-            names.add(node.name)
-        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+            record_unknown(node.name)
+        elif isinstance(node, ast.Global):
             for name in node.names:
+                globals_list.add(name)
                 names.discard(name)
+            return
+        elif isinstance(node, ast.Nonlocal):
+            for name in node.names:
+                nonlocals_list.add(name)
+                names.add(name)
+            return
         for child in ast.iter_child_nodes(node):
             visit(child)
 
     for stmt in func.body:
         visit(stmt)
-    return sorted(names)
+    for gname in globals_list:
+        names.discard(gname)
+        assignments.pop(gname, None)
+    return sorted(names), {
+        "params": params,
+        "annotations": annotations,
+        "assignments": assignments,
+        "globals": sorted(globals_list),
+        "nonlocals": sorted(nonlocals_list),
+    }
 
+
+def _collect_locals(func: ast.FunctionDef | ast.AsyncFunctionDef) -> list[str]:
+    names, _ = _collect_scope_details(func)
+    return names
 
 def module_name_for(rel_path: str, init_dirs: set[str]) -> tuple[str, bool]:
     """Derive the module qualname for a file, honouring ``__init__.py`` roots."""
@@ -616,10 +905,44 @@ def extract_python(rel_path: str, module: str, text: str, content_hash: str,
     return facts
 
 
+def _extract_all_exports(stmt: ast.Assign | ast.AnnAssign) -> list[str] | None:
+    targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
+    if not any(isinstance(t, ast.Name) and t.id == "__all__" for t in targets):
+        return None
+    val = stmt.value
+    if not isinstance(val, (ast.List, ast.Tuple)):
+        return None
+    if not all(isinstance(elt, ast.Constant) and isinstance(elt.value, str) for elt in val.elts):
+        return None
+    return [elt.value for elt in val.elts if isinstance(elt, ast.Constant) and isinstance(elt.value, str)]
+
+
+def _extract_router_prefix(stmt: ast.Assign | ast.AnnAssign) -> tuple[str, str] | None:
+    targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
+    if len(targets) != 1 or not isinstance(targets[0], ast.Name):
+        return None
+    val = stmt.value
+    if not isinstance(val, ast.Call):
+        return None
+    func_parts = _expr_parts(val.func)
+    if not func_parts:
+        return None
+    if func_parts[-1] not in ("APIRouter", "Blueprint"):
+        return None
+    for kw in val.keywords:
+        if kw.arg in ("prefix", "url_prefix") and isinstance(kw.value, ast.Constant) \
+                and isinstance(kw.value.value, str):
+            return targets[0].id, kw.value.value
+    return None
+
+
 def _walk_scope(body: list[ast.stmt], recorder: _Recorder, *, parent: str | None,
                 enclosing_class: str | None) -> None:
     """Walk module/if/try/with bodies, recording symbols and module-level code."""
     local_names = _module_locals(body)
+    mod_bucket = recorder.facts.scope_bindings.setdefault(
+        recorder.module, {"params": [], "annotations": {}, "assignments": {}, "globals": [], "nonlocals": []}
+    )
     for stmt in body:
         if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
             recorder.function(stmt, parent=parent, enclosing_class=enclosing_class)
@@ -627,6 +950,24 @@ def _walk_scope(body: list[ast.stmt], recorder: _Recorder, *, parent: str | None
             recorder.klass(stmt, parent=parent)
         elif isinstance(stmt, (ast.Assign, ast.AnnAssign)):
             recorder.constant(stmt, parent=parent)
+            if parent is None and enclosing_class is None:
+                exports = _extract_all_exports(stmt)
+                if exports is not None:
+                    recorder.facts.all_exports = exports
+                router_pref = _extract_router_prefix(stmt)
+                if router_pref is not None:
+                    recorder.facts.router_prefixes[router_pref[0]] = router_pref[1]
+                targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
+                rhs = _assignment_rhs_fact(stmt.value)
+                for target in targets:
+                    if isinstance(target, ast.Name):
+                        mod_bucket["assignments"].setdefault(target.id, []).append(rhs)
+                        if isinstance(stmt, ast.AnnAssign):
+                            ann = _extract_annotation_name(stmt.annotation)
+                            if ann:
+                                mod_bucket["annotations"][target.id] = ann
+            visitor = _CallVisitor(recorder.facts, recorder.module, None, local_names, recorder=recorder)
+            visitor.visit(stmt)
         elif isinstance(stmt, (ast.Import, ast.ImportFrom)):
             recorder.facts.imports.append(_import_fact(stmt))
         elif isinstance(stmt, (ast.If, ast.Try, ast.With, ast.For, ast.While)):
@@ -637,7 +978,7 @@ def _walk_scope(body: list[ast.stmt], recorder: _Recorder, *, parent: str | None
                 if block:
                     _walk_scope(block, recorder, parent=parent, enclosing_class=enclosing_class)
         else:
-            visitor = _CallVisitor(recorder.facts, recorder.module, None, local_names)
+            visitor = _CallVisitor(recorder.facts, recorder.module, None, local_names, recorder=recorder)
             visitor.visit(stmt)
 
 

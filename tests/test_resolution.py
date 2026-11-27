@@ -7,8 +7,10 @@ import unittest
 from tests.support import ROOT  # noqa: F401
 
 from butterfly.config import Config
-from butterfly.model import EdgeKind, NodeKind
+from butterfly.impact import analyze as analyze_impact
+from butterfly.model import Confidence, ConsequenceKind, EdgeKind, NodeKind, Resolution
 from butterfly.resolve import build_graph
+from butterfly.semdiff import compute_changes
 from butterfly.source import Snapshot
 from butterfly.util import sha256_text
 
@@ -185,6 +187,276 @@ class CrossLayerTests(unittest.TestCase):
                             for _s, kind, dst in found))
         # settings.API_KEY is a declared config key, so the read is inferred, not invented.
         self.assertIn("config_key:API_KEY", result.graph.nodes)
+
+
+class LexicalScopeTests(unittest.TestCase):
+    def test_nested_function_and_closure_calls_are_extracted(self):
+        result = build({
+            "app.py": (
+                "def target():\n"
+                "    return 1\n\n"
+                "def outer():\n"
+                "    def inner():\n"
+                "        return target()\n"
+                "    return inner()\n"
+            ),
+        })
+        found = edges(result, EdgeKind.CALLS)
+        self.assertIn(("function:app.outer", "calls", "function:app.outer.inner"), found)
+        self.assertIn(("function:app.outer.inner", "calls", "function:app.target"), found)
+
+    def test_nonlocal_does_not_leak_to_module_global_adversarial(self):
+        result = build({
+            "app.py": (
+                "def handler():\n"
+                "    return 'module'\n\n"
+                "def outer(flag):\n"
+                "    handler = None\n"
+                "    def inner():\n"
+                "        nonlocal handler\n"
+                "        return handler()\n"
+                "    return inner()\n"
+            ),
+        })
+        self.assertNotIn(
+            ("function:app.outer.inner", "calls", "function:app.handler"),
+            edges(result, EdgeKind.CALLS),
+        )
+
+    def test_global_resolves_to_module_symbol(self):
+        result = build({
+            "app.py": (
+                "def helper():\n"
+                "    return 42\n\n"
+                "def outer():\n"
+                "    def inner():\n"
+                "        global helper\n"
+                "        return helper()\n"
+                "    return inner()\n"
+            ),
+        })
+        self.assertIn(
+            ("function:app.outer.inner", "calls", "function:app.helper"),
+            edges(result, EdgeKind.CALLS),
+        )
+
+    def test_comprehension_target_does_not_shadow_outer_call(self):
+        result = build({
+            "app.py": (
+                "def item():\n"
+                "    return 1\n\n"
+                "def run(values):\n"
+                "    mapped = [item for item in values]\n"
+                "    return item(), mapped\n"
+            ),
+        })
+        self.assertIn(
+            ("function:app.run", "calls", "function:app.item"),
+            edges(result, EdgeKind.CALLS),
+        )
+
+
+class ModuleSemanticsTests(unittest.TestCase):
+    def test_explicit_reexport_and_deep_dotted_chain(self):
+        result = build({
+            "pkg/__init__.py": "from .sub.core import Service\n",
+            "pkg/sub/__init__.py": "",
+            "pkg/sub/core.py": (
+                "class Service:\n"
+                "    def run(self):\n"
+                "        return 1\n"
+            ),
+            "consumer.py": (
+                "from pkg import Service\n"
+                "import pkg.sub.core\n\n"
+                "def use():\n"
+                "    Service.run(None)\n"
+                "    return pkg.sub.core.Service.run(None)\n"
+            ),
+        })
+        found = edges(result, EdgeKind.CALLS)
+        self.assertIn(("function:consumer.use", "calls", "method:pkg.sub.core.Service.run"), found)
+
+    def test_star_import_is_recorded_as_blocking_star_import(self):
+        result = build({
+            "pkg/__init__.py": "",
+            "pkg/a.py": "def f():\n    return 1\n",
+            "pkg/b.py": "from pkg.a import *\n\ndef g():\n    return f()\n",
+        })
+        cats = {r["category"]: r["blocking"] for r in result.unresolved}
+        self.assertIn("star_import", cats)
+        self.assertTrue(cats["star_import"])
+        self.assertNotIn(("function:pkg.b.g", "calls", "function:pkg.a.f"), edges(result, EdgeKind.CALLS))
+
+
+class AssignmentAndOOPTests(unittest.TestCase):
+    def test_local_aliases_and_constructor_receiver_and_callable(self):
+        result = build({
+            "pkg/__init__.py": "",
+            "pkg/svc.py": (
+                "def helper():\n"
+                "    return 1\n\n"
+                "class Worker:\n"
+                "    def execute(self):\n"
+                "        return 2\n\n"
+                "class CallableTask:\n"
+                "    def __call__(self):\n"
+                "        return 3\n"
+            ),
+            "pkg/caller.py": (
+                "from pkg import svc as mod_alias\n"
+                "from pkg.svc import helper, Worker, CallableTask\n\n"
+                "def go():\n"
+                "    fn = helper\n"
+                "    m = mod_alias\n"
+                "    w = Worker()\n"
+                "    t = CallableTask()\n"
+                "    return fn() + m.helper() + w.execute() + t()\n"
+            ),
+        })
+        found = edges(result, EdgeKind.CALLS)
+        self.assertIn(("function:pkg.caller.go", "calls", "function:pkg.svc.helper"), found)
+        self.assertIn(("function:pkg.caller.go", "calls", "method:pkg.svc.Worker.execute"), found)
+        self.assertIn(("function:pkg.caller.go", "calls", "method:pkg.svc.CallableTask.__call__"), found)
+
+    def test_reassigned_import_and_unknown_factory_and_conditional_branch_adversarial(self):
+        result = build({
+            "app.py": (
+                "def orig():\n"
+                "    return 1\n\n"
+                "def replacement():\n"
+                "    return 2\n\n"
+                "class A:\n"
+                "    def run(self):\n"
+                "        return 1\n\n"
+                "class B:\n"
+                "    def run(self):\n"
+                "        return 2\n\n"
+                "def make_unknown():\n"
+                "    return A()\n\n"
+                "def test_cases(flag):\n"
+                "    fn = orig\n"
+                "    fn = replacement\n"
+                "    x = make_unknown()\n"
+                "    if flag:\n"
+                "        y = A()\n"
+                "    else:\n"
+                "        y = B()\n"
+                "    return fn(), x.run(), y.run()\n"
+            ),
+        })
+        found = edges(result, EdgeKind.CALLS)
+        self.assertNotIn(("function:app.test_cases", "calls", "function:app.orig"), found)
+        self.assertNotIn(("function:app.test_cases", "calls", "method:app.A.run"), found)
+        self.assertNotIn(("function:app.test_cases", "calls", "method:app.B.run"), found)
+        ambig = [r for r in result.unresolved if r["category"] == "ambiguous_receiver"]
+        self.assertEqual(len(ambig), 2)  # fn (orig vs replacement) and y.run (A.run vs B.run)
+        self.assertIn("local_binding", {r["category"] for r in result.unresolved})
+
+    def test_two_classes_same_method_and_super_and_instance_attr(self):
+        result = build({
+            "app.py": (
+                "class Repo:\n"
+                "    def save(self):\n"
+                "        return 1\n\n"
+                "class Other:\n"
+                "    def save(self):\n"
+                "        return 2\n\n"
+                "class Base:\n"
+                "    def process(self):\n"
+                "        return 10\n\n"
+                "class Child(Base):\n"
+                "    def __init__(self):\n"
+                "        self.repo = Repo()\n\n"
+                "    def process(self):\n"
+                "        self.repo.save()\n"
+                "        return super().process()\n"
+            ),
+        })
+        found = edges(result, EdgeKind.CALLS)
+        self.assertIn(("method:app.Child.process", "calls", "method:app.Repo.save"), found)
+        self.assertIn(("method:app.Child.process", "calls", "method:app.Base.process"), found)
+        self.assertNotIn(("method:app.Child.process", "calls", "method:app.Other.save"), found)
+
+
+class AnnotationAndFrameworkTests(unittest.TestCase):
+    def test_type_annotation_creates_inferred_edge_and_potential_consequence(self):
+        base_files = {
+            "app.py": (
+                "class PaymentService:\n"
+                "    def charge(self, amount):\n"
+                "        return amount\n\n"
+                "def checkout(svc: PaymentService):\n"
+                "    return svc.charge(100)\n"
+            ),
+        }
+        head_files = {
+            "app.py": (
+                "class PaymentService:\n"
+                "    def charge(self, amount, currency='USD'):\n"
+                "        return amount\n\n"
+                "def checkout(svc: PaymentService):\n"
+                "    return svc.charge(100)\n"
+            ),
+        }
+        old_b = build(base_files)
+        new_b = build(head_files)
+        call_edges = [
+            e for e in new_b.graph.edges.values()
+            if e.kind is EdgeKind.CALLS and e.src == "function:app.checkout"
+            and e.dst == "method:app.PaymentService.charge"
+        ]
+        self.assertEqual(len(call_edges), 1)
+        self.assertEqual(call_edges[0].resolution, Resolution.INFERRED)
+        self.assertEqual(call_edges[0].confidence, Confidence.HEURISTIC)
+        changes = compute_changes(old_b.graph, new_b.graph)
+        report = analyze_impact(old_b.graph, new_b.graph, changes)
+        checkout_finding = [f for f in report.findings if f.affected.id == "function:app.checkout"][0]
+        self.assertEqual(checkout_finding.consequence, ConsequenceKind.POTENTIAL)
+
+    def test_union_annotation_is_not_guessed(self):
+        result = build({
+            "app.py": (
+                "class A:\n"
+                "    def run(self): return 1\n"
+                "class B:\n"
+                "    def run(self): return 2\n"
+                "def go(x: A | B):\n"
+                "    return x.run()\n"
+            ),
+        })
+        self.assertFalse(any(e.kind is EdgeKind.CALLS for e in result.graph.edges.values()))
+
+    def test_router_prefix_multimethod_and_settings_class_attributes(self):
+        result = build({
+            "cfg.py": (
+                "class AppSettings:\n"
+                "    API_SECRET: str = 'dev'\n"
+            ),
+            "routes.py": (
+                "class APIRouter:\n"
+                "    def __init__(self, prefix=''): pass\n"
+                "    def route(self, path, methods=None): return lambda fn: fn\n\n"
+                "router = APIRouter(prefix='/v1')\n\n"
+                "@router.route('/items', methods=['GET', 'POST'])\n"
+                "def items():\n"
+                "    return []\n"
+            ),
+        })
+        self.assertIn("config_key:API_SECRET", result.graph.nodes)
+        self.assertIn("endpoint:GET /v1/items", result.graph.nodes)
+        self.assertIn("endpoint:POST /v1/items", result.graph.nodes)
+
+    def test_dynamic_framework_call_is_not_counted_as_resolved_call_edge(self):
+        result = build({
+            "client.py": (
+                "import requests\n\n"
+                "def call_dyn(path):\n"
+                "    return requests.post(f'https://example.com/{path}')\n"
+            ),
+        })
+        self.assertEqual(result.coverage["call_edges"], 0)
+        self.assertEqual(result.coverage["call_unresolved_blocking"], 1)
 
 
 if __name__ == "__main__":  # pragma: no cover
