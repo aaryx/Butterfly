@@ -44,7 +44,7 @@ DEFAULT_BUDGETS = {
     "max_file_bytes": 1_048_576,
     "timeout_ms": 15_000,
     "max_output_bytes": 8_388_608,
-    "max_batch_targets": 35,
+    "max_batch_targets": 120,
 }
 
 
@@ -432,6 +432,21 @@ def extract_ts_js_batch(
 
     if proc.returncode != 0 or not proc.stdout:
         detail = (proc.stderr or "").strip()[:240] or f"exit={proc.returncode}"
+        if proc.returncode == 2 and len(targets) > 1:
+            mid = len(targets) // 2
+            return extract_ts_js_batch(
+                targets[:mid],
+                context_files=files_map,
+                tsconfig=tsconfig,
+                timeout_s=timeout_s,
+                max_output_bytes=max_output_bytes,
+            ) + extract_ts_js_batch(
+                targets[mid:],
+                context_files=files_map,
+                tsconfig=tsconfig,
+                timeout_s=timeout_s,
+                max_output_bytes=max_output_bytes,
+            )
         return [
             IRModule(
                 path=rel_path,
@@ -550,6 +565,7 @@ def extract_ts_js_batch(
                 conditional_targets=list(c.get("conditional_targets") or []),
                 kw_strings=dict(c.get("kw_strings") or {}),
                 http_hint=dict(c.get("http_hint") or {}),
+                resolved_target=dict(c.get("resolved_target") or {}),
             )
             for c in raw.get("calls", [])
         ]

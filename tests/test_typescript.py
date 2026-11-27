@@ -264,6 +264,73 @@ class TypeScriptBackendTests(unittest.TestCase):
         self.assertEqual(irs[0].status, "ok")
         self.assertEqual(irs[0].error, None)
 
+    def test_ts_typechecker_positive_and_negative_soundness(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = _ts_repo(
+                {
+                    ".butterfly/config.json": json.dumps(
+                        {"schema_version": 1, "languages": ["python", "typescript", "javascript"]}
+                    ),
+                    "src/impl.ts": (
+                        "export function formatValue(x: number): string;\n"
+                        "export function formatValue(x: number, upper: boolean): string;\n"
+                        "export function formatValue(x: number, upper?: boolean): string {\n"
+                        "  return upper ? String(x).toUpperCase() : String(x);\n"
+                        "}\n"
+                        "export class Formatter {\n"
+                        "  apply(v: number): string {\n"
+                        "    return formatValue(v);\n"
+                        "  }\n"
+                        "}\n"
+                        "export function makeFormatter(): Formatter {\n"
+                        "  return new Formatter();\n"
+                        "}\n"
+                        "export interface Runner { run(): void; }\n"
+                        "export class Alpha { execute(): void {} secret(): void {} }\n"
+                        "export class Beta { execute(): void {} }\n"
+                    ),
+                    "src/barrel.ts": "export * from './impl';\n",
+                    "src/entry.ts": (
+                        "import * as api from './barrel';\n"
+                        "import type { Runner, Alpha, Beta } from './barrel';\n"
+                        "export function runPositive(cb?: () => string): string {\n"
+                        "  function nestedCheck(): string {\n"
+                        "    return api.formatValue(42, true);\n"
+                        "  }\n"
+                        "  const chained = api.makeFormatter().apply(7);\n"
+                        "  const opt = cb?.();\n"
+                        "  return nestedCheck() + chained + (opt || '');\n"
+                        "}\n"
+                        "export function runNegative(runner: Runner, u: Alpha | Beta, dyn: any, fnParam: (n: number) => void): void {\n"
+                        "  runner.run();\n"
+                        "  u.execute();\n"
+                        "  dyn.secret();\n"
+                        "  fnParam(1);\n"
+                        "}\n"
+                    ),
+                },
+                Path(td),
+            )
+            analysis = engine.analyze_repository(str(repo), mode="working-tree", use_cache=False)
+            g = analysis.build_new.graph
+            edges_from_to = {
+                (g.nodes[e.src].qualname, g.nodes[e.dst].qualname)
+                for e in g.edges.values()
+                if e.kind.value == "calls"
+            }
+            # Positive targets resolved accurately across barrel, overloads, chained return type, nested function
+            self.assertIn(("src.entry.runPositive", "src.entry.runPositive.nestedCheck"), edges_from_to)
+            self.assertIn(("src.entry.runPositive.nestedCheck", "src.impl.formatValue"), edges_from_to)
+            self.assertIn(("src.entry.runPositive", "src.impl.makeFormatter"), edges_from_to)
+            self.assertIn(("src.entry.runPositive", "src.impl.Formatter.apply"), edges_from_to)
+
+            # Negative / unsound targets must NEVER fabricate call edges
+            neg_targets = {dst for src, dst in edges_from_to if src == "src.entry.runNegative"}
+            self.assertNotIn("src.impl.Alpha.execute", neg_targets)
+            self.assertNotIn("src.impl.Beta.execute", neg_targets)
+            self.assertNotIn("src.impl.Alpha.secret", neg_targets)
+            self.assertEqual(neg_targets, set())
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

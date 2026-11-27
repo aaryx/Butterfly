@@ -153,12 +153,16 @@ function extractCalleeParts(ts, expr) {
       parts.unshift("super");
       return { parts, bracketDynamic: false, chainedNew: null, chainedCall: null };
     }
-    if (ts.isPropertyAccessExpression(cur)) {
+    if (ts.isPropertyAccessExpression(cur) || ts.isPropertyAccessChain(cur)) {
       parts.unshift(cur.name.text);
       cur = cur.expression;
       continue;
     }
-    if (ts.isElementAccessExpression(cur)) {
+    if (ts.isNonNullExpression(cur)) {
+      cur = cur.expression;
+      continue;
+    }
+    if (ts.isElementAccessExpression(cur) || ts.isElementAccessChain(cur)) {
       return { parts: [], bracketDynamic: true, chainedNew: null, chainedCall: null };
     }
     if (ts.isNewExpression(cur) && parts.length > 0) {
@@ -170,7 +174,7 @@ function extractCalleeParts(ts, expr) {
         chainedCall: null,
       };
     }
-    if (ts.isCallExpression(cur) && parts.length > 0) {
+    if ((ts.isCallExpression(cur) || ts.isCallChain(cur)) && parts.length > 0) {
       const inner = extractCalleeParts(ts, cur.expression);
       return {
         parts: [],
@@ -279,11 +283,16 @@ function collectScopeBindings(ts, bodyNode, initialLocals) {
 
   function walkStmt(node) {
     if (!node) return;
-    // Do not cross into nested functions/classes when gathering enclosing function bindings
+    // Register nested named FunctionDeclarations as local names in the enclosing
+    // scope (without treating them as mutable alias assignments), and do not
+    // descend across function/class boundaries.
+    if (node !== bodyNode && ts.isFunctionDeclaration(node)) {
+      if (node.name) locals.add(node.name.text);
+      return;
+    }
     if (
       node !== bodyNode &&
-      (ts.isFunctionDeclaration(node) ||
-        ts.isFunctionExpression(node) ||
+      (ts.isFunctionExpression(node) ||
         ts.isArrowFunction(node) ||
         ts.isClassDeclaration(node))
     ) {
@@ -316,6 +325,201 @@ function collectScopeBindings(ts, bodyNode, initialLocals) {
 
   walkStmt(bodyNode);
   return { locals: Array.from(locals).sort(), assignments, attrBindings };
+}
+
+function resolveCallViaChecker(ts, checker, sf, callNode, calleeInfo) {
+  if (!checker || !callNode || !callNode.expression) return null;
+  if (calleeInfo.bracketDynamic) return null;
+  if (calleeInfo.parts.length === 1 && ["eval", "Function", "Proxy", "require"].includes(calleeInfo.parts[0])) {
+    return null;
+  }
+
+  let expr = callNode.expression;
+  while (expr && (ts.isParenthesizedExpression(expr) || ts.isNonNullExpression(expr))) {
+    expr = expr.expression;
+  }
+  if (!expr) return null;
+
+  function hasUnsafeType(t, depth) {
+    if (!t || depth > 3) return true;
+    if (
+      t.flags &
+      (ts.TypeFlags.Any |
+        ts.TypeFlags.Unknown |
+        ts.TypeFlags.Never |
+        ts.TypeFlags.Void |
+        ts.TypeFlags.TypeParameter)
+    ) {
+      return true;
+    }
+    if (t.isUnion && t.isUnion()) {
+      const nonNull = t.types.filter(
+        (x) => !(x.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null | ts.TypeFlags.Void))
+      );
+      if (nonNull.length === 0) return true;
+      for (const branch of nonNull) {
+        if (hasUnsafeType(branch, depth + 1)) return true;
+      }
+    }
+    return false;
+  }
+
+  if (ts.isPropertyAccessExpression(expr) || ts.isPropertyAccessChain(expr)) {
+    let recvExpr = expr.expression;
+    while (recvExpr && (ts.isParenthesizedExpression(recvExpr) || ts.isNonNullExpression(recvExpr))) {
+      recvExpr = recvExpr.expression;
+    }
+    if (recvExpr && recvExpr.kind !== ts.SyntaxKind.ThisKeyword && recvExpr.kind !== ts.SyntaxKind.SuperKeyword) {
+      let recvSym = checker.getSymbolAtLocation(recvExpr);
+      if (recvSym && (recvSym.flags & ts.SymbolFlags.Alias)) {
+        try {
+          recvSym = checker.getAliasedSymbol(recvSym);
+        } catch {
+          recvSym = null;
+        }
+      }
+      const isModuleNsOrClass =
+        recvSym &&
+        (recvSym.flags &
+          (ts.SymbolFlags.ValueModule | ts.SymbolFlags.NamespaceModule | ts.SymbolFlags.Class));
+      if (!isModuleNsOrClass) {
+        const recvType = checker.getTypeAtLocation(recvExpr);
+        if (hasUnsafeType(recvType, 0)) return null;
+      }
+    }
+  } else if (ts.isIdentifier(expr)) {
+    const exprType = checker.getTypeAtLocation(expr);
+    if (hasUnsafeType(exprType, 0)) return null;
+  }
+
+  function concreteTargetFromDecl(decl) {
+    if (!decl) return null;
+    const declSf = decl.getSourceFile ? decl.getSourceFile() : null;
+    if (!declSf || declSf.isDeclarationFile) return null;
+    const rawPosix = toPosix(path.posix.normalize(toPosix(declSf.fileName || "")));
+    if (!rawPosix.startsWith("/repo/") || rawPosix.includes("node_modules/")) return null;
+    const relPath = rawPosix.slice("/repo/".length);
+
+    if (
+      ts.isParameter(decl) ||
+      ts.isMethodSignature(decl) ||
+      ts.isCallSignatureDeclaration(decl) ||
+      ts.isConstructSignatureDeclaration(decl) ||
+      ts.isFunctionTypeNode(decl) ||
+      ts.isPropertySignature(decl)
+    ) {
+      return null;
+    }
+
+    if (ts.isFunctionDeclaration(decl) && decl.body && decl.name) {
+      return {
+        path: relPath,
+        lineno: lineOf(declSf, decl.getStart(declSf)),
+        name: decl.name.text,
+        parent_name: null,
+        is_ctor: false,
+      };
+    }
+    if (ts.isMethodDeclaration(decl) && decl.body && decl.name) {
+      const clsNode =
+        decl.parent && ts.isClassDeclaration(decl.parent) && decl.parent.name
+          ? decl.parent.name.text
+          : null;
+      const mname = ts.isIdentifier(decl.name) ? decl.name.text : decl.name.getText(declSf);
+      return {
+        path: relPath,
+        lineno: lineOf(declSf, decl.getStart(declSf)),
+        name: mname,
+        parent_name: clsNode,
+        is_ctor: false,
+      };
+    }
+    if (ts.isConstructorDeclaration(decl) && decl.body) {
+      const clsNode =
+        decl.parent && ts.isClassDeclaration(decl.parent) && decl.parent.name
+          ? decl.parent.name.text
+          : null;
+      return {
+        path: relPath,
+        lineno: lineOf(declSf, decl.getStart(declSf)),
+        name: "constructor",
+        parent_name: clsNode,
+        is_ctor: true,
+      };
+    }
+    if ((ts.isArrowFunction(decl) || ts.isFunctionExpression(decl)) && decl.body) {
+      if (decl.parent && ts.isVariableDeclaration(decl.parent) && ts.isIdentifier(decl.parent.name)) {
+        return {
+          path: relPath,
+          lineno: lineOf(declSf, decl.parent.getStart(declSf)),
+          name: decl.parent.name.text,
+          parent_name: null,
+          is_ctor: false,
+        };
+      }
+      if (decl.parent && ts.isPropertyAssignment(decl.parent) && ts.isIdentifier(decl.parent.name)) {
+        return {
+          path: relPath,
+          lineno: lineOf(declSf, decl.parent.getStart(declSf)),
+          name: decl.parent.name.text,
+          parent_name: null,
+          is_ctor: false,
+        };
+      }
+      return null;
+    }
+    if (ts.isClassDeclaration(decl) && decl.name && ts.isNewExpression(callNode)) {
+      return {
+        path: relPath,
+        lineno: lineOf(declSf, decl.getStart(declSf)),
+        name: decl.name.text,
+        parent_name: null,
+        is_ctor: true,
+      };
+    }
+    return null;
+  }
+
+  const targetKeys = new Map();
+  function considerDecl(decl) {
+    const info = concreteTargetFromDecl(decl);
+    if (!info) return false;
+    const key = `${info.path}:${info.lineno}:${info.name}`;
+    targetKeys.set(key, info);
+    return true;
+  }
+
+  const symLoc =
+    ts.isPropertyAccessExpression(expr) || ts.isPropertyAccessChain(expr) ? expr.name : expr;
+  let sym = checker.getSymbolAtLocation(symLoc);
+  if (sym && (sym.flags & ts.SymbolFlags.Alias)) {
+    try {
+      sym = checker.getAliasedSymbol(sym);
+    } catch {
+      sym = null;
+    }
+  }
+  if (sym) {
+    const decls = sym.getDeclarations ? sym.getDeclarations() : [];
+    for (const d of decls || []) {
+      if (ts.isParameter(d)) return null;
+      considerDecl(d);
+    }
+  }
+  if (targetKeys.size === 1) {
+    return Array.from(targetKeys.values())[0];
+  }
+  if (targetKeys.size > 1) {
+    return null;
+  }
+
+  const sig = checker.getResolvedSignature(callNode);
+  if (sig && sig.declaration) {
+    if (considerDecl(sig.declaration) && targetKeys.size === 1) {
+      return Array.from(targetKeys.values())[0];
+    }
+  }
+  return null;
 }
 
 function processSourceFile(ts, sf, targetInfo, checker, program) {
@@ -930,7 +1134,9 @@ function processSourceFile(ts, sf, targetInfo, checker, program) {
 
         const effectiveParts = calleeInfo.parts.length
           ? calleeInfo.parts
-          : [calleeInfo.chainedCall.receiver.join("."), ...calleeInfo.chainedCall.tail];
+          : calleeInfo.chainedCall.tail;
+
+        const checkerTarget = resolveCallViaChecker(ts, checker, sf, node, calleeInfo);
 
         ir.calls.push({
           enclosing: curScope,
@@ -946,6 +1152,7 @@ function processSourceFile(ts, sf, targetInfo, checker, program) {
           conditional_targets: [],
           kw_strings: kwStrings,
           http_hint: httpHint,
+          resolved_target: checkerTarget || {},
         });
       }
 
@@ -984,8 +1191,21 @@ function processSourceFile(ts, sf, targetInfo, checker, program) {
       }
     }
 
+    // Inline ArrowFunction / FunctionExpression callbacks: push parameter & inner locals
+    // without changing the enclosing named symbol scope.
+    if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) {
+      const paramNames = collectParamNames(ts, node.parameters);
+      if (ts.isFunctionExpression(node) && node.name) paramNames.push(node.name.text);
+      const outer = new Set(localsStack[localsStack.length - 1]);
+      const sc = node.body ? collectScopeBindings(ts, node.body, paramNames) : { locals: paramNames };
+      localsStack.push(new Set([...outer, ...sc.locals]));
+      if (node.body) visitNode(node.body);
+      localsStack.pop();
+      return;
+    }
+
     // Property access reads (e.g. process.env.API_KEY or obj.prop)
-    if (ts.isPropertyAccessExpression(node)) {
+    if (ts.isPropertyAccessExpression(node) || ts.isPropertyAccessChain(node)) {
       const r = extractCalleeParts(ts, node);
       if (r.parts.length === 3 && r.parts[0] === "process" && r.parts[1] === "env") {
         ir.env_reads.push({

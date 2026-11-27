@@ -19,6 +19,6 @@ ANALYSIS_SCHEMA_VERSION = 1
 #: Version of the per-language extraction adapter. Participates in cache keys,
 #: so improving an adapter invalidates cached facts instead of silently
 #: producing mixed-version analysis.
-ADAPTER_VERSION = "0.5.0"
+ADAPTER_VERSION = "0.5.1"
 
 __all__ = ["__version__", "ANALYSIS_SCHEMA_VERSION", "ADAPTER_VERSION"]

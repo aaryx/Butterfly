@@ -178,6 +178,7 @@ class IRCall:
     conditional_targets: list[dict[str, Any]] = field(default_factory=list)
     kw_strings: dict[str, str] = field(default_factory=dict)
     http_hint: dict[str, Any] = field(default_factory=dict)
+    resolved_target: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -415,6 +416,7 @@ def ir_to_file_facts(ir: IRModule) -> FileFacts:
             conditional_targets=list(c.conditional_targets),
             kw_strings=dict(c.kw_strings),
             http_hint=dict(c.http_hint),
+            resolved_target=dict(c.resolved_target),
         )
         for c in ir.calls
     ]

@@ -148,6 +148,7 @@ class CallFact:
     conditional_targets: list[dict[str, Any]] = field(default_factory=list)
     kw_strings: dict[str, str] = field(default_factory=dict)
     http_hint: dict[str, Any] = field(default_factory=dict)
+    resolved_target: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass

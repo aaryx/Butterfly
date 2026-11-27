@@ -192,6 +192,8 @@ class _Builder:
         self.modules: dict[str, ModuleInfo] = {}
         self.classes: dict[str, ClassInfo] = {}
         self._by_qualname: dict[str, str] = {}
+        self._by_path_line_name: dict[tuple[str, int, str], str] = {}
+        self._by_path_class_member: dict[tuple[str, str, str], str] = {}
         self._by_short_name: dict[str, list[str]] = {}
         self._facts_by_qualname: dict[str, SymbolFact] = {}
         self._scope_bindings: dict[str, dict[str, Any]] = {}
@@ -242,6 +244,18 @@ class _Builder:
                 meta=dict(meta or {}),
             )
         )
+        if path and line > 0 and kind in (
+            NodeKind.FUNCTION,
+            NodeKind.METHOD,
+            NodeKind.CLASS,
+            NodeKind.CONSTANT,
+            NodeKind.TEST,
+        ):
+            norm_path = path.replace("\\", "/")
+            self._by_path_line_name.setdefault((norm_path, line, name), node_id)
+            if kind is NodeKind.METHOD and qualname.count(".") >= 2:
+                cls_short = qualname.rsplit(".", 2)[-2]
+                self._by_path_class_member.setdefault((norm_path, cls_short, name), node_id)
         return node_id
 
     def _add_edge(self, src: str | None, dst: str | None, kind: EdgeKind, *, path: str = "",
@@ -1112,6 +1126,10 @@ class _Builder:
                         enclosing=call.enclosing,
                         outer_locals=set(call.outer_locals),
                     )
+                if result.kind != "ok" and getattr(call, "resolved_target", None):
+                    checker_cand = self._resolve_ts_checker_target(call)
+                    if checker_cand is not None:
+                        result = checker_cand
                 if result.kind == "ok" and result.node_id:
                     kind = EdgeKind.TESTS if self._is_test_symbol(call.enclosing) else EdgeKind.CALLS
                     self._add_edge(
@@ -1158,6 +1176,39 @@ class _Builder:
         self.coverage["call_external"] = external_calls
         self.coverage["call_unresolved_informational"] = info_unresolved
         self.coverage["call_unresolved_blocking"] = blocking_unresolved
+
+    def _resolve_ts_checker_target(self, call: CallFact) -> Candidate | None:
+        rt = getattr(call, "resolved_target", None) or {}
+        t_path = str(rt.get("path") or "").replace("\\", "/").lstrip("./")
+        t_line = int(rt.get("lineno") or 0)
+        t_name = str(rt.get("name") or "")
+        parent_name = rt.get("parent_name")
+        is_ctor = bool(rt.get("is_ctor"))
+        if not t_path or not t_name:
+            return None
+
+        node_id = self._by_path_line_name.get((t_path, t_line, t_name))
+        if node_id is None and parent_name:
+            node_id = self._by_path_class_member.get((t_path, str(parent_name), t_name))
+            if node_id is None and is_ctor:
+                node_id = self._by_path_class_member.get((t_path, str(parent_name), "constructor"))
+        if node_id is None and is_ctor and not parent_name:
+            node_id = self._by_path_class_member.get((t_path, t_name, "constructor"))
+        if node_id is None and not parent_name:
+            for mod in self.modules.values():
+                if mod.path.replace("\\", "/").lstrip("./") == t_path:
+                    node_id = mod.top_symbols.get(t_name)
+                    if node_id is not None:
+                        break
+        if node_id and node_id in self.graph.nodes:
+            return Candidate(
+                node_id,
+                "ok",
+                resolution=Resolution.RESOLVED,
+                confidence=Confidence.STATIC,
+                method="ts_typechecker",
+            )
+        return None
 
     @staticmethod
     def _format_call_expr(parts: list[str]) -> str:
