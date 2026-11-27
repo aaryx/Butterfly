@@ -73,6 +73,9 @@ class TraversalTests(unittest.TestCase):
         result = reverse_bfs(graph, ["n50"], max_depth=5)
         self.assertTrue(result.truncated)
         self.assertTrue(result.reasons)
+        self.assertIn("n45", result.depth)
+        self.assertEqual(result.depth["n45"], 5)
+        self.assertNotIn("n44", result.depth)
 
     def test_node_budget_truncation(self):
         # Many direct dependents of one entity: the node budget must bite.

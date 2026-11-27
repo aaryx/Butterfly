@@ -486,6 +486,32 @@ class AnnotationAndFrameworkTests(unittest.TestCase):
         self.assertIn(("module:pkg.main", "imports", "module:pkg.util"),
                       edges(result, EdgeKind.IMPORTS))
 
+    def test_outer_parameter_shadow_does_not_leak_to_module_alias_and_self_attr_ambiguity(self):
+        result = build({
+            "app.py": (
+                "def real_fn(): return 1\n"
+                "helper = real_fn\n\n"
+                "def outer(helper):\n"
+                "    def inner():\n"
+                "        return helper()\n"
+                "    return inner()\n\n"
+                "class A:\n    def send(self): return 1\n"
+                "class B:\n    def send(self): return 2\n"
+                "class Svc:\n"
+                "    def __init__(self, fast):\n"
+                "        if fast:\n"
+                "            self.client = A()\n"
+                "        else:\n"
+                "            self.client = B()\n"
+                "    def go(self):\n"
+                "        return self.client.send()\n"
+            ),
+        })
+        found = edges(result, EdgeKind.CALLS)
+        self.assertNotIn(("function:app.outer.inner", "calls", "function:app.real_fn"), found)
+        ambig = [u for u in result.unresolved if u["category"] == "ambiguous_receiver"]
+        self.assertTrue(any(u["enclosing"] == "method:app.Svc.go" or "Svc.go" in u["enclosing"] for u in ambig))
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

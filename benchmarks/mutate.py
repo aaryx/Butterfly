@@ -1,0 +1,298 @@
+"""Isolated stdlib mutation testing harness for Butterfly (Phase 7).
+
+Never modifies the main working tree: clones `butterfly/` into a temporary
+directory, applies one mutation at a time, runs the relevant fast test module(s)
+with `--failfast` and `PYTHONPATH=<temp_root>` under a subprocess timeout, and
+restores the clean file before the next mutant.
+
+Usage:
+  python benchmarks/mutate.py
+  python benchmarks/mutate.py --json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@dataclass(frozen=True)
+class Mutant:
+    id: str
+    module: str
+    description: str
+    target: str
+    replacement: str
+    tests: tuple[str, ...]
+    occurrence: int = 1
+
+
+MUTANTS: tuple[Mutant, ...] = (
+    Mutant(
+        "M01", "butterfly/resolve.py",
+        "Treat `from . import sub` as top-level absolute import (`level >= 0`)",
+        "if import_fact.module is None and import_fact.level == 0:",
+        "if import_fact.module is None:",
+        ("tests.test_resolution",),
+    ),
+    Mutant(
+        "M02", "butterfly/resolve.py",
+        "Misclassify missing first-party import as external dependency",
+        'elif target_module.split(".")[0] in self._project_roots():',
+        "elif False:",
+        ("tests.test_resolution",),
+    ),
+    Mutant(
+        "M03", "butterfly/resolve.py",
+        "Leak nonlocal lookup to module-level definitions (`range(..., mod_len - 1, -1)`)",
+        "for depth in range(len(parts), mod_len, -1):",
+        "for depth in range(len(parts), max(-1, mod_len - 1), -1):",
+        ("tests.test_resolution",),
+    ),
+    Mutant(
+        "M04", "butterfly/resolve.py",
+        "Silently collapse ambiguous self.attr receiver to first candidate instead of unresolved",
+        'return Candidate(None, "unresolved", "ambiguous_receiver",\n                                 candidates=sorted(set(cands))[:8])',
+        'return Candidate(sorted(set(cands))[0], "ok", "") if cands else Candidate(None, "unresolved", "local_binding")',
+        ("tests.test_resolution",),
+    ),
+    Mutant(
+        "M05", "butterfly/resolve.py",
+        "Count dynamic API consumer URL as resolved in framework handler",
+        'category="dynamic_api_consumer",',
+        'category="dynamic_api_consumer", blocking=False, #',
+        ("tests.test_resolution", "tests.test_scenarios"),
+    ),
+    Mutant(
+        "M06", "butterfly/graph.py",
+        "Ignore `edge_filter` in reverse_bfs (breaks containment non-propagation)",
+        "if edge_filter is not None and not edge_filter(edge):\n                continue",
+        "if False and edge_filter is not None:\n                continue",
+        ("tests.test_graph_algorithms", "tests.test_impact"),
+    ),
+    Mutant(
+        "M07", "butterfly/graph.py",
+        "Traverse forward `out_edges` instead of reverse `in_edges` in reverse_bfs",
+        "for edge in graph.in_edges(node_id):",
+        "for edge in graph.out_edges(node_id):",
+        ("tests.test_graph_algorithms",),
+    ),
+    Mutant(
+        "M08", "butterfly/graph.py",
+        "Off-by-one `max_depth` comparison (`depth > max_depth`)",
+        "if depth >= max_depth:",
+        "if depth > max_depth:",
+        ("tests.test_graph_algorithms",),
+    ),
+    Mutant(
+        "M09", "butterfly/graph.py",
+        "Disable `max_nodes` truncation budget in BFS",
+        "if len(seen) >= max_nodes + len(starts):",
+        "if False:",
+        ("tests.test_graph_algorithms",),
+    ),
+    Mutant(
+        "M10", "butterfly/graph.py",
+        "Return reversed edge path order in `shortest_path_edges`",
+        "path.reverse()",
+        "pass",
+        ("tests.test_graph_algorithms", "tests.test_impact"),
+    ),
+    Mutant(
+        "M11", "butterfly/semdiff.py",
+        "Ignore `signature` changes in semantic diff comparison",
+        '("signature", "signature_changed"),',
+        "",
+        ("tests.test_semdiff",),
+    ),
+    Mutant(
+        "M12", "butterfly/semdiff.py",
+        "Emit removed entities with `side=\"new\"` instead of `side=\"old\"`",
+        'category="entity_removed",\n                side="old",',
+        'category="entity_removed",\n                side="new",',
+        ("tests.test_semdiff", "tests.test_impact"),
+    ),
+    Mutant(
+        "M13", "butterfly/impact.py",
+        "Promote inferred/declared edges to confirmed dependency instead of potential",
+        "if any(edge.resolution in (Resolution.INFERRED, Resolution.DECLARED) for edge in path):",
+        "if False:",
+        ("tests.test_impact", "tests.test_resolution"),
+    ),
+    Mutant(
+        "M14", "butterfly/impact.py",
+        "Traverse all edges (including containment) during impact analysis",
+        "edge_filter=lambda edge, allowed={k.value for k in kinds}: edge.kind.value in allowed,",
+        "edge_filter=lambda edge, allowed=None: True,",
+        ("tests.test_impact",),
+    ),
+    Mutant(
+        "M15", "butterfly/impact.py",
+        "Invert severity sort direction in `_prioritize`",
+        "-SEVERITY_RANK.get(f.severity.value, 0),",
+        "SEVERITY_RANK.get(f.severity.value, 0),",
+        ("tests.test_impact",),
+    ),
+    Mutant(
+        "M16", "butterfly/uncertainty.py",
+        "Report analysis COMPLETE even when blocking limitations exist",
+        'status = "PARTIAL" if any(item.severity == "blocking" for item in limitations) else "COMPLETE"',
+        'status = "COMPLETE"',
+        ("tests.test_uncertainty_scope", "tests.test_policy"),
+    ),
+    Mutant(
+        "M17", "butterfly/uncertainty.py",
+        "Mark unbounded dynamic constructs OUT_OF_SCOPE in change scope",
+        'SCOPE_POTENTIALLY_RELEVANT, "unresolved", cat, upath,\n                    "SCOPE-UNBOUNDED-DYNAMIC",',
+        'SCOPE_OUT_OF_SCOPE, "unresolved", cat, upath,\n                    "SCOPE-UNBOUNDED-DYNAMIC",',
+        ("tests.test_uncertainty_scope",),
+    ),
+    Mutant(
+        "M18", "butterfly/policy.py",
+        "Allow incomplete analysis rule to pass without triggering",
+        'if status != "COMPLETE":',
+        "if False:",
+        ("tests.test_policy", "tests.test_uncertainty_scope"),
+    ),
+    Mutant(
+        "M19", "butterfly/store.py",
+        "Drop `scope_bindings` when restoring cached FileFacts",
+        'facts.scope_bindings = dict(data.get("scope_bindings") or {})',
+        "facts.scope_bindings = {}",
+        ("tests.test_store",),
+    ),
+    Mutant(
+        "M20", "butterfly/contracts.py",
+        "Fail to flag secret-like config keys in `is_secret_key`",
+        "return bool(_SECRET_LIKE.search(key))",
+        "return False",
+        ("tests.test_contracts",),
+    ),
+)
+
+
+def _apply_mutant(src_text: str, mutant: Mutant) -> str:
+    count = src_text.count(mutant.target)
+    if count == 0:
+        raise ValueError(f"{mutant.id}: target snippet not found in {mutant.module}")
+    if mutant.occurrence == 1 and count == 1:
+        return src_text.replace(mutant.target, mutant.replacement, 1)
+    # Replace first occurrence deterministically
+    idx = src_text.find(mutant.target)
+    return src_text[:idx] + mutant.replacement + src_text[idx + len(mutant.target):]
+
+
+def run_campaign(timeout_s: int = 45) -> dict[str, Any]:
+    results: list[dict[str, Any]] = []
+    with tempfile.TemporaryDirectory(prefix="butterfly-mutate-") as td:
+        sandbox = Path(td)
+        shutil.copytree(ROOT / "butterfly", sandbox / "butterfly", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(ROOT / "tests", sandbox / "tests", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(ROOT / "fixtures", sandbox / "fixtures", ignore=shutil.ignore_patterns("__pycache__", ".butterfly"))
+
+        env = dict(os.environ, PYTHONPATH=str(sandbox))
+        env.pop("PYTHONDONTWRITEBYTECODE", None)
+
+        # Baseline sanity check inside sandbox
+        base_proc = subprocess.run(
+            [sys.executable, "-m", "unittest", "tests.test_graph_algorithms", "-q"],
+            cwd=str(sandbox), env=env, capture_output=True, text=True, timeout=timeout_s,
+        )
+        if base_proc.returncode != 0:
+            raise RuntimeError(f"Sandbox baseline failed: {base_proc.stderr}")
+
+        for mutant in MUTANTS:
+            target_file = sandbox / mutant.module
+            original = target_file.read_text(encoding="utf-8")
+            t0 = time.perf_counter()
+            try:
+                mutated = _apply_mutant(original, mutant)
+                target_file.write_text(mutated, encoding="utf-8")
+                proc = subprocess.run(
+                    [sys.executable, "-m", "unittest", *mutant.tests, "--failfast", "-q"],
+                    cwd=str(sandbox),
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout_s,
+                )
+                elapsed = time.perf_counter() - t0
+                if proc.returncode == 0:
+                    status = "SURVIVED"
+                else:
+                    status = "KILLED"
+                results.append({
+                    "id": mutant.id,
+                    "module": mutant.module,
+                    "description": mutant.description,
+                    "status": status,
+                    "duration_s": round(elapsed, 2),
+                    "tests": list(mutant.tests),
+                })
+            except subprocess.TimeoutExpired:
+                elapsed = time.perf_counter() - t0
+                results.append({
+                    "id": mutant.id,
+                    "module": mutant.module,
+                    "description": mutant.description,
+                    "status": "TIMEOUT",
+                    "duration_s": round(elapsed, 2),
+                    "tests": list(mutant.tests),
+                })
+            except Exception as exc:
+                results.append({
+                    "id": mutant.id,
+                    "module": mutant.module,
+                    "description": mutant.description,
+                    "status": "ERROR",
+                    "error": str(exc),
+                    "duration_s": 0.0,
+                    "tests": list(mutant.tests),
+                })
+            finally:
+                target_file.write_text(original, encoding="utf-8")
+
+    killed = sum(1 for r in results if r["status"] == "KILLED")
+    survived = sum(1 for r in results if r["status"] == "SURVIVED")
+    timeouts = sum(1 for r in results if r["status"] == "TIMEOUT")
+    errors = sum(1 for r in results if r["status"] == "ERROR")
+    score = killed / len(results) if results else 0.0
+    return {
+        "total": len(results),
+        "killed": killed,
+        "survived": survived,
+        "timeout": timeouts,
+        "error": errors,
+        "mutation_score": round(score, 4),
+        "results": results,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Butterfly Phase 7 isolated mutation testing runner")
+    parser.add_argument("--json", action="store_true", help="Emit JSON summary")
+    args = parser.parse_args()
+    summary = run_campaign()
+    if args.json:
+        print(json.dumps(summary, indent=2))
+    else:
+        print(f"Mutation score: {summary['killed']}/{summary['total']} ({summary['mutation_score']*100:.1f}%) | survived={summary['survived']} timeout={summary['timeout']} error={summary['error']}")
+        for r in summary["results"]:
+            print(f"  {r['id']} | {r['status']:8s} | {r['duration_s']:5.2f}s | {r['module']:25s} | {r['description']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+

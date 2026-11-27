@@ -148,6 +148,18 @@ class ContractRuleTests(unittest.TestCase):
         self.assertEqual(finding.affected.id, "function:client")
         self.assertEqual(finding.consequence.value, "potential_consequence")
 
+    def test_higher_severity_findings_sort_before_lower_severity(self):
+        graph = make_graph([
+            ("function:caller_high", EK.CALLS, "function:removed_fn"),
+            ("function:caller_low", EK.CALLS, "function:body_fn"),
+        ])
+        cs = change_set(
+            change("function:removed_fn", "entity_removed"),
+            change("function:body_fn", "body_changed"),
+        )
+        report = impact_mod.analyze(graph, graph, cs)
+        self.assertEqual([f.affected.id for f in report.findings], ["function:caller_high", "function:caller_low"])
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()
