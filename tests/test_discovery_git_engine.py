@@ -184,11 +184,13 @@ class EngineAndUncertaintyCoverageTests(TempRepoCase):
 
         space_dir = self.tmp / "repo with spaces café"
         shutil.copytree(self.repo, space_dir)
+        run_git(space_dir, "config", "core.autocrlf", "false")
         py_file = space_dir / "app" / "services" / "orders.py"
         lf_bytes = py_file.read_bytes().replace(b"\r\n", b"\n")
         py_file.write_bytes(lf_bytes)
+        run_git(space_dir, "add", "-A")
         if run_git(space_dir, "status", "--porcelain=v1").strip():
-            commit_all(space_dir, "normalize LF")
+            run_git(space_dir, "commit", "-qm", "normalize LF")
         py_file.write_bytes(lf_bytes.replace(b"\n", b"\r\n"))
         res = engine.analyze_repository(space_dir, mode="working-tree", use_cache=False)
         self.assertEqual(res.document["change_set"]["changes"], [])
