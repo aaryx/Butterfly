@@ -850,7 +850,44 @@ function processSourceFile(ts, sf, targetInfo, checker, program) {
           const s = extractStringLiteral(ts, a);
           if (s !== null) posStrings.push(s);
         }
-        // Detect HTTP fetch/axios/client hint
+        // Detect EventBus constructor namespace
+        if (
+          ts.isNewExpression(node) &&
+          calleeInfo.parts.length === 1 &&
+          ["EventBus", "Bus", "EventEmitter"].includes(calleeInfo.parts[0]) &&
+          node.parent &&
+          ts.isVariableDeclaration(node.parent) &&
+          ts.isIdentifier(node.parent.name)
+        ) {
+          let ns = "";
+          if (args[0] && ts.isObjectLiteralExpression(args[0])) {
+            for (const p of args[0].properties) {
+              if (ts.isPropertyAssignment(p) && ["namespace", "env", "service"].includes(p.name.getText(sf))) {
+                const nsv = extractStringLiteral(ts, p.initializer);
+                if (nsv) ns = nsv;
+              }
+            }
+          }
+          if (ns) ir.event_namespaces[node.parent.name.text] = ns;
+        }
+        // Detect TS/JS event publish / subscribe calls
+        const evHead = calleeInfo.parts[0];
+        const evTail = calleeInfo.parts[calleeInfo.parts.length - 1];
+        const kwStrings = {};
+        if (["bus", "eventBus", "events", "emitter", "publisher", "producer"].includes(evHead) &&
+            ["publish", "emit", "subscribe", "on"].includes(evTail)) {
+          for (const extraArg of args.slice(1)) {
+            if (extraArg && ts.isObjectLiteralExpression(extraArg)) {
+              for (const p of extraArg.properties) {
+                if (ts.isPropertyAssignment(p) && ["namespace", "env", "service"].includes(p.name.getText(sf))) {
+                  const nsv = extractStringLiteral(ts, p.initializer);
+                  if (nsv) kwStrings[p.name.getText(sf)] = nsv;
+                }
+              }
+            }
+          }
+        }
+        // Detect HTTP fetch/axios/client hint (or axios.create baseURL prefix)
         let httpHint = {};
         const head = calleeInfo.parts[0];
         const tail = calleeInfo.parts[calleeInfo.parts.length - 1];
@@ -892,7 +929,7 @@ function processSourceFile(ts, sf, targetInfo, checker, program) {
           outer_locals: [],
           receiver_call: calleeInfo.chainedCall ? calleeInfo.chainedCall.receiver : [],
           conditional_targets: [],
-          kw_strings: {},
+          kw_strings: kwStrings,
           http_hint: httpHint,
         });
       }

@@ -35,6 +35,8 @@ BLOCKING_CATEGORIES = frozenset(
         "star_import",
         "ambiguous_method",
         "ambiguous_receiver",
+        "ambiguous_endpoint",
+        "unsupported_backend",
         "unresolved_method",
         "unparsed_sql",
         "unmatched_api_consumer",

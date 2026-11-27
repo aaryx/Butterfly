@@ -36,6 +36,7 @@ from .model import Edge, EdgeKind, Graph, Node, NodeKind, make_node_id
 from .policy import evaluate as evaluate_policy, load_policy
 from .pyextract import FileFacts
 from .resolve import BuildResult, build_graph
+from .services import load_services_file, scoped_endpoint_qualname, service_for_path
 from .semdiff import ChangeSet, EntityChange, compute_changes
 from .source import (
     Snapshot,
@@ -108,12 +109,16 @@ def _fact_provider(cache: FactCache | None) -> Callable[[Any, str, str], FileFac
 
 
 def _build(snapshot: Snapshot, workflows: list[WorkflowDeclaration],
-           cache: FactCache | None) -> BuildResult:
+           cache: FactCache | None, services: list[Any] | None = None) -> BuildResult:
     if cache is None:
-        return build_graph(snapshot, workflows=workflows, fact_provider=_fact_provider(None))
+        return build_graph(
+            snapshot, workflows=workflows, services=services, fact_provider=_fact_provider(None)
+        )
     cache.begin_batch()
     try:
-        return build_graph(snapshot, workflows=workflows, fact_provider=_fact_provider(cache))
+        return build_graph(
+            snapshot, workflows=workflows, services=services, fact_provider=_fact_provider(cache)
+        )
     finally:
         cache.commit_batch()
 
@@ -315,6 +320,7 @@ def analyze_repository(
     config = load_config(root)
     budget = traversal or config.traversal
     workflows = load_workflows(root)
+    services = load_services_file(root)
 
     cache: FactCache | None = None
     if use_cache:
@@ -323,8 +329,8 @@ def analyze_repository(
     try:
         old_snapshot, new_snapshot, comparison = select_snapshots(
             root, config, mode=mode, base=base, head=head, direct=direct)
-        old_build = _build(old_snapshot, workflows, cache)
-        new_build = _build(new_snapshot, workflows, cache)
+        old_build = _build(old_snapshot, workflows, cache, services)
+        new_build = _build(new_snapshot, workflows, cache, services)
         if cache is not None:
             cache.prune({e.rel_path for e in new_snapshot.analysed()})
 

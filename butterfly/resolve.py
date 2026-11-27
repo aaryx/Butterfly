@@ -34,6 +34,12 @@ from .contracts import (
     parse_openapi,
     parse_sql,
 )
+from .services import (
+    discover_services,
+    match_target_service_from_url,
+    scoped_endpoint_qualname,
+    service_for_path,
+)
 from .model import (
     Confidence,
     Edge,
@@ -152,6 +158,7 @@ def build_graph(
     snapshot: Snapshot,
     *,
     workflows: list[Any] | None = None,
+    services: list[Any] | None = None,
     max_unresolved: int = MAX_UNRESOLVED,
     fact_provider: Any = None,
 ) -> BuildResult:
@@ -161,17 +168,24 @@ def build_graph(
     used by the cache. It may only affect *speed*: the provider must return the
     same facts a fresh extraction would, so graph output stays canonical.
     """
-    builder = _Builder(snapshot, workflows or [], max_unresolved, fact_provider)
+    builder = _Builder(
+        snapshot,
+        workflows or [],
+        max_unresolved,
+        fact_provider,
+        services=services,
+    )
     return builder.build()
 
 
 class _Builder:
     def __init__(self, snapshot: Snapshot, workflows: list[Any], max_unresolved: int,
-                 fact_provider: Any = None) -> None:
+                 fact_provider: Any = None, *, services: list[Any] | None = None) -> None:
         self.snapshot = snapshot
         self.fact_provider = fact_provider
         self.graph = Graph(snapshot.snapshot_id, snapshot.label)
         self.workflows = workflows
+        self.services = list(services) if services is not None else discover_services(snapshot)
         self.max_unresolved = max_unresolved
         self.modules: dict[str, ModuleInfo] = {}
         self.classes: dict[str, ClassInfo] = {}
@@ -795,11 +809,22 @@ class _Builder:
                 else:
                     methods = [method_name]
                 handler = self._by_qualname.get(decorator.enclosing)
+                svc = service_for_path(module.path, self.services)
+                svc_name = svc.name if svc else ""
+                svc_ver = svc.api_version if svc else ""
                 for method in methods:
-                    qualname = endpoint_qualname(method, path)
+                    qualname = scoped_endpoint_qualname(
+                        method, path, service=svc_name, api_version=svc_ver
+                    )
                     endpoint_id = self._add_node(
                         NodeKind.ENDPOINT, qualname, module.path, decorator.lineno,
-                        meta={"framework": decorator.parts[0], "source": "route_decorator"},
+                        meta={
+                            "framework": decorator.parts[0],
+                            "source": "route_decorator",
+                            "service": svc_name,
+                            "method": method.upper(),
+                            "path": path,
+                        },
                     )
                     self._add_edge(handler, endpoint_id, EdgeKind.EXPOSES_API,
                                    path=module.path, line=decorator.lineno,
@@ -824,10 +849,30 @@ class _Builder:
                     }
                 )
                 continue
+            path_svc = service_for_path(entry.rel_path, self.services)
             for operation in operations.values():
+                op_svc = operation.service or (path_svc.name if path_svc else "")
+                op_ver = operation.api_version or (path_svc.api_version if path_svc else "")
+                qualname = scoped_endpoint_qualname(
+                    operation.method, operation.path, service=op_svc, api_version=op_ver
+                )
+                resp_fields = sorted(
+                    {
+                        field
+                        for props in operation.response_properties.values()
+                        for field in props
+                    }
+                )
                 endpoint_id = self._add_node(
-                    NodeKind.ENDPOINT, operation.qualname, entry.rel_path, 0,
-                    meta={"declared_in_openapi": entry.rel_path},
+                    NodeKind.ENDPOINT, qualname, entry.rel_path, 0,
+                    meta={
+                        "declared_in_openapi": entry.rel_path,
+                        "service": op_svc,
+                        "method": operation.method.upper(),
+                        "path": operation.path,
+                        "response_fields": resp_fields,
+                        "request_required": list(operation.request_required),
+                    },
                 )
                 self.coverage.setdefault("openapi_operations", 0)
                 self.coverage["openapi_operations"] += 1
@@ -860,6 +905,106 @@ class _Builder:
                         method="type_annotation_reference",
                     )
 
+    def _match_http_endpoint(
+        self,
+        src: str | None,
+        fact: FileFacts,
+        call: CallFact,
+        url: str,
+        target_method: str,
+        expr_label: str,
+        *,
+        strict_unmatched: bool = True,
+    ) -> str | None:
+        """Resolve an HTTP consumer URL against service-scoped endpoints without colliding."""
+        url_svc, stripped_path = match_target_service_from_url(url, self.services)
+        raw_path = _path_of(url)
+        caller_svc_spec = service_for_path(fact.path, self.services)
+        caller_svc = caller_svc_spec.name if caller_svc_spec else ""
+
+        candidates: list[str] = []
+        for nid, node in self.graph.nodes.items():
+            if node.kind is not NodeKind.ENDPOINT:
+                continue
+            ep_meta = node.meta or {}
+            ep_method = str(ep_meta.get("method") or "")
+            ep_path = str(ep_meta.get("path") or "")
+            if not ep_method or not ep_path:
+                # Fallback parse from node.qualname ("svc::METHOD /path" or "METHOD /path")
+                rest = node.qualname.split("::", 1)[-1]
+                m_part, _, p_part = rest.partition(" ")
+                ep_method = m_part.upper()
+                ep_path = p_part
+            if target_method != "REQUEST" and ep_method != target_method and ep_method != "ANY":
+                continue
+            if url_svc and ep_path == stripped_path and ep_meta.get("service", "") == url_svc:
+                candidates.append(nid)
+            elif ep_path == raw_path:
+                candidates.append(nid)
+
+        if not candidates:
+            if strict_unmatched:
+                self._record_unresolved(
+                    path=fact.path,
+                    line=call.lineno,
+                    expression=expr_label,
+                    category="unmatched_api_consumer",
+                    reason=f"no declared operation matches {target_method} {raw_path}",
+                    enclosing=call.enclosing,
+                    effect="consumer relationship not established",
+                )
+                return "unresolved"
+            return None
+
+        if len(candidates) > 1 and not url_svc:
+            same_service = [
+                nid for nid in candidates
+                if (self.graph.nodes[nid].meta or {}).get("service", "") == caller_svc
+            ]
+            if caller_svc and len(same_service) == 1:
+                candidates = same_service
+            else:
+                self._record_unresolved(
+                    path=fact.path,
+                    line=call.lineno,
+                    expression=expr_label,
+                    category="ambiguous_endpoint",
+                    reason=f"multiple services declare {target_method} {raw_path}; specify service base URL or manifest",
+                    enclosing=call.enclosing,
+                    candidates=candidates,
+                    effect="cannot attribute API consumer without colliding across services",
+                )
+                return "unresolved"
+
+        chosen = candidates[0]
+        ep_node = self.graph.nodes[chosen]
+        ep_meta = ep_node.meta or {}
+        if url_svc and ep_meta.get("service", "") and ep_meta.get("service", "") != url_svc:
+            self._record_unresolved(
+                path=fact.path,
+                line=call.lineno,
+                expression=expr_label,
+                category="unmatched_api_consumer",
+                reason=f"service '{url_svc}' has no matching endpoint for {target_method} {raw_path}",
+                enclosing=call.enclosing,
+                effect="cross-service mismatch prevented",
+            )
+            return "unresolved"
+        provenance = "contract_confirmed" if ep_meta.get("declared_in_openapi") else "statically_inferred"
+        self._add_edge(
+            src,
+            chosen,
+            EdgeKind.CONSUMES_API,
+            path=fact.path,
+            line=call.lineno,
+            resolution=Resolution.INFERRED,
+            confidence=Confidence.HEURISTIC,
+            method="literal_url_match",
+            note=f"matched by literal URL path ({provenance}); runtime routing may differ",
+            meta={"bridge_provenance": provenance, "service": ep_meta.get("service", "")},
+        )
+        return "resolved"
+
     def _resolve_ts_http_call(
         self, call: CallFact, fact: FileFacts, src: str
     ) -> str | None:
@@ -881,28 +1026,9 @@ class _Builder:
         method = str(hint.get("method") or "GET").upper()
         if not url:
             return None
-        path = _path_of(url)
-        matched = False
-        for nid, node in self.graph.nodes.items():
-            if node.kind is not NodeKind.ENDPOINT:
-                continue
-            ep_method, _, ep_path = node.qualname.partition(" ")
-            if ep_path == path and (method == "REQUEST" or ep_method == method or ep_method == "ANY"):
-                self._add_edge(
-                    src,
-                    nid,
-                    EdgeKind.CONSUMES_API,
-                    path=fact.path,
-                    line=call.lineno,
-                    resolution=Resolution.INFERRED,
-                    confidence=Confidence.HEURISTIC,
-                    method="literal_url_match",
-                    note="matched by literal TS/JS URL path; runtime routing may differ",
-                )
-                matched = True
-        if matched:
-            return "resolved"
-        return None
+        return self._match_http_endpoint(
+            src, fact, call, url, method, self._format_call_expr(call.parts), strict_unmatched=False
+        )
 
     # -- calls ----------------------------------------------------------
     def _resolve_calls(self, facts: list[FileFacts]) -> None:
@@ -920,7 +1046,7 @@ class _Builder:
                 attempted += 1
                 src = self._src_node(fact, call.enclosing)
                 fw_status = self._handle_framework_call(call, fact, module, src, "call")
-                if fw_status is None and getattr(call, "http_hint", None):
+                if fw_status == "not_handled" and getattr(call, "http_hint", None):
                     fw_status = self._resolve_ts_http_call(call, fact, src)
                 if fw_status == "resolved":
                     resolved += 1
@@ -1119,27 +1245,15 @@ class _Builder:
                 )
                 return "unresolved"
             if url:
-                path = _path_of(url)
-                target_method = last.upper()
-                qualname = endpoint_qualname(target_method, path)
-                from .model import make_node_id
-
-                endpoint_id = make_node_id(NodeKind.ENDPOINT, qualname)
-                if endpoint_id in self.graph.nodes:
-                    self._add_edge(src, endpoint_id, EdgeKind.CONSUMES_API, path=fact.path,
-                                   line=call.lineno, method="literal_url_match",
-                                   resolution=Resolution.INFERRED,
-                                   confidence=Confidence.HEURISTIC,
-                                   note="matched by literal URL path; runtime routing may differ")
-                    return "resolved"
-                self._record_unresolved(
-                    path=fact.path, line=call.lineno, expression=".".join(parts) + "()",
-                    category="unmatched_api_consumer",
-                    reason=f"no declared operation matches {target_method} {path}",
-                    enclosing=call.enclosing,
-                    effect="consumer relationship not established",
-                )
-                return "unresolved"
+                return self._match_http_endpoint(
+                    src,
+                    fact,
+                    call,
+                    url,
+                    last.upper(),
+                    ".".join(parts) + "()",
+                    strict_unmatched=True,
+                ) or "unresolved"
         return "not_handled"
 
     # -- reads ----------------------------------------------------------

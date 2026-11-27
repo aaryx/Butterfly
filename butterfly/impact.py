@@ -145,6 +145,56 @@ _EVENT_DOWNSTREAM_EDGES = frozenset(
 )
 
 
+def _append_downstream_bfs(
+    out: list[Finding],
+    graph: Graph,
+    seed_id: str,
+    base_path: list[Edge],
+    base_depth: int,
+    rule_id: str,
+    primary: EntityChange,
+    categories: list[str],
+    remaining_depth: int,
+    max_nodes: int,
+    changes: ChangeSet,
+) -> tuple[bool, list[str]]:
+    if remaining_depth <= 0:
+        return False, []
+    rev = reverse_bfs(
+        graph,
+        [seed_id],
+        edge_filter=lambda e: e.kind in _EVENT_DOWNSTREAM_EDGES,
+        max_depth=remaining_depth,
+        max_nodes=max_nodes,
+    )
+    reasons = list(rev.reasons[:2]) if rev.truncated else []
+    for dep_id in rev.order:
+        dep_node = graph.nodes.get(dep_id)
+        if dep_node is None:
+            continue
+        tail_path = shortest_path_edges(graph, rev.parent_edge, seed_id, dep_id)
+        if not tail_path:
+            continue
+        full_path = base_path + tail_path
+        total_depth = base_depth + rev.depth.get(dep_id, len(tail_path))
+        out.append(
+            Finding(
+                impact_id="",
+                change=primary,
+                affected=dep_node,
+                depth=total_depth,
+                rule=rule_id,
+                consequence=_consequence_kind(primary, full_path, dep_node),
+                severity=_severity(primary, dep_node, total_depth, categories),
+                confidence=_confidence(full_path),
+                path=full_path,
+                categories=categories,
+                limitations=_limitations(primary, full_path, dep_node, changes),
+            )
+        )
+    return rev.truncated, reasons
+
+
 def _event_flow_findings(
     graph: Graph,
     publisher_id: str,
@@ -186,42 +236,63 @@ def _event_flow_findings(
                     limitations=_limitations(primary, base_path, sub_node, changes),
                 )
             )
-            if remaining_depth <= 0:
-                continue
-            rev = reverse_bfs(
-                graph,
-                [sub_id],
-                edge_filter=lambda e: e.kind in _EVENT_DOWNSTREAM_EDGES,
-                max_depth=remaining_depth,
-                max_nodes=max_nodes,
+            trunc, r = _append_downstream_bfs(
+                out, graph, sub_id, base_path, 2, "R13-EVENT-FLOW",
+                primary, categories, remaining_depth, max_nodes, changes,
             )
-            if rev.truncated:
+            if trunc:
                 truncated = True
-                reasons.extend(rev.reasons[:2])
-            for dep_id in rev.order:
-                dep_node = graph.nodes.get(dep_id)
-                if dep_node is None:
-                    continue
-                tail_path = shortest_path_edges(graph, rev.parent_edge, sub_id, dep_id)
-                if not tail_path:
-                    continue
-                full_path = base_path + tail_path
-                total_depth = 2 + rev.depth.get(dep_id, len(tail_path))
-                out.append(
-                    Finding(
-                        impact_id="",
-                        change=primary,
-                        affected=dep_node,
-                        depth=total_depth,
-                        rule="R13-EVENT-FLOW",
-                        consequence=_consequence_kind(primary, full_path, dep_node),
-                        severity=_severity(primary, dep_node, total_depth, categories),
-                        confidence=_confidence(full_path),
-                        path=full_path,
-                        categories=categories,
-                        limitations=_limitations(primary, full_path, dep_node, changes),
-                    )
+                reasons.extend(r)
+    return out, truncated, reasons
+
+
+def _api_exposure_flow_findings(
+    graph: Graph,
+    seeds: list[tuple[str, list[Edge], int]],
+    primary: EntityChange,
+    categories: list[str],
+    max_depth: int,
+    max_nodes: int,
+    changes: ChangeSet,
+) -> tuple[list[Finding], bool, list[str]]:
+    """Propagate 1 hop forward via EXPOSES_API -> ENDPOINT -> reverse CONSUMES_API & callers."""
+    out: list[Finding] = []
+    truncated = False
+    reasons: list[str] = []
+    for handler_id, prefix_path, prefix_depth in seeds:
+        if prefix_depth >= max_depth:
+            continue
+        exp_edges = [e for e in graph.out_edges(handler_id) if e.kind is EdgeKind.EXPOSES_API]
+        for exp_edge in exp_edges:
+            ep_id = exp_edge.dst
+            ep_node = graph.nodes.get(ep_id)
+            if ep_node is None:
+                continue
+            ep_path = prefix_path + [exp_edge]
+            ep_depth = prefix_depth + 1
+            out.append(
+                Finding(
+                    impact_id="",
+                    change=primary,
+                    affected=ep_node,
+                    depth=ep_depth,
+                    rule="R14-API-EXPOSURE-FLOW",
+                    consequence=_consequence_kind(primary, ep_path, ep_node),
+                    severity=_severity(primary, ep_node, ep_depth, categories),
+                    confidence=_confidence(ep_path),
+                    path=ep_path,
+                    categories=categories,
+                    limitations=_limitations(primary, ep_path, ep_node, changes),
                 )
+            )
+            remaining = max(0, max_depth - ep_depth)
+            trunc, r = _append_downstream_bfs(
+                out, graph, ep_id, ep_path, ep_depth, "R14-API-EXPOSURE-FLOW",
+                primary, categories, remaining, max_nodes, changes,
+            )
+            if trunc:
+                truncated = True
+                reasons.extend(r)
     return out, truncated, reasons
 
 
@@ -369,6 +440,19 @@ def analyze(
             if ev_trunc:
                 truncated = True
                 reasons.extend(ev_reasons)
+            api_seeds: list[tuple[str, list[Edge], int]] = [(node_id, [], 0)]
+            if primary.category != "body_changed":
+                for affected_id in traversal.order:
+                    p = shortest_path_edges(graph, traversal.parent_edge, node_id, affected_id)
+                    if p:
+                        api_seeds.append((affected_id, p, traversal.depth.get(affected_id, len(p))))
+            api_findings, api_trunc, api_reasons = _api_exposure_flow_findings(
+                graph, api_seeds, primary, categories, max_depth, max_nodes, changes
+            )
+            findings.extend(api_findings)
+            if api_trunc:
+                truncated = True
+                reasons.extend(api_reasons)
 
     findings = _deduplicate(findings)
     findings = _prioritize(findings)

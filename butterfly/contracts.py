@@ -301,10 +301,16 @@ class ApiOperation:
     request_properties: dict[str, str] = field(default_factory=dict)
     response_properties: dict[str, dict[str, str]] = field(default_factory=dict)
     security_required: bool = False
+    service: str = ""
+    api_version: str = ""
 
     @property
     def qualname(self) -> str:
-        return f"{self.method.upper()} {self.path}"
+        from .services import scoped_endpoint_qualname
+
+        return scoped_endpoint_qualname(
+            self.method, self.path, service=self.service, api_version=self.api_version
+        )
 
 
 def _resolve_schema(spec: dict[str, Any], schema: Any, depth: int = 0) -> dict[str, str]:
@@ -390,6 +396,8 @@ def parse_openapi(text: str) -> dict[str, ApiOperation]:
                                 break
                     else:
                         responses[str(code)] = {}
+            doc_service = str(spec.get("x-butterfly-service") or "").strip()
+            doc_version = str(spec.get("x-butterfly-api-version") or "").strip()
             operation_model = ApiOperation(
                 method=method.lower(),
                 path=path,
@@ -397,6 +405,8 @@ def parse_openapi(text: str) -> dict[str, ApiOperation]:
                 request_properties=properties,
                 response_properties=responses,
                 security_required=bool(operation.get("security") or spec.get("security")),
+                service=str(operation.get("x-butterfly-service") or doc_service).strip(),
+                api_version=doc_version,
             )
             operations[operation_model.qualname] = operation_model
     return operations
