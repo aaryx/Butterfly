@@ -213,6 +213,30 @@ def build_parser() -> argparse.ArgumentParser:
     ev_clear = ev_sub.add_parser("clear", help="remove imported evidence artifacts")
     _add_output_options(ev_clear, ("human", "json"))
 
+    ws = subparsers.add_parser("workspace", help="federate and analyse multi-repository workspaces")
+    ws_sub = ws.add_subparsers(dest="workspace_command")
+    ws_init = ws_sub.add_parser("init", help="create a .butterfly-workspace.json manifest")
+    ws_init.add_argument("--repos", nargs="*", default=None, help="optional relative repo directories")
+    ws_init.add_argument("--force", action="store_true", help="overwrite existing workspace manifest")
+    _add_output_options(ws_init, ("human", "json"))
+    for op in ("validate", "status", "index"):
+        p_ws = ws_sub.add_parser(op, help=f"{op} workspace repositories")
+        p_ws.add_argument("--manifest", default=None, help="path to workspace manifest")
+        if op == "index":
+            p_ws.add_argument("--no-cache", dest="no_cache", action="store_true")
+        _add_output_options(p_ws, ("human", "json"))
+    ws_an = ws_sub.add_parser("analyze", help="analyse cross-repository change impact")
+    ws_an.add_argument("--manifest", default=None, help="path to workspace manifest")
+    _add_comparison_options(ws_an)
+    _add_output_options(ws_an, ("human", "json"))
+    ws_an.add_argument("--require-complete", "--strict", dest="require_complete", action="store_true",
+                       help="exit 4 when workspace analysis is incomplete (PARTIAL)")
+    ws_gr = ws_sub.add_parser("graph", help="export federated workspace graph")
+    ws_gr.add_argument("--manifest", default=None, help="path to workspace manifest")
+    ws_gr.add_argument("--format", choices=["json", "dot"], default="json")
+    ws_gr.add_argument("--limit", type=int, default=5000)
+    ws_gr.add_argument("--output", metavar="PATH", default=None)
+
     subparsers.add_parser("version", help="print the version")
     return parser
 
@@ -1058,6 +1082,89 @@ def cmd_evidence(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_workspace(args: argparse.Namespace) -> int:
+    from .graph import to_dot
+    from .workspace import (
+        analyze_workspace,
+        load_workspace_manifest,
+        workspace_status,
+        write_workspace_manifest,
+    )
+
+    root = _root(args)
+    sub = getattr(args, "workspace_command", None) or "status"
+    fmt = getattr(args, "format", "human")
+    manifest = getattr(args, "manifest", None)
+
+    if sub == "init":
+        path = write_workspace_manifest(root, getattr(args, "repos", None), overwrite=bool(args.force))
+        payload = {"command": "workspace init", "manifest": path}
+        if fmt == "json":
+            _emit(json.dumps(payload, indent=2, sort_keys=True) + "\n", args)
+        else:
+            print(f"workspace manifest: {path}")
+        return EXIT_OK
+
+    if sub == "validate":
+        mf = load_workspace_manifest(root, manifest_path=manifest)
+        payload = {"command": "workspace validate", "valid": True, "manifest": mf.to_dict()}
+        if fmt == "json":
+            _emit(json.dumps(payload, indent=2, sort_keys=True) + "\n", args)
+        else:
+            print(f"BUTTERFLY workspace validate: {mf.name} ({len(mf.repositories)} repositories)")
+        return EXIT_OK
+
+    if sub == "status":
+        st = workspace_status(root, manifest_path=manifest)
+        if fmt == "json":
+            _emit(json.dumps(st, indent=2, sort_keys=True) + "\n", args)
+        else:
+            print(f"BUTTERFLY workspace {st['name']} status={st['status']}")
+            for r in st["repositories"]:
+                print(f"  {r['id']:<18} {r['state']:<18} {r['path']} {r['head_sha'][:10]}")
+        return EXIT_OK
+
+    mode = _mode(args) if sub == "analyze" else "working-tree"
+    result = analyze_workspace(
+        root,
+        manifest_path=manifest,
+        mode=mode,
+        base=getattr(args, "base", None),
+        head=getattr(args, "head", None),
+        direct=getattr(args, "direct", False),
+        use_cache=not getattr(args, "no_cache", False),
+        max_depth=getattr(args, "depth", None) or 12,
+        max_findings=getattr(args, "max_findings", None) or 1000,
+    )
+    fed_graph = result.pop("_graph_new", None)
+
+    if sub == "graph":
+        if fmt == "dot":
+            _emit(to_dot(fed_graph, max_nodes=getattr(args, "limit", 5000), label="workspace"), args)
+        else:
+            _emit(json.dumps(fed_graph.to_dict(), indent=2, sort_keys=True) + "\n", args)
+        return EXIT_OK
+
+    if fmt == "json":
+        _emit(json.dumps(result, indent=2, sort_keys=True) + "\n", args)
+    else:
+        ws = result["workspace"]
+        imp = result["impact"]["summary"]
+        print(f"BUTTERFLY workspace {sub}: {ws['name']}  status={result['status']}")
+        print(f"  snapshot       {ws['snapshot_fingerprint']}")
+        print(f"  repositories   {len(ws['repositories'])}  bridges={imp.get('cross_repo_bridges', 0)}")
+        print(f"  findings       {imp.get('affected_entities', 0)}  cross_repo={imp.get('cross_repo_findings', 0)}")
+        for f in result["impact"]["findings"][:10]:
+            w = f.get("workspace") or {}
+            print(
+                f"  {f['severity'].upper():<6} {sanitize(f['change']['qualname'], 40)} -> "
+                f"{sanitize(f['affected']['qualname'], 45)} (cross_repo={w.get('cross_repo')})"
+            )
+    if sub == "analyze" and getattr(args, "require_complete", False) and result["status"] != "COMPLETE":
+        return EXIT_INCOMPLETE
+    return EXIT_OK
+
+
 def _read_text(path: str) -> str:
     try:
         with open(path, "r", encoding="utf-8-sig") as handle:
@@ -1087,6 +1194,7 @@ COMMANDS = {
     "cache": cmd_cache,
     "backend": cmd_backend,
     "evidence": cmd_evidence,
+    "workspace": cmd_workspace,
     "version": cmd_version,
 }
 

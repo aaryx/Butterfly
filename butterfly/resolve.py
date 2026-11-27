@@ -153,6 +153,7 @@ class BuildResult:
     unresolved: list[dict[str, Any]]
     diagnostics: list[dict[str, Any]]
     parse_errors: list[dict[str, Any]]
+    unmatched_http_consumers: list[dict[str, Any]] = field(default_factory=list)
 
 
 def build_graph(
@@ -200,6 +201,7 @@ class _Builder:
         self.diagnostics: list[dict[str, Any]] = []
         self.parse_errors: list[dict[str, Any]] = []
         self.coverage: dict[str, Any] = {}
+        self.unmatched_http_consumers: list[dict[str, Any]] = []
         self._unresolved_overflow = 0
 
     # ------------------------------------------------------------------
@@ -312,6 +314,7 @@ class _Builder:
             unresolved=self.unresolved,
             diagnostics=self.diagnostics + list(self.graph.diagnostics),
             parse_errors=self.parse_errors,
+            unmatched_http_consumers=self.unmatched_http_consumers,
         )
 
     def _create_repository_node(self) -> None:
@@ -973,6 +976,16 @@ class _Builder:
                 candidates.append(nid)
 
         if not candidates:
+            if src:
+                self.unmatched_http_consumers.append({
+                    "src_node_id": src,
+                    "method": target_method,
+                    "url": url,
+                    "raw_path": raw_path,
+                    "path": fact.path,
+                    "line": call.lineno,
+                    "expression": expr_label,
+                })
             if strict_unmatched:
                 self._record_unresolved(
                     path=fact.path,
