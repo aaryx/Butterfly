@@ -90,11 +90,21 @@ failure, and never trusts a row whose file hash or adapter version differs. A
 corrupt cache is a rebuild, not an error the user must fix. The index loader
 validates enum values and schema version and treats a mismatch as "no index".
 
-### Report hygiene
+### Report hygiene and bounded slicing
 Reports contain paths, line numbers, entity names, rule ids and verdicts. They do
-not contain source excerpts, environment values, configuration values, tokens or
-full file contents. `sanitize()` strips control characters and caps expression
-length (160 chars) so a hostile identifier cannot corrupt a terminal.
+not contain raw configuration secrets, environment values, or full file contents.
+`sanitize()` strips control characters and caps identifiers so a hostile identifier
+cannot corrupt a terminal. `butterfly slice` only includes source snippets when
+explicitly requested with `--include-source`, restricts reads via path containment,
+clamps context lines (0–12), and scrubs credential/token patterns via `redact_secrets()`.
+
+### Isolated TypeScript/JavaScript parser backend
+When `typescript` or `javascript` extraction is enabled and Node with
+`typescript@5` is installed in an isolated backend directory (`.butterfly-backends/ts/`),
+`_ts_extractor.cjs` uses a synthetic `ts.CompilerHost` backed by JSON-transferred file
+contents from Butterfly's snapshot. Target JavaScript/TypeScript code is never
+executed, imported, or passed to `eval`/`require`; `tsconfig` plugins and compiler
+execution hooks are ignored.
 
 ### CI permissions
 The provided workflows use `permissions: contents: read` and never run untrusted

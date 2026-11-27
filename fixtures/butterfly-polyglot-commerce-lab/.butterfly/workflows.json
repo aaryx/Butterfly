@@ -1,0 +1,14 @@
+{
+  "workflows": [
+    {
+      "id": "checkout_settlement",
+      "name": "Checkout to Payment Settlement",
+      "criticality": "high",
+      "members": [
+        "function:services.billing.app.handlers.create_charge",
+        "event:prod:payment.settled"
+      ]
+    }
+  ]
+}
+

@@ -2,14 +2,14 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "serialNumber": "urn:uuid:7c42d9b8-4a12-4c7a-9b1c-bf0000000100",
-  "version": 1,
+  "version": 2,
   "metadata": {
     "timestamp": "2026-11-27T00:00:00Z",
     "tools": [
       {
         "vendor": "Butterfly",
         "name": "butterfly-sbom-generator",
-        "version": "1.0"
+        "version": "1.1"
       }
     ],
     "component": {
@@ -17,7 +17,7 @@
       "bom-ref": "butterfly@0.1.0",
       "name": "butterfly",
       "version": "0.1.0",
-      "description": "Local-first static software change intelligence CLI (Python 3.11+ stdlib only).",
+      "description": "Local-first static software change intelligence CLI (Python 3.11+ stdlib runtime; zero Python runtime dependencies).",
       "licenses": [
         {
           "license": {
@@ -35,15 +35,31 @@
       "name": "cpython-standard-library",
       "version": "3.14.3",
       "scope": "required",
-      "description": "Verified against Python >=3.11 runtime semantics (ast, sqlite3, json, subprocess, tomllib, unittest, trace, tracemalloc)."
+      "description": "Python >=3.11 standard library (ast, sqlite3, json, subprocess, tomllib, unittest, trace, tracemalloc)."
     },
     {
       "type": "library",
-      "bom-ref": "setuptools@>=68",
+      "bom-ref": "typescript@5.9.3",
+      "name": "typescript",
+      "version": "5.9.3",
+      "scope": "optional",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "description": "Isolated optional TypeScript/JavaScript Compiler API parser backend installed under .butterfly-backends/ts/ (non-executing ts.CompilerHost; only used when TypeScript/JavaScript languages are enabled).",
+      "purl": "pkg:npm/typescript@5.9.3"
+    },
+    {
+      "type": "library",
+      "bom-ref": "setuptools@82.0.1",
       "name": "setuptools",
       "version": ">=68",
-      "scope": "optional",
-      "description": "PEP 517 build backend declared in pyproject.toml. Offline build/editable install currently BLOCKED (B-09) in this environment due to absent wheel/network install.",
+      "scope": "excluded",
+      "description": "Dev/build-only PEP 517 backend installed inside isolated .venv for wheel and sdist builds (verified locally with build and twine).",
       "purl": "pkg:pypi/setuptools"
     }
   ],
@@ -61,17 +77,16 @@
       "value": "0"
     },
     {
+      "name": "butterfly:optional_ts_backend",
+      "value": "typescript@5.9.3 (Apache-2.0, isolated subprocess, non-executing CompilerHost)"
+    },
+    {
       "name": "butterfly:network_calls_in_product",
       "value": "none"
     },
     {
-      "name": "butterfly:external_scanners",
-      "value": "codeql=NOT_INSTALLED;semgrep=NOT_INSTALLED;pip-audit=NOT_INSTALLED"
-    },
-    {
       "name": "butterfly:skills_quarantine",
-      "value": "140 third-party skills ignored by .gitignore and excluded from shipped package and git history"
+      "value": "third-party skills ignored by .gitignore and excluded from shipped package and git history"
     }
   ]
 }
-

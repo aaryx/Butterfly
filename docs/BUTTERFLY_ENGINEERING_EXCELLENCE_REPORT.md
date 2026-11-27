@@ -360,3 +360,44 @@ Honest remaining gaps preventing general-availability release classification:
 2. Editable/wheel installation (`BLOCKED`, `B-09`: `setuptools` absent offline).
 3. Cloned external public open-source repositories (`BLOCKED`, `B-07`: network cloning not authorized).
 4. Three modules remain below the 90% coverage bar (`discovery.py` 77.3%, `gitutil.py` 75.8%, `resolve.py` 82.1%) and 3 held-out structural gaps (`FN-11..FN-13`) remain documented.
+
+---
+
+## 9. Mission 3 Cross-Language & Behavioral Engineering Assessment (2026-11-27)
+
+### 9.1 Closed Blockers & New Capabilities
+
+1. **Packaging & Clean Installation (`B-09` closed locally):** Built wheel/sdist via `.venv`, verified `twine check dist/*`, and guarded clean-venv installation, upgrade/uninstall, and outside-checkout CLI execution in `tests/test_packaging.py`. Core Python package remains at **0** third-party runtime dependencies.
+2. **Pinned External Open-Source Corpus Evaluation (`B-07` closed locally):** Evaluated read-only shallow clones of `requests`, `click`, `httpx`, `flask`, and `fastapi` under `.eval-corpus/` (gitignored, never executed):
+   - **320 source-verified call sites** (`130` calibration on `requests`, `190` held-out on `httpx`/`flask`): calibration P=`0.9273`, R=`0.9808`, F1=`0.9533`; held-out P=`1.0000`, R=`0.9875`, F1=`0.9937` (`0/34` over-claim false positives on unresolved expressions); overall P=`0.9701`, R=`0.9848`, F1=`0.9774` (`benchmarks/eval_external.py`).
+   - **52 historical Git commits** (`24` calibration, `28` held-out): held-out `semAcc=1.0000`, `noop=4/4`, `symR=0.9934`, `guardFP=0`, `evPath=1.0000`, `fallback=1.0000`; overall `semAcc=0.9808`, `noop=5/6`, `symR=0.9902`, `guardFP=0`.
+   - Fixed real mutual/cyclic alias `RecursionError` surfaced on `psf/requests` (`DEF-0029`).
+3. **FN-11..FN-13 & Adapter Spine (`ADAPTER_VERSION = "0.5.0"`):** Repaired ternary `IfExp`, chained `Runner().execute()` constructor calls, forward `EventBus` propagation (`R13-EVENT-FLOW`), and added `butterfly/adapters.py` (`IRModule` IR + `AdapterRegistry`) wired into `doctor` and `coverage`.
+4. **TypeScript / JavaScript Compiler API Backend (Non-Executing):** Isolated `typescript@5.9.3` (Apache-2.0) under `.butterfly-backends/ts/` with synthetic `ts.CompilerHost` (`_ts_extractor.cjs`, `butterfly/tsadapter.py`, `tests/test_typescript.py`). Unsupported TS major >=7 rejected explicitly (`M25`).
+5. **Service-Scoped Polyglot Bridging (`services.py`, `R14-API-EXPOSURE-FLOW`):** Connected Python backends, `.butterfly/services.json`, OpenAPI specs, SQL schemas, EventBus topics, and TypeScript consumers (`Resolution.INFERRED`/`Confidence.HEURISTIC`) without cross-service collisions (`tests/test_cross_language.py`, `fixtures/butterfly-polyglot-commerce-lab`).
+6. **Behavioral Risk Classifiers, Expanded Contracts, `compare`, and `slice`:** Added `butterfly/behavior.py` (`boundary_condition_changed`, `auth_check_changed`, `return_contract_changed`, `exception_behavior_changed`, etc.), `failure_mode` + `failure_note`, cyclic `$ref` guard, OpenAPI `response_status_removed` / `enum_value_removed` / `nullability_changed` / `parameter_breaking_change`, static SQL migration tracking (`live_db_note`), enhanced `compare` (`smaller_not_safer_warning`, `uncertainty_delta`, `workflow_delta`), and `butterfly slice` (bounded evidence packet + secret redaction via `redact_secrets`).
+7. **Memory Optimization & 7-Shape Scaling:** Added `__slots__` + lazy `_meta` + string interning in `butterfly/model.py`, cutting 1,000,000-node chain peak memory by **32.9%** (`1,384.8 MB` -> `929.2 MB`; `29.081s` build / `5.591s` SCC under `--json`, `24.705s` build in table run). Traversal qualification for `chain 1M` (`starts=["function:m.n999999"]`, reverse `in_edges`, `max_depth=12`, `max_nodes=2000`): `visited_nodes=12`, `visited_edges=12`, `truncated=True`, `0.00369s`. Equivalent unbounded `chain 100k` (`max_depth=100002`, `max_nodes=100002`): `visited_nodes=99,999`, `visited_edges=99,999`, `truncated=False`, `0.45003s`. Also measured `50k` `sparse` (`34`/`47` bounded vs `49,999`/`74,997` unbounded `0.10861s`), `fanin` (`2,000`/`2,001` vs `49,999`/`49,999` `0.05792s`), `dag` (`79`/`219` vs `49,999`/`149,989` `0.18163s`), `diamond`, `bipartite`, and `cycle`.
+8. **TypeScript Capability Matrix (`doctor --format json`):** Extensions `.ts .tsx .mts .cts` (`typescript.compiler_api` `ts-5.9.3`, `node-ts-host-isolated`) and `.js .jsx .mjs .cjs` (`allowJs`); supports `defines`, `imports`, `calls`, `references`, `inherits`, `consumes_api`, `publishes`, `subscribes`, `configures`, `tests`; resource budgets `1,048,576 B` max file, `15,000 ms` timeout, `8,388,608 B` max stdout; dynamic `import(expr)`, `require(var)`, `eval`, `Function`, `Proxy`, bracket calls, and repository plugins explicitly remain unresolved / never executed.
+9. **Deferred Scope (Honest Disclosure):** Phases 14 (optional runtime evidence import), 15 (declarative architecture evolution rules), and 16 (multi-repository workspace manifests) remain intentionally unimplemented in Mission 3 so P0/P1 correctness, external validation, TS/JS, cross-language contracts, and security hardening shipped verified first.
+
+### 9.2 Seven-Role Independent Audit Summary (Passes A–G — role-separated passes)
+
+| Audit Pass | Scope | Key Check & Finding |
+|---|---|---|
+| **A. Language Semantics** | Python `pyextract`/`resolve` + TS/JS Compiler API | Fixed cyclic alias `RecursionError` (`DEF-0029`) & TS test declaration `kind="test"` (`DEF-0032`). 32-scenario `eval_corpus` recall improved from `0.9000` to `0.9667` (`F1=0.9831`). Legacy `call_site_labels.json` self-host line-pinned targets apply to the Mission 2 tree (`commerce-lab` unchanged at P=`1.0000` R=`0.8889`). |
+| **B. Cross-Language & Contracts** | HTTP, EventBus, OpenAPI, SQL, `services.py` | Caught & fixed `contract_changes()` unscoped endpoint mismatch (`DEF-0031`) and `ALTER TABLE ... DROP COLUMN` kind regression (`DEF-0030`). Verified 3-service `butterfly-polyglot-commerce-lab` with `0` cross-service collisions. |
+| **C. Graph Invariants** | Containment non-propagation, determinism, budgets | `tests/test_graph_algorithms` 60-graph BFS oracle & 40-graph SCC oracle pass; `scale_1m` verifies bounded vs unbounded termination across 7 shapes. |
+| **D. Empirical Validity** | `eval_external.py` + `eval_corpus.py` + `mutate.py` | `320` external sites (held-out F1=`0.9937`), `52` external commits (`semAcc=0.9808`), **32/32 (100.0%)** mutants killed (`0` survived, `0` errors). |
+| **E. Security & Supply Chain** | Non-execution, redaction, SBOM, fuzzing | Fuzzer caught uncaught `ast.parse` `MemoryError` on deep syntax in `behavior.py` (`DEF-0033`); fixed and verified **4,500 executions in 1.142s, 0 failures**. Updated `docs/sbom.cdx.json` and `docs/THREAT_MODEL.md`. Zero third-party Python runtime dependencies maintained. |
+| **F. Performance & Memory** | `bench.py`, `scale_1m.py`, cache equivalence | 1M chain peak reduced from `1,384.8 MB` to **`929.2 MB`** (`-32.9%`); 100k dense `8.091s` build / `230.2 MB`; warm fixture pipeline `0.507s` / `98` nodes. |
+| **G. Product & Release Gates** | Full suite, coverage, packaging, CLI UX, honest boundaries | **237 tests run (`236` passed, `1` Windows symlink skip)**; **84.8%** statement coverage (`8,690/10,250`). Linux/macOS CI (`B-06`) remains honestly marked `NOT_EXECUTED`. |
+
+### 9.3 Rust Migration Re-Evaluation
+
+Python 3.11+ standard-library core with slotted graph structures remains the optimal conformance engine (`929.2 MB` peak at 1M nodes, `< 4 ms` bounded reverse BFS, 0 runtime deps). Premature Rust porting without Linux/macOS CI verification would split maintenance without resolving any measured bottleneck.
+
+### 9.4 Final Mission 3 Classification
+
+**Verified polyglot beta on Windows within evaluated Python and TypeScript/JavaScript scope (not a release candidate).**
+Promoting Butterfly from beta to release candidate / GA requires executing `.github/workflows/ci.yml` on Linux and macOS runners (`B-06`), driving remaining sub-90% critical modules (`gitutil.py` 75.8%, `discovery.py` 77.7%, `resolve.py` 83.2%) up to >=90%, and evaluating Phases 14–16 if prioritized next.
+

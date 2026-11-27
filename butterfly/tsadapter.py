@@ -483,11 +483,18 @@ def extract_ts_js_batch(
             )
             for e in raw.get("exports", [])
         ]
+        is_test_file = bool(raw.get("is_test_file", False))
         ir_symbols = [
             IRSymbol(
                 qualname=s.get("qualname", ""),
                 name=s.get("name", ""),
-                kind=s.get("kind", "function"),
+                kind=(
+                    "test"
+                    if is_test_file
+                    and s.get("kind", "function") == "function"
+                    and str(s.get("name", "")).lower().startswith("test")
+                    else s.get("kind", "function")
+                ),
                 language=lang,
                 lineno=int(s.get("lineno", 0)),
                 end_lineno=int(s.get("end_lineno", 0)),

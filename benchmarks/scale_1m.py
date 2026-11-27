@@ -29,36 +29,84 @@ from butterfly.graph import has_cycle, reverse_bfs, strongly_connected_component
 from butterfly.model import Edge, EdgeKind, Graph, Location, Node, NodeKind
 
 
-def _build_chain(n: int) -> Graph:
-    g = Graph("snap:scale", "scale")
+def _build_shape(n: int, shape: str) -> tuple[Graph, list[str]]:
+    g = Graph("snap:scale", shape)
     for i in range(n):
         g.add_node(Node(f"function:m.n{i}", NodeKind.FUNCTION, f"n{i}", f"m.n{i}", Location("m.py", i + 1)))
-        if i > 0:
-            g.add_edge(Edge(f"function:m.n{i - 1}", f"function:m.n{i}", EdgeKind.CALLS, "scale"))
-    return g.finalize()
+    if shape == "chain":
+        for i in range(n - 1):
+            g.add_edge(Edge(f"function:m.n{i}", f"function:m.n{i + 1}", EdgeKind.CALLS, "scale"))
+        starts = [f"function:m.n{max(0, n - 1)}"]
+    elif shape == "sparse":
+        for i in range(n - 1):
+            g.add_edge(Edge(f"function:m.n{i}", f"function:m.n{i + 1}", EdgeKind.CALLS, "scale"))
+        for i in range(0, max(0, n - 5), 2):
+            g.add_edge(Edge(f"function:m.n{i}", f"function:m.n{i + 5}", EdgeKind.REFERENCES, "scale"))
+        starts = [f"function:m.n{max(0, n - 1)}"]
+    elif shape == "fanin":
+        for i in range(1, n):
+            g.add_edge(Edge(f"function:m.n{i}", "function:m.n0", EdgeKind.CALLS, "scale"))
+        starts = ["function:m.n0"]
+    elif shape == "dag":
+        for i in range(n):
+            for step in (1, 3, 7):
+                if i + step < n:
+                    g.add_edge(Edge(f"function:m.n{i}", f"function:m.n{i + step}", EdgeKind.CALLS, "scale"))
+        starts = [f"function:m.n{max(0, n - 1)}"]
+    elif shape == "diamond":
+        # Chain of 4-node diamond gadgets
+        for i in range(0, max(0, n - 3), 3):
+            g.add_edge(Edge(f"function:m.n{i}", f"function:m.n{i + 1}", EdgeKind.CALLS, "scale"))
+            g.add_edge(Edge(f"function:m.n{i}", f"function:m.n{i + 2}", EdgeKind.CALLS, "scale"))
+            g.add_edge(Edge(f"function:m.n{i + 1}", f"function:m.n{i + 3}", EdgeKind.CALLS, "scale"))
+            g.add_edge(Edge(f"function:m.n{i + 2}", f"function:m.n{i + 3}", EdgeKind.CALLS, "scale"))
+        last = ((max(1, n - 1) // 3) * 3)
+        starts = [f"function:m.n{min(last, n - 1)}"]
+    elif shape == "bipartite":
+        half = max(1, n // 2)
+        for i in range(half):
+            tgt = half + (i % max(1, n - half))
+            tgt2 = half + ((i + 1) % max(1, n - half))
+            if tgt < n:
+                g.add_edge(Edge(f"function:m.n{i}", f"function:m.n{tgt}", EdgeKind.CALLS, "scale"))
+            if tgt2 < n:
+                g.add_edge(Edge(f"function:m.n{i}", f"function:m.n{tgt2}", EdgeKind.REFERENCES, "scale"))
+        starts = [f"function:m.n{half}"]
+    elif shape == "cycle":
+        for i in range(n):
+            g.add_edge(Edge(f"function:m.n{i}", f"function:m.n{(i + 1) % n}", EdgeKind.CALLS, "scale"))
+        starts = ["function:m.n0"]
+    else:
+        raise ValueError(f"unknown shape: {shape}")
+    return g.finalize(), starts
 
 
-def _measure_point(n: int, shape: str = "chain") -> dict[str, Any]:
+def _measure_point(n: int, shape: str = "chain", *, measure_unbounded: bool = False) -> dict[str, Any]:
     gc.collect()
     tracemalloc.start()
     t0 = time.perf_counter()
-    if shape == "chain":
-        g = _build_chain(n)
-    else:
-        g = _build_chain(n)
-        for i in range(0, n - 5, 2):
-            g.add_edge(Edge(f"function:m.n{i}", f"function:m.n{i + 5}", EdgeKind.REFERENCES, "scale"))
-        g.finalize()
+    g, starts = _build_shape(n, shape)
     t_build = time.perf_counter() - t0
     _, build_peak_b = tracemalloc.get_traced_memory()
     tracemalloc.stop()
 
     tracemalloc.start()
     t1 = time.perf_counter()
-    bfs = reverse_bfs(g, [f"function:m.n{n - 1}"], max_depth=12, max_nodes=2000)
+    bfs = reverse_bfs(g, starts, max_depth=12, max_nodes=2000)
     t_bfs = time.perf_counter() - t1
     _, bfs_peak_b = tracemalloc.get_traced_memory()
     tracemalloc.stop()
+
+    unbounded: dict[str, Any] | None = None
+    if measure_unbounded:
+        tu0 = time.perf_counter()
+        ubfs = reverse_bfs(g, starts, max_depth=n + 2, max_nodes=n + 2)
+        unbounded = {
+            "seconds": round(time.perf_counter() - tu0, 5),
+            "visited_nodes": len(ubfs.order),
+            "visited_edges": ubfs.visited_edges,
+            "truncated": ubfs.truncated,
+        }
 
     t2 = time.perf_counter()
     scc = strongly_connected_components(g)
@@ -69,9 +117,14 @@ def _measure_point(n: int, shape: str = "chain") -> dict[str, Any]:
     t_cyc = time.perf_counter() - t3
 
     edges = len(g.edges)
+    bounded = {
+        "visited_nodes": len(bfs.order),
+        "visited_edges": bfs.visited_edges,
+        "truncated": bfs.truncated,
+    }
     del g, bfs, scc
     gc.collect()
-    return {
+    payload: dict[str, Any] = {
         "shape": shape,
         "nodes": n,
         "edges": edges,
@@ -79,11 +132,15 @@ def _measure_point(n: int, shape: str = "chain") -> dict[str, Any]:
         "build_peak_mb": round(build_peak_b / 1e6, 1),
         "reverse_bfs_s": round(t_bfs, 5),
         "bfs_peak_mb": round(bfs_peak_b / 1e6, 2),
+        "bounded": bounded,
         "scc_s": round(t_scc, 3),
         "has_cycle_s": round(t_cyc, 3),
         "has_cycle": cyc,
         "status": "MEASURED",
     }
+    if unbounded is not None:
+        payload["unbounded"] = unbounded
+    return payload
 
 
 def run_scale_experiment() -> list[dict[str, Any]]:
@@ -94,10 +151,12 @@ def run_scale_experiment() -> list[dict[str, Any]]:
         if aborted:
             rows.append({"shape": "chain", "nodes": n, "status": "SKIPPED_MEMORY_BUDGET"})
             continue
-        row = _measure_point(n, "chain")
+        row = _measure_point(n, "chain", measure_unbounded=(n <= 100_000))
         rows.append(row)
         if row["build_peak_mb"] > 2800.0:
             aborted = True
+    for shape in ("sparse", "fanin", "dag", "diamond", "bipartite", "cycle"):
+        rows.append(_measure_point(50_000, shape, measure_unbounded=True))
     return rows
 
 

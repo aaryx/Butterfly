@@ -117,6 +117,8 @@ def render_human(document: dict[str, Any]) -> str:
             f"  Consequence: {finding.get('consequence')} "
             f"({finding.get('confidence')}) via {finding.get('rule')}"
         )
+        if finding.get("failure_mode"):
+            lines.append(f"  Failure mode: {sanitize(finding['failure_mode'], 80)}")
         notes = evidence.get("limitations") or []
         for note in notes[:2]:
             lines.append(f"  Note: {sanitize(note, 160)}")

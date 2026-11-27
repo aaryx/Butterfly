@@ -1,0 +1,43 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "Billing API", "version": "v1"},
+  "paths": {
+    "/v1/charges": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["order_id", "amount"],
+                "properties": {
+                  "order_id": {"type": "string"},
+                  "amount": {"type": "number"},
+                  "currency": {"type": "string", "enum": ["USD", "EUR"]}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Charge created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "order_id": {"type": "string"},
+                    "status": {"type": "string", "enum": ["settled", "pending"]}
+                  }
+                }
+              }
+            }
+          },
+          "402": {"description": "Payment required"}
+        }
+      }
+    }
+  }
+}
+

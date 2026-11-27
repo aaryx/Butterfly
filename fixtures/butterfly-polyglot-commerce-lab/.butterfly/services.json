@@ -1,0 +1,23 @@
+{
+  "services": [
+    {
+      "name": "billing",
+      "language": "python",
+      "roots": ["services/billing"],
+      "base_urls": ["https://billing.internal", "http://billing:8001"]
+    },
+    {
+      "name": "orders",
+      "language": "python",
+      "roots": ["services/orders"],
+      "base_urls": ["https://orders.internal", "http://orders:8002"]
+    },
+    {
+      "name": "storefront",
+      "language": "typescript",
+      "roots": ["services/storefront"],
+      "base_urls": ["https://storefront.internal"]
+    }
+  ]
+}
+

@@ -168,7 +168,7 @@ def parse_sql(statement: str, schema: dict[str, set[str]] | None = None) -> SqlS
     if alter_drop:
         table = _split_table(alter_drop.group(1))
         column = alter_drop.group(2).lower()
-        return SqlStatement(kind="drop_column", writes=[table], columns=[f"{table}.{column}"],
+        return SqlStatement(kind="alter_table", writes=[table], columns=[f"{table}.{column}"],
                             raw_head=text[:80])
     drop = _DROP_TABLE.match(text)
     if drop:
@@ -294,26 +294,27 @@ def track_migration_sequence(migrations: list[tuple[str, list[SqlStatement]]]) -
                 for tbl, col, nullable in stmt.create_columns:
                     tables.setdefault(tbl, {})[col] = nullable
             elif stmt.kind == "alter_table":
-                for tbl, col, nullable in stmt.create_columns:
-                    tables.setdefault(tbl, {})[col] = nullable
-                    if not nullable:
+                if stmt.create_columns:
+                    for tbl, col, nullable in stmt.create_columns:
+                        tables.setdefault(tbl, {})[col] = nullable
+                        if not nullable:
+                            breaking_transitions.append({
+                                "path": path,
+                                "kind": "non_nullable_column_added",
+                                "target": f"{tbl}.{col}",
+                                "detail": "added NOT NULL column without default may reject existing rows",
+                            })
+                elif "DROP" in stmt.raw_head.upper():
+                    for col_qual in stmt.columns:
+                        tbl, _, col = col_qual.partition(".")
+                        if tbl in tables:
+                            tables[tbl].pop(col, None)
                         breaking_transitions.append({
                             "path": path,
-                            "kind": "non_nullable_column_added",
-                            "target": f"{tbl}.{col}",
-                            "detail": "added NOT NULL column without default may reject existing rows",
+                            "kind": "column_dropped",
+                            "target": col_qual,
+                            "detail": "column dropped in migration; readers may fail",
                         })
-            elif stmt.kind == "drop_column":
-                for col_qual in stmt.columns:
-                    tbl, _, col = col_qual.partition(".")
-                    if tbl in tables:
-                        tables[tbl].pop(col, None)
-                    breaking_transitions.append({
-                        "path": path,
-                        "kind": "column_dropped",
-                        "target": col_qual,
-                        "detail": "column dropped in migration; readers may fail",
-                    })
             elif stmt.kind == "rename_column":
                 if len(stmt.columns) == 2:
                     old_q, new_q = stmt.columns

@@ -149,16 +149,14 @@ def classify_python_behavior(
     try:
         old_tree = ast.parse(old_text)
         new_tree = ast.parse(new_text)
-    except SyntaxError:
+        old_fn = _node_by_qualname_and_line(old_tree, qualname, old_line)
+        new_fn = _node_by_qualname_and_line(new_tree, qualname, new_line)
+        if old_fn is None or new_fn is None:
+            return BehavioralDiff()
+        a = _extract_python_signature_aspects(old_fn)
+        b = _extract_python_signature_aspects(new_fn)
+    except (SyntaxError, RecursionError, MemoryError, ValueError):
         return BehavioralDiff()
-
-    old_fn = _node_by_qualname_and_line(old_tree, qualname, old_line)
-    new_fn = _node_by_qualname_and_line(new_tree, qualname, new_line)
-    if old_fn is None or new_fn is None:
-        return BehavioralDiff()
-
-    a = _extract_python_signature_aspects(old_fn)
-    b = _extract_python_signature_aspects(new_fn)
     signals: list[str] = []
     suggestions: list[str] = []
 
@@ -252,3 +250,4 @@ def classify_text_slice_behavior(
         signals=sorted(set(signals)),
         boundary_suggestions=suggestions[:5],
     )
+

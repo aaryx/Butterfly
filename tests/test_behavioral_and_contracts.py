@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 from butterfly import engine
+from butterfly.behavior import classify_python_behavior, classify_text_slice_behavior
 from butterfly.contracts import diff_openapi, parse_migration, parse_openapi, parse_sql, track_migration_sequence
 from tests.support import commit_all, run_git
 
@@ -95,6 +96,33 @@ class BehavioralSemanticsTests(unittest.TestCase):
             f_dict = analysis.document["impact"]["findings"][0]
             self.assertEqual(f_dict["failure_mode"], "changed_boundary_behavior")
             self.assertIn("runtime breakage is not proven", f_dict["failure_note"].lower())
+
+    def test_auth_check_body_change_maps_to_changed_authorization_behavior(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = _git_repo(
+                {
+                    "app/auth.py": (
+                        "def require_token(token: str) -> bool:\n"
+                        "    return len(token) >= 12\n\n"
+                        "def handle_request(token: str) -> bool:\n"
+                        "    return require_token(token)\n"
+                    ),
+                },
+                Path(td),
+            )
+            (repo / "app" / "auth.py").write_text(
+                "def require_token(token: str) -> bool:\n"
+                "    return len(token) >= 24\n\n"
+                "def handle_request(token: str) -> bool:\n"
+                "    return require_token(token)\n",
+                encoding="utf-8",
+            )
+            commit_all(repo, "Strengthen token length guard")
+            analysis = engine.analyze_repository(
+                str(repo), mode="base-head", base="HEAD~1", head="HEAD", use_cache=False
+            )
+            f_dict = analysis.document["impact"]["findings"][0]
+            self.assertEqual(f_dict["failure_mode"], "changed_authorization_behavior")
 
 
 class ExpandedContractTests(unittest.TestCase):
@@ -188,6 +216,34 @@ class ExpandedContractTests(unittest.TestCase):
         self.assertIn("column_renamed", trans_kinds)
         self.assertIn("non_nullable_column_added", trans_kinds)
         self.assertIn("live database state is unknown", seq["live_db_note"].lower())
+
+    def test_hostile_deep_python_and_ts_text_slice_classifier(self):
+        deep = "(" * 300 + "1" + ")" * 300
+        res_deep = classify_python_behavior(deep, "def f(): return 1", qualname="f", old_line=1, new_line=1)
+        self.assertEqual(res_deep.signals, [])
+
+        old_ts = (
+            "export async function submit(x: number) {\n"
+            "  if (!isAdmin(x)) { throw new Error('deny'); }\n"
+            "  if (x < 10) { return false; }\n"
+            "  return fetch('/api');\n"
+            "}\n"
+        )
+        new_ts = (
+            "export async function submit(x: number) {\n"
+            "  if (!isSuperAdmin(x)) { throw new Error('forbidden'); }\n"
+            "  if (x <= 10) { return null; }\n"
+            "  return axios('/api');\n"
+            "}\n"
+        )
+        ts_diff = classify_text_slice_behavior(
+            old_ts, new_ts, old_start=1, old_end=5, new_start=1, new_end=5
+        )
+        self.assertIn("boundary_condition_changed", ts_diff.signals)
+        self.assertIn("auth_check_changed", ts_diff.signals)
+        self.assertIn("return_contract_changed", ts_diff.signals)
+        self.assertIn("side_effect_changed", ts_diff.signals)
+        self.assertIn("exception_behavior_changed", ts_diff.signals)
 
 
 if __name__ == "__main__":  # pragma: no cover

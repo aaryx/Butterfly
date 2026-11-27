@@ -4,63 +4,35 @@ Everything needed to resume this project without re-deriving context.
 
 ## 1. State of the tree
 
-- `butterfly/` — 23 modules, 9,662 lines, zero runtime dependencies, `ADAPTER_VERSION = "0.2.0"`.
-- `tests/` — 16 files (`14` `test_*.py`), 3,209 lines, 208 tests (`unittest`; 207 passed, 1 documented symlink skip on Windows).
-- `fixtures/` — Commerce Lab (21 analysed files) + 7 scenario overlays.
-- `benchmarks/` — `bench.py` (performance), `coverage.py` (84.3% statement coverage), `eval_corpus.py` (247 call sites + 32 scenarios), `mutate.py` (19/20 = 95.0%), `fuzz.py` (4,000 runs, 0 failures), `scale_1m.py` (1M-node chain).
-- `docs/` — 43 Markdown files + `corpus_manifest.json`, `call_site_labels.json`, `sbom.cdx.json`.
-- Git repository initialized locally on `main` (never pushed). Third-party skills excluded via `.gitignore`.
+- `butterfly/` — zero third-party runtime Python dependencies, `ADAPTER_VERSION = "0.5.0"`, core stdlib Python engine + optional isolated TypeScript/JavaScript Compiler API backend (`.butterfly-backends/ts/`, `typescript@5.9.3` Apache-2.0, never executing repository code).
+- `tests/` — `237` tests (`unittest`: `236` passed, `1` documented Windows symlink privilege skip), including `test_packaging.py`, `test_adapters.py`, `test_typescript.py`, `test_cross_language.py`, `test_behavioral_and_contracts.py`, `test_compare_slice.py`, and `test_polyglot_lab.py`.
+- `fixtures/` — `butterfly-commerce-lab` + 7 scenario overlays + flagship 3-service `butterfly-polyglot-commerce-lab`.
+- `benchmarks/` — `bench.py`, `coverage.py` (`84.8%`), `eval_corpus.py` (`32` Git scenarios F1=`0.9831`), `eval_external.py` (`320` external call sites F1=`0.9774` + `52` historical commits `semAcc=0.9808`), `mutate.py` (`32/32 = 100.0%`), `fuzz.py` (`4,500` runs, `0` failures), `scale_1m.py` (`929.2 MB` peak at 1M chain nodes + 7 shapes).
+- Local Git branch `main` (never pushed remotely). `.venv/`, `.butterfly-backends/`, `.eval-corpus/`, and third-party skills are excluded via `.gitignore`.
 
-## 2. Verify before doing anything
+## 2. Verify before changing anything
 
 ```bash
-cd /d/Project/Butterfly
-python -m unittest discover -s tests -t .      # expect: Ran 208 tests ... OK (skipped=1)
-python benchmarks/coverage.py                  # expect: ~84.3% (6412/7604)
-python benchmarks/mutate.py                    # expect: 19/20 (95.0%)
-python benchmarks/fuzz.py --iterations 1000    # expect: 4000 executions, failures=0
-python benchmarks/eval_corpus.py               # expect: 247 sites P=0.9931 R=0.9796; 32 scenarios P=1.0000 R=0.9000
+.\.venv\Scripts\python.exe -m compileall -q butterfly
+.\.venv\Scripts\python.exe -m unittest discover -s tests -t .
+.\.venv\Scripts\python.exe benchmarks/coverage.py
+.\.venv\Scripts\python.exe benchmarks/mutate.py
+.\.venv\Scripts\python.exe benchmarks/fuzz.py --iterations 1000
+.\.venv\Scripts\python.exe benchmarks/eval_external.py
 ```
-
-If the suite does not pass, stop and fix that first: do not build on a red tree.
 
 ## 3. Remaining backlog in priority order
 
-1. **Linux / macOS CI execution (B-06):** push to an authorized Git remote / run GitHub Actions matrix.
-2. **Offline / environment packaging (B-09):** install `setuptools` + `build` in `.venv` and verify `pip install -e .`, wheel build, and `butterfly` console script.
-3. **External open-source repository corpus (B-07):** clone and annotate public Python repositories once authorized.
-4. **DEF-0007:** filter container kinds (`module`/`repository`) from headline findings while keeping them in explanations (requires ADR).
-5. **Remaining FN-11..FN-14 & coverage gaps:** ternary `IfExp`, chained `Runner().execute()`, event forward traversal, `discovery.py`/`gitutil.py`/`resolve.py` >=90% branch & statement coverage.
-6. **Rust port** (blocked, B-01): wait until Python oracle passes external corpus + Linux/macOS CI + packaging.
+1. **Linux / macOS CI execution (B-06):** push to an authorized Git remote / run `.github/workflows/ci.yml` across `ubuntu-latest` and `macos-latest`.
+2. **Module-level precision (DEF-0007):** filter or downgrade container kinds (`module`/`repository`) in headline findings via ADR.
+3. **Module statement coverage >=90%:** raise `gitutil.py` (75.8%), `discovery.py` (77.7%), `services.py` (77.7%), `tsadapter.py` (78.5%), `cli.py` (78.9%), and `resolve.py` (83.2%) to >=90%.
+4. **Rust port (B-01):** deferred; Python oracle + slotted graph (`929.2 MB` at 1M chain nodes, `< 2 ms` bounded BFS) remains the authoritative engine.
 
-## 4. Non-negotiable invariants (do not regress)
+## 4. Non-negotiable invariants
 
-1. Containment edges never propagate.
-2. Severity is impact, never confidence; no probabilities.
-3. Unresolved references stay unresolved and are counted.
-4. `PARTIAL` cannot pass a strict gate.
-5. Incremental == full rebuild (facts-only cache).
-6. No repository code execution, no network, no shell interpolation.
-7. Identifier stability: same input → identical ids, paths and order.
-
-Each has a named test in `MASTER_PLAN.md` / `DEFECT_REGISTER.md`; if you change an
-invariant, change the ADR first.
-
-## 5. Known traps
-
-- The acceptance fixture is permanently `PARTIAL` (dynamic SQL + dynamic consumer),
-  so **any** analysis of it exits 4 under `--strict`. Tests rely on that; do not
-  "fix" it by weakening the fixture.
-- `benchmarks/coverage.py` reports `util.py` at 0% (harness artefact, DEF-0017).
-  Do not adjust the number; fix the harness if it matters.
-- Windows path handling: `os.path.isabs("/etc")` is False on Windows; the
-  configured-root check handles drive-relative and POSIX-absolute forms explicitly.
-  Do not simplify it back to `isabs`.
-- Git snapshots read blobs with `git cat-file --batch`; never switch to reading the
-  working tree for a committed revision.
-
-## 6. If the session/context ends
-
-The authoritative state is: this file + `PROGRESS.md` + `BLOCKERS.md` +
-`RELEASE_GATES.md` + the test suite. No claim in the docs is valid unless the
-corresponding command still passes — re-run it.
+1. Never execute analysed repository code (Python or TS/JS).
+2. Containment edges (`defines`, `contains`) never propagate.
+3. Unknown stays unknown (`PARTIAL` never passes `--strict`; `compare` warns when smaller radius masks higher uncertainty).
+4. Incremental == full rebuild (facts-only cache; `ADAPTER_VERSION` keyed).
+5. No network calls in product; secret values redacted in `slice --include-source` and omitted from reports.
+6. Identifier stability and byte-deterministic JSON output.

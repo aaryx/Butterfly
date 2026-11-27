@@ -569,15 +569,15 @@ def _failure_mode_for_finding(change: EntityChange, path: list[Edge]) -> tuple[s
             "broken_event_contract",
             "event subscribers may receive altered payloads or stop receiving published topics",
         )
-    if "boundary_condition_changed" in signals:
-        return (
-            "changed_boundary_behavior",
-            "dependent may observe altered comparison threshold behavior; runtime breakage is not proven",
-        )
     if "auth_check_changed" in signals:
         return (
             "changed_authorization_behavior",
             "authorization guard behavior changed; dependent flows should re-verify access rules",
+        )
+    if "boundary_condition_changed" in signals:
+        return (
+            "changed_boundary_behavior",
+            "dependent may observe altered comparison threshold behavior; runtime breakage is not proven",
         )
     if "exception_behavior_changed" in signals:
         return (

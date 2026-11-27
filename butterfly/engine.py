@@ -18,7 +18,7 @@ import json
 import os
 import re
 from dataclasses import dataclass, field
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, Sequence
 
 from . import ANALYSIS_SCHEMA_VERSION, __version__
 from . import gitutil, impact as impact_mod, semdiff, uncertainty
@@ -37,7 +37,7 @@ from .model import Edge, EdgeKind, Graph, Node, NodeKind, make_node_id
 from .policy import evaluate as evaluate_policy, load_policy
 from .pyextract import FileFacts
 from .resolve import BuildResult, build_graph
-from .services import load_services_file, scoped_endpoint_qualname, service_for_path
+from .services import discover_services, load_services_file, scoped_endpoint_qualname, service_for_path
 from .semdiff import ChangeSet, EntityChange, compute_changes
 from .util import clamp_int, decode_text, is_within, sanitize
 from .source import (
@@ -227,11 +227,18 @@ def select_snapshots(root: str, config: Config, *, mode: str, base: str | None,
 # ---------------------------------------------------------------------------
 
 
-def contract_changes(old_snapshot: Snapshot, new_snapshot: Snapshot, old_graph: Graph,
-                     new_graph: Graph) -> tuple[list[EntityChange], list[str]]:
+def contract_changes(
+    old_snapshot: Snapshot,
+    new_snapshot: Snapshot,
+    old_graph: Graph,
+    new_graph: Graph,
+    *,
+    services: Sequence[Any] = (),
+) -> tuple[list[EntityChange], list[str]]:
     notes: list[str] = []
     old_artifacts = _openapi_artifacts(old_snapshot)
     new_artifacts = _openapi_artifacts(new_snapshot)
+    active_services = list(services) if services else discover_services(new_snapshot)
     changes: list[EntityChange] = []
     for path in sorted(set(old_artifacts) | set(new_artifacts)):
         old_text = old_artifacts.get(path)
@@ -244,8 +251,19 @@ def contract_changes(old_snapshot: Snapshot, new_snapshot: Snapshot, old_graph: 
         if new_text and not new_ops:
             notes.append(f"OpenAPI artifact could not be parsed: {path}")
             continue
+        svc_spec = service_for_path(path, active_services) if active_services else None
+        svc_name = svc_spec.name if svc_spec else ""
         for contract_change in diff_openapi(old_ops, new_ops):
-            node_id = make_node_id(NodeKind.ENDPOINT, contract_change.endpoint)
+            if "::" in contract_change.endpoint or not svc_name:
+                ep_qual = contract_change.endpoint
+            else:
+                ep_method, _, ep_path = contract_change.endpoint.partition(" ")
+                ep_qual = (
+                    scoped_endpoint_qualname(ep_method, ep_path, service=svc_name)
+                    if ep_path
+                    else f"{svc_name}::{contract_change.endpoint}"
+                )
+            node_id = make_node_id(NodeKind.ENDPOINT, ep_qual)
             exists_in_new = node_id in new_graph.nodes
             changes.append(
                 EntityChange(
@@ -253,7 +271,7 @@ def contract_changes(old_snapshot: Snapshot, new_snapshot: Snapshot, old_graph: 
                     category="contract_changed" if exists_in_new else "entity_removed",
                     side="both" if exists_in_new else "old",
                     node_kind="endpoint",
-                    qualname=contract_change.endpoint,
+                    qualname=ep_qual,
                     path=path,
                     line=0,
                     detail=f"{contract_change.kind}: {contract_change.detail}",
@@ -341,7 +359,7 @@ def analyze_repository(
             old_snapshot=old_snapshot, new_snapshot=new_snapshot,
         )
         contract_entities, contract_notes = contract_changes(
-            old_snapshot, new_snapshot, old_build.graph, new_build.graph)
+            old_snapshot, new_snapshot, old_build.graph, new_build.graph, services=services)
         change_set.changes.extend(contract_entities)
         change_set.notes.extend(contract_notes)
 
@@ -460,10 +478,11 @@ class IndexResult:
 def index_repository(root: str, *, use_cache: bool = True) -> IndexResult:
     config = load_config(root)
     workflows = load_workflows(root)
+    services = load_services_file(root)
     cache = FactCache(root, config_fingerprint=config.fingerprint()) if use_cache else None
     try:
         snapshot = fs_snapshot(root, config)
-        build = _build(snapshot, workflows, cache)
+        build = _build(snapshot, workflows, cache, services)
         if cache is not None:
             cache.prune({e.rel_path for e in snapshot.analysed()})
     finally:
@@ -490,14 +509,15 @@ def simulate_patch(
 
     config = load_config(root)
     workflows = load_workflows(root)
+    services = load_services_file(root)
     if base_rev is not None:
         if not gitutil.is_repository(root):
             raise GitError("not a Git repository")
         base_snapshot = git_snapshot(root, base_rev, config, label=f"git:{base_rev}")
-        base_graph = _build(base_snapshot, workflows, None)
+        base_graph = _build(base_snapshot, workflows, None, services)
     else:
         base_snapshot = fs_snapshot(root, config)
-        base_graph = _build(base_snapshot, workflows, None)
+        base_graph = _build(base_snapshot, workflows, None, services)
 
     texts = {path: decode_text(data)[0] or "" for path, data in base_snapshot.files.items()}
     overrides, notes = apply_patches(texts, patches)
@@ -506,12 +526,12 @@ def simulate_patch(
         for path, value in overrides.items()
     }
     hypothetical = overlay_snapshot(base_snapshot, overlay_bytes, label="hypothetical")
-    new_build = _build(hypothetical, workflows, None)
+    new_build = _build(hypothetical, workflows, None, services)
 
     change_set = compute_changes(base_graph.graph, new_build.graph,
                                  old_snapshot=base_snapshot, new_snapshot=hypothetical)
     contract_entities, contract_notes = contract_changes(
-        base_snapshot, hypothetical, base_graph.graph, new_build.graph)
+        base_snapshot, hypothetical, base_graph.graph, new_build.graph, services=services)
     change_set.changes.extend(contract_entities)
     for note in notes:
         change_set.notes.append(note)
@@ -601,11 +621,12 @@ def simulate_removal(root: str, symbol: str, *, base_rev: str | None = None) -> 
     """Hypothetically delete one entity and report the delta."""
     config = load_config(root)
     workflows = load_workflows(root)
+    services = load_services_file(root)
     if base_rev is not None:
         snapshot = git_snapshot(root, base_rev, config, label=f"git:{base_rev}")
     else:
         snapshot = fs_snapshot(root, config)
-    build = _build(snapshot, workflows, None)
+    build = _build(snapshot, workflows, None, services)
     graph = build.graph
     matches = graph.find(symbol)
     if not matches:

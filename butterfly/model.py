@@ -15,8 +15,9 @@ Design rules encoded here
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
+import sys
 from typing import Any, Iterable
 
 from .util import canonical_json, sanitize, stable_digest
@@ -124,11 +125,15 @@ SEVERITY_RANK = {
 }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Location:
     path: str
     line: int = 0
     end_line: int | None = None
+
+    def __post_init__(self) -> None:
+        if self.path:
+            object.__setattr__(self, "path", sys.intern(self.path))
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {"path": self.path, "line": self.line}
@@ -147,14 +152,54 @@ class Location:
         )
 
 
-@dataclass
 class Node:
-    id: str
-    kind: NodeKind
-    name: str
-    qualname: str
-    location: Location | None = None
-    meta: dict[str, Any] = field(default_factory=dict)
+    """Compact slotted graph node; allocates metadata dict only when populated."""
+
+    __slots__ = ("id", "kind", "name", "qualname", "location", "_meta")
+
+    def __init__(
+        self,
+        id: str,
+        kind: NodeKind,
+        name: str,
+        qualname: str,
+        location: Location | None = None,
+        meta: dict[str, Any] | None = None,
+    ) -> None:
+        self.id = id
+        self.kind = kind
+        self.name = name
+        self.qualname = qualname
+        self.location = location
+        self._meta: dict[str, Any] | None = dict(meta) if meta else None
+
+    @property
+    def meta(self) -> dict[str, Any]:
+        if self._meta is None:
+            self._meta = {}
+        return self._meta
+
+    @meta.setter
+    def meta(self, value: dict[str, Any] | None) -> None:
+        self._meta = dict(value) if value else None
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Node):
+            return NotImplemented
+        return (
+            self.id == other.id
+            and self.kind is other.kind
+            and self.name == other.name
+            and self.qualname == other.qualname
+            and self.location == other.location
+            and (self._meta or {}) == (other._meta or {})
+        )
+
+    def __repr__(self) -> str:
+        return (
+            f"Node(id={self.id!r}, kind={self.kind!r}, name={self.name!r}, "
+            f"qualname={self.qualname!r}, location={self.location!r}, meta={self._meta or {}!r})"
+        )
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -165,8 +210,8 @@ class Node:
         }
         if self.location is not None:
             payload["location"] = self.location.to_dict()
-        if self.meta:
-            payload["meta"] = self.meta
+        if self._meta:
+            payload["meta"] = self._meta
         return payload
 
     @classmethod
@@ -177,25 +222,83 @@ class Node:
             name=str(data["name"]),
             qualname=str(data["qualname"]),
             location=Location.from_dict(data.get("location")),
-            meta=dict(data.get("meta") or {}),
+            meta=data.get("meta"),
         )
 
 
-@dataclass
 class Edge:
-    src: str
-    dst: str
-    kind: EdgeKind
-    method: str
-    resolution: Resolution = Resolution.RESOLVED
-    confidence: Confidence = Confidence.STATIC
-    location: Location | None = None
-    note: str = ""
-    meta: dict[str, Any] = field(default_factory=dict)
+    """Compact slotted directed relationship edge with lazy metadata storage."""
+
+    __slots__ = (
+        "src",
+        "dst",
+        "kind",
+        "method",
+        "resolution",
+        "confidence",
+        "location",
+        "note",
+        "_meta",
+    )
+
+    def __init__(
+        self,
+        src: str,
+        dst: str,
+        kind: EdgeKind,
+        method: str,
+        resolution: Resolution = Resolution.RESOLVED,
+        confidence: Confidence = Confidence.STATIC,
+        location: Location | None = None,
+        note: str = "",
+        meta: dict[str, Any] | None = None,
+    ) -> None:
+        self.src = src
+        self.dst = dst
+        self.kind = kind
+        self.method = sys.intern(method) if method else ""
+        self.resolution = resolution
+        self.confidence = confidence
+        self.location = location
+        self.note = note
+        self._meta: dict[str, Any] | None = dict(meta) if meta else None
+
+    @property
+    def meta(self) -> dict[str, Any]:
+        if self._meta is None:
+            self._meta = {}
+        return self._meta
+
+    @meta.setter
+    def meta(self, value: dict[str, Any] | None) -> None:
+        self._meta = dict(value) if value else None
 
     @property
     def id(self) -> str:
         return f"{self.src}|{self.kind.value}|{self.dst}"
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Edge):
+            return NotImplemented
+        return (
+            self.src == other.src
+            and self.dst == other.dst
+            and self.kind is other.kind
+            and self.method == other.method
+            and self.resolution is other.resolution
+            and self.confidence is other.confidence
+            and self.location == other.location
+            and self.note == other.note
+            and (self._meta or {}) == (other._meta or {})
+        )
+
+    def __repr__(self) -> str:
+        return (
+            f"Edge(src={self.src!r}, dst={self.dst!r}, kind={self.kind!r}, "
+            f"method={self.method!r}, resolution={self.resolution!r}, "
+            f"confidence={self.confidence!r}, location={self.location!r}, "
+            f"note={self.note!r}, meta={self._meta or {}!r})"
+        )
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -210,8 +313,8 @@ class Edge:
             payload["location"] = self.location.to_dict()
         if self.note:
             payload["note"] = self.note
-        if self.meta:
-            payload["meta"] = self.meta
+        if self._meta:
+            payload["meta"] = self._meta
         return payload
 
     @classmethod
@@ -225,7 +328,7 @@ class Edge:
             confidence=Confidence(data.get("confidence", "statically_resolved")),
             location=Location.from_dict(data.get("location")),
             note=str(data.get("note", "")),
-            meta=dict(data.get("meta") or {}),
+            meta=data.get("meta"),
         )
 
 
@@ -264,8 +367,6 @@ class Graph:
                 return False
             return True
         self.nodes[node.id] = node
-        self._out.setdefault(node.id, [])
-        self._in.setdefault(node.id, [])
         return True
 
     def add_edge(self, edge: Edge) -> bool:
@@ -279,20 +380,23 @@ class Graph:
                 }
             )
             return False
-        existing = self.edges.get(edge.id)
+        eid = edge.id
+        existing = self.edges.get(eid)
         if existing is not None:
             existing.meta.setdefault("corroborated_by", [])
             method = f"{edge.method}@{edge.location.path}:{edge.location.line}" if edge.location else edge.method
             if method not in existing.meta["corroborated_by"]:
                 existing.meta["corroborated_by"].append(method)
             return False
-        self.edges[edge.id] = edge
-        self._out[edge.src].append(edge.id)
-        self._in[edge.dst].append(edge.id)
+        self.edges[eid] = edge
+        self._out.setdefault(edge.src, []).append(eid)
+        self._in.setdefault(edge.dst, []).append(eid)
         return True
 
     def finalize(self) -> "Graph":
-        for bucket in list(self._out.values()) + list(self._in.values()):
+        for bucket in self._out.values():
+            bucket.sort()
+        for bucket in self._in.values():
             bucket.sort()
         self.diagnostics.extend(self._conflicts)
         return self

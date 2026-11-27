@@ -22,4 +22,4 @@ These do not block local engineering validation, but bound specific release clai
 - cross-platform Linux/macOS test runs — `NOT_EXECUTED` (B-06);
 - external public open-source repository corpus — **RESOLVED locally** (`B-07`, `docs/evaluation/EXTERNAL_EVALUATION.md`);
 - editable/wheel install smoke test (`butterfly` console entry point) — **RESOLVED locally** (`B-09`, `tests/test_packaging.py`);
-- dense 1M-node graphs (chain 1M nodes / 1M edges measured at `1,384.8 MB`; dense 6M-edge 1M-node variant exceeds comfortable single-process Python allocation on a 7.3 GB host).
+- dense 1M-node graphs (chain 1M nodes / 999,999 edges measured at `929.2 MB` peak / `24.705 s`; dense 6M-edge 1M-node variant exceeds comfortable single-process Python allocation on a 7.3 GB host).

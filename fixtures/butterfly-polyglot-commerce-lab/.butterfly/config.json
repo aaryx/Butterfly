@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "languages": ["python", "typescript", "javascript"],
+  "roots": ["services", "migrations"]
+}
+

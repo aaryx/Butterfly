@@ -198,3 +198,4 @@ class CompareAndSliceTests(TempRepoCase):
 
 if __name__ == "__main__":
     unittest.main()
+

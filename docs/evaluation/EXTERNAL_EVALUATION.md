@@ -72,3 +72,4 @@ Key empirical takeaways:
 1. Transitive consequence propagation finds `4.1x` more affected entities on average (`69.44` vs `16.88` direct-only depth<=1) while maintaining `0` negative-guard false positives across all `52` commits (`104` leaf guard checks) and `100.0%` non-root evidence path attachment.
 2. Static test selection directly matches `31.34%` of touched pytest files because pytest test suites heavily invoke frameworks via fixtures, decorators, and test clients (`runner.invoke`, `client.get`) rather than direct symbol imports; Butterfly's uncertainty engine conservatively triggers `full_suite_required = True` (`100.0%`) whenever blocking dynamic constructs exist, preventing unsafe test skipping.
 3. All measurements were run via `python benchmarks/eval_external.py`.
+

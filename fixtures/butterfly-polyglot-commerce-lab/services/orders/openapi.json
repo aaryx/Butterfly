@@ -1,0 +1,12 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "Orders API", "version": "v1"},
+  "paths": {
+    "/v1/charges": {
+      "post": {
+        "responses": {"200": {"description": "Order charge reserved"}}
+      }
+    }
+  }
+}
+

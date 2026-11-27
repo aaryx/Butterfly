@@ -30,8 +30,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from butterfly.behavior import classify_python_behavior, classify_text_slice_behavior
 from butterfly.config import load_config
-from butterfly.contracts import parse_config_keys, parse_migration, parse_openapi, parse_sql
+from butterfly.contracts import diff_openapi, parse_config_keys, parse_migration, parse_openapi, parse_sql
+from butterfly.engine import redact_secrets
 from butterfly.errors import ConfigError, PatchError
 from butterfly.policy import validate_policy
 from butterfly.pyextract import extract_python
@@ -234,6 +236,55 @@ def fuzz_report(rng: random.Random, n: int) -> list[dict[str, Any]]:
     return failures
 
 
+def fuzz_behavior_and_secrets(rng: random.Random, n: int) -> list[dict[str, Any]]:
+    py_seeds = [
+        "def f(x: int = 1):\n    if x > 0 and is_authorized(x):\n        return x\n    raise ValueError('bad')\n",
+        "def g(items):\n    self.state = len(items)\n    db.execute('DELETE FROM orders')\n",
+        "class Svc:\n    def handle(self, token):\n        validate_token(token)\n",
+    ]
+    ts_seeds = [
+        "export async function submit(x: number = 1) { if (!isAdmin) throw new Error('deny'); return x; }",
+        "export const check = (a: string) => { if (a.length >= 10) return true; return false; };",
+    ]
+    secret_seeds = [
+        "api_key = 'sk_test_abcdef123456'",
+        "Authorization: Bearer tok_9876543210",
+        "ghp_1234567890abcdef1234567890",
+        "-----BEGIN RSA PRIVATE KEY-----\nMIIE...\n-----END RSA PRIVATE KEY-----",
+    ]
+    failures: list[dict[str, Any]] = []
+    for i in range(n):
+        old_py = _mutate_text(rng, py_seeds)
+        new_py = _mutate_text(rng, py_seeds)
+        try:
+            classify_python_behavior(old_py, new_py, qualname="f", old_line=1, new_line=1)
+        except Exception as exc:
+            failures.append({"target": "behavior:py", "iter": i, "error": repr(exc)})
+        old_ts = _mutate_text(rng, ts_seeds)
+        new_ts = _mutate_text(rng, ts_seeds)
+        try:
+            classify_text_slice_behavior(old_ts, new_ts, old_start=1, old_end=4, new_start=1, new_end=4)
+        except Exception as exc:
+            failures.append({"target": "behavior:ts", "iter": i, "error": repr(exc)})
+        raw_secret = _mutate_text(rng, secret_seeds)
+        try:
+            redact_secrets(raw_secret)
+        except Exception as exc:
+            failures.append({"target": "redact", "iter": i, "error": repr(exc)})
+    # Also test cyclic $ref resilience in OpenAPI
+    cyclic_openapi = json.dumps({
+        "openapi": "3.0.3",
+        "components": {"schemas": {"Node": {"type": "object", "properties": {"next": {"$ref": "#/components/schemas/Node"}}, "required": ["next"]}}},
+        "paths": {"/n": {"post": {"requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Node"}}}}, "responses": {"200": {"description": "ok"}}}}},
+    })
+    try:
+        ops = parse_openapi(cyclic_openapi)
+        diff_openapi(ops, {})
+    except Exception as exc:
+        failures.append({"target": "openapi:cyclic_ref", "iter": 0, "error": repr(exc)})
+    return failures
+
+
 def run_fuzz(iterations: int = 400, seed: int = 20261127) -> dict[str, Any]:
     rng = random.Random(seed)
     t0 = time.perf_counter()
@@ -243,6 +294,7 @@ def run_fuzz(iterations: int = 400, seed: int = 20261127) -> dict[str, Any]:
         ("patches", fuzz_patches, iterations),
         ("config_policy", fuzz_config_policy, iterations // 2),
         ("report", fuzz_report, iterations // 2),
+        ("behavior_secrets", fuzz_behavior_and_secrets, iterations // 2),
     ]
     all_failures: list[dict[str, Any]] = []
     exec_counts: dict[str, int] = {}
