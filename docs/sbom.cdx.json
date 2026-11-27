@@ -1,0 +1,77 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:7c42d9b8-4a12-4c7a-9b1c-bf0000000100",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-27T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Butterfly",
+        "name": "butterfly-sbom-generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "bom-ref": "butterfly@0.1.0",
+      "name": "butterfly",
+      "version": "0.1.0",
+      "description": "Local-first static software change intelligence CLI (Python 3.11+ stdlib only).",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:pypi/butterfly@0.1.0"
+    }
+  },
+  "components": [
+    {
+      "type": "platform",
+      "bom-ref": "cpython-stdlib@3.14.3",
+      "name": "cpython-standard-library",
+      "version": "3.14.3",
+      "scope": "required",
+      "description": "Verified against Python >=3.11 runtime semantics (ast, sqlite3, json, subprocess, tomllib, unittest, trace, tracemalloc)."
+    },
+    {
+      "type": "library",
+      "bom-ref": "setuptools@>=68",
+      "name": "setuptools",
+      "version": ">=68",
+      "scope": "optional",
+      "description": "PEP 517 build backend declared in pyproject.toml. Offline build/editable install currently BLOCKED (B-09) in this environment due to absent wheel/network install.",
+      "purl": "pkg:pypi/setuptools"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "butterfly@0.1.0",
+      "dependsOn": [
+        "cpython-stdlib@3.14.3"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "name": "butterfly:third_party_runtime_dependencies",
+      "value": "0"
+    },
+    {
+      "name": "butterfly:network_calls_in_product",
+      "value": "none"
+    },
+    {
+      "name": "butterfly:external_scanners",
+      "value": "codeql=NOT_INSTALLED;semgrep=NOT_INSTALLED;pip-audit=NOT_INSTALLED"
+    },
+    {
+      "name": "butterfly:skills_quarantine",
+      "value": "140 third-party skills ignored by .gitignore and excluded from shipped package and git history"
+    }
+  ]
+}
+

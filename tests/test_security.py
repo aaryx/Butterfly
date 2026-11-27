@@ -188,5 +188,72 @@ class PolicyFileSafetyTests(TempRepoCase):
         self.assertIn("E_CONFIG", result.stderr)
 
 
+class OutputAndEnvironmentHardeningTests(TempRepoCase):
+    def test_terminal_bidi_ansi_and_newline_sanitized_across_reports(self):
+        import json
+        from butterfly.report import render
+
+        evil = "evil\x1b[31m\u202e\x9b\r\npath.py"
+        doc = {
+            "tool": {"name": "butterfly", "version": "0.1.0", "schema_version": 1},
+            "comparison": {"mode": "working-tree", "base": "HEAD", "head": "wt"},
+            "status": "PARTIAL",
+            "change_set": {"summary": {"changed_entities": 1}, "changes": [], "file_changes": []},
+            "impact": {
+                "summary": {"changed_entities": 1, "direct_dependents": 1, "transitive_dependents": 0, "potential_breakages": 1, "relevant_tests": 0},
+                "truncated": False,
+                "findings": [{
+                    "impact_id": "IMPACT-0001",
+                    "rule": "R2-SIGNATURE-CALLERS",
+                    "severity": "high",
+                    "consequence": "confirmed_dependency",
+                    "confidence": "statically_resolved",
+                    "depth": 1,
+                    "change": {"qualname": evil, "category": "signature_changed", "detail": evil},
+                    "affected": {"qualname": evil, "kind": "function", "location": {"path": evil, "line": 1}},
+                    "evidence": {"path": [{"from": evil, "edge": "calls", "location": {"path": evil, "line": 1}}], "limitations": [evil]},
+                    "limitations": [],
+                }],
+            },
+            "tests": {"mode": "targeted", "selected": [evil], "reasons": [evil]},
+            "coverage": {"call_sites": 1, "call_edges": 1, "unresolved_by_category": {}},
+            "limitations": {"blocking": 1, "blocking_codes": ["X"], "items": [{"code": "X", "severity": "blocking", "message": evil}]},
+            "unresolved": [],
+            "parse_errors": [],
+            "diagnostics": [],
+            "workflows": [],
+            "graphs": {},
+            "files": {},
+            "policy": {"verdict": "WARN", "scope": "repository", "effective_status": "PARTIAL", "global_status": "PARTIAL", "triggered": ["X"], "note": evil},
+        }
+        human = render(doc, "human")
+        md = render(doc, "markdown")
+        for out in (human, md):
+            self.assertNotIn("\x1b", out)
+            self.assertNotIn("\u202e", out)
+            self.assertNotIn("\x9b", out)
+        json.loads(render(doc, "json"))
+        json.loads(render(doc, "sarif"))
+
+    def test_gitutil_ignores_ambient_git_dir_and_external_diff(self):
+        old_gd = os.environ.get("GIT_DIR")
+        old_ext = os.environ.get("GIT_EXTERNAL_DIFF")
+        os.environ["GIT_DIR"] = str(self.repo / "nonexistent-git-dir")
+        os.environ["GIT_EXTERNAL_DIFF"] = "python -c 'raise SystemExit(99)'"
+        try:
+            self.assertTrue(gitutil.is_repository(str(self.repo)))
+            head_sha = gitutil.head_commit(str(self.repo))
+            self.assertIsNotNone(head_sha)
+        finally:
+            if old_gd is None:
+                os.environ.pop("GIT_DIR", None)
+            else:
+                os.environ["GIT_DIR"] = old_gd
+            if old_ext is None:
+                os.environ.pop("GIT_EXTERNAL_DIFF", None)
+            else:
+                os.environ["GIT_EXTERNAL_DIFF"] = old_ext
+
+
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

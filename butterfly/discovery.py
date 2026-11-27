@@ -119,12 +119,13 @@ class IgnoreRules:
             return
         self._rules.append((base, compiled, negate, dir_only))
 
-    def add_file(self, directory: str, filename: str) -> None:
+    def add_file(self, directory: str, filename: str, *, rel_base: str = "") -> None:
         path = os.path.join(directory, filename) if directory else filename
+        prefix = to_posix(rel_base) if rel_base else ""
         try:
             with open(path, "r", encoding="utf-8-sig", errors="replace") as handle:
                 for line in handle:
-                    self.add(to_posix(directory), line)
+                    self.add(prefix, line)
         except OSError:
             return
 

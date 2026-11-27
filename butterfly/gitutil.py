@@ -40,8 +40,17 @@ def _env() -> dict[str, str]:
         }
     )
     # Never let a repository's own configuration run an external diff or hook.
-    env.pop("GIT_EXTERNAL_DIFF", None)
-    env.pop("GIT_DIFF_OPTS", None)
+    for var in (
+        "GIT_EXTERNAL_DIFF",
+        "GIT_DIFF_OPTS",
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_INDEX_FILE",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_COMMON_DIR",
+        "GIT_SSH_COMMAND",
+    ):
+        env.pop(var, None)
     return env
 
 
@@ -55,13 +64,14 @@ class GitResult:
 
 def run_git(repo: str, args: Iterable[str], *, input_bytes: bytes | None = None,
             timeout: int = 60, check: bool = True) -> GitResult:
+    arg_list = [str(a) for a in args]
     argv = [
         "git",
         "--no-optional-locks",
         "-c", "core.fsmonitor=false",
         "-c", "core.hooksPath=" + os.devnull,
         "-c", "diff.external=",
-    ] + [str(a) for a in args]
+    ] + arg_list
     try:
         proc = subprocess.run(  # noqa: S603 - fixed argv, no shell
             argv,
@@ -76,12 +86,13 @@ def run_git(repo: str, args: Iterable[str], *, input_bytes: bytes | None = None,
     except FileNotFoundError as exc:
         raise GitError("git executable not found on PATH", hint="install Git to use change analysis") from exc
     except subprocess.TimeoutExpired as exc:
-        raise GitError(f"git {args} timed out after {timeout}s") from exc
+        raise GitError(f"git {arg_list} timed out after {timeout}s") from exc
     stderr = proc.stderr.decode("utf-8", errors="replace").strip()
-    result = GitResult(list(argv[3:]), proc.returncode, proc.stdout, stderr)
+    result = GitResult(arg_list, proc.returncode, proc.stdout, stderr)
     if check and proc.returncode != 0:
+        cmd_name = arg_list[0] if arg_list else "git"
         raise GitError(
-            f"git {args[0]} failed (exit {proc.returncode})",
+            f"git {cmd_name} failed (exit {proc.returncode})",
             detail=stderr[:800] or None,
         )
     return result

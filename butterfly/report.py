@@ -236,8 +236,8 @@ def render_markdown(document: dict[str, Any]) -> str:
     if not items:
         lines.append("None recorded.")
     for item in items:
-        lines.append(f"- **{item.get('code')}** ({item.get('severity')}): "
-                     f"{item.get('message')} — count {item.get('count')}")
+        lines.append(f"- **{sanitize(item.get('code', ''), 80)}** ({sanitize(item.get('severity', ''), 30)}): "
+                     f"{sanitize(item.get('message', ''), 200)} — count {item.get('count')}")
     lines.append("")
     lines.append("## Coverage")
     lines.append("")

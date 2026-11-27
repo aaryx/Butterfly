@@ -130,3 +130,19 @@ The last row is a design statement, not a measurement, and is labelled as such.
    - Dense 100k synthetic graph: build `9.167 s` (`453.0 MB`), reverse BFS `1.0203 s` (`26.0 MB`), SCC `1.726 s`, DOT `2.657 s`.
    - 23-module `butterfly/` self-index: cold cached `1.097 s`, warm cached `0.156 s`, uncached `0.502 s` (~3.2x warm speedup over uncached).
 
+## Phase 12 Million-Node Scaling Experiment (`benchmarks/scale_1m.py`)
+
+Measured on Windows 11 / CPython 3.14.3 (7.3 GB host RAM) using `tracemalloc` on deterministic `chain` graphs (`E = N - 1`, `reverse_bfs` with `max_depth=12`, `max_nodes=2000`):
+
+| shape | nodes | edges | build s | build peak MB | reverse BFS s | SCC s | has_cycle s | status |
+|---|---|---|---|---|---|---|---|---|
+| chain | 1,000 | 999 | 0.023 | 1.3 | 0.00032 | 0.002 | 0.002 | MEASURED |
+| chain | 10,000 | 9,999 | 0.219 | 13.2 | 0.00028 | 0.026 | 0.030 | MEASURED |
+| chain | 100,000 | 99,999 | 2.516 | 140.4 | 0.00021 | 0.376 | 0.517 | MEASURED |
+| chain | 250,000 | 249,999 | 6.708 | 345.3 | 0.00061 | 1.795 | 1.321 | MEASURED |
+| chain | 500,000 | 499,999 | 12.764 | 691.8 | 0.00033 | 2.725 | 2.690 | MEASURED |
+| chain | 1,000,000 | 999,999 | 26.391 | 1384.8 | 0.00051 | 5.586 | 5.681 | MEASURED |
+
+Linear scaling (`~1.38 KB` traced peak per node+edge, `0.51 ms` bounded BFS at 1M nodes, `5.59 s` iterative Tarjan SCC at 1M nodes). Dense `1,000,000`-node / `6,000,000`-edge graphs remain memory-bound in pure-Python object allocation without switching to packed integer indices/Rust, whereas realistic repository workloads (< 100k nodes) fit comfortably inside the Python oracle.
+
+
