@@ -99,7 +99,7 @@ Builds the test selection plan for the selected snapshots: `selected`,
 tests cannot fail.
 
 ### `simulate`
-`--patch FILE` applies a unified diff in memory; `--remove-symbol NAME` removes a
+`--patch FILE` applies a unified diff in memory; `--remove NAME` removes a
 symbol from an overlay. Both compare against the merge-base/`--base` tree and
 never touch the working tree. Optional `--format`.
 

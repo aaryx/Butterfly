@@ -16,7 +16,7 @@ test that now guards it. `OPEN` items are known and disclosed; they are not
 | DEF-0005 | medium | contracts | the same endpoint declared twice became two nodes, so contract impact missed one consumer | endpoint identity included the source path | `test_contracts.test_endpoint_removed_is_breaking` | FIXED |
 | DEF-0006 | medium | contracts | `INSERT` column order was not preserved, mis-attributing writes | columns stored in a set | `test_contracts.test_insert_writes_and_lists_columns` | FIXED |
 | DEF-0007 | low (precision) | impact | module/file entities reported as affected consequences | they are reachable through real import/declaration edges | none yet (see mitigation) | OPEN |
-| DEF-0008 | high (usability) | policy | on a repository with any dynamic construct, `--strict` exits 4 for every change, including comment-only ones | blocking limitations are repository-wide, not change-scoped | `test_scenarios.ScenarioFiveDynamic` asserts the intended behaviour | OPEN (by design, needs an escape hatch) |
+| DEF-0008 | high (usability) | policy | on a repository with any dynamic construct, `--strict` exits 4 for every change, including comment-only ones | blocking limitations were repository-wide, not change-scoped | `test_uncertainty_scope.py` (Cases A–F); `--scope change` evaluates change-relevant limitations while keeping global `status=PARTIAL` | FIXED (scoped mode) |
 | DEF-0009 | medium | store | `cache clear` guard could be bypassed by a crafted path | guard relied on prefix comparison | `test_store.test_clear_refuses_outside_path` | FIXED |
 | DEF-0010 | low | cli | `cache status` created the cache file it was reporting on | handler constructed the cache to read status | `test_cli.CacheCommands.test_cache_lifecycle` | FIXED |
 | DEF-0011 | low | cli | `doctor` crashed with `AttributeError` (exit 3) instead of reporting | missing `--format` argument registration | `test_cli.BasicCommands.test_doctor` | FIXED |
@@ -25,6 +25,16 @@ test that now guards it. `OPEN` items are known and disclosed; they are not
 | DEF-0014 | low | analysis hygiene | running analysis left untracked cache files in `git status` | no ignore file for the tool's own artefacts | `test_security.GitSafetyTests.test_analysis_does_not_touch_git_state` | FIXED |
 | DEF-0015 | low | uncertainty | instance-attribute calls were counted as blocking unresolved references | category derivation used `reason` only, defaulting to `unresolved_call` | `test_security`, `test_resolution` | FIXED |
 | DEF-0016 | medium | reporting | declared column nodes carried no source location, so evidence could not cite the schema | node created without a location | `test_contracts.test_create_table_columns_and_nullability` | FIXED |
+| DEF-0019 | low | distribution | no SBOM shipped for the package | no SBOM generated | `docs/sbom.cdx.json` (CycloneDX 1.5 JSON) | FIXED |
+| DEF-0020 | medium | test quality | no mutation testing executed | no mutation harness implemented | `benchmarks/mutate.py` (19/20 = 95.0% killed) | FIXED |
+| DEF-0021 | low | reporting | human summary printed `Unresolved (blocking) 0` while status was `PARTIAL` | omitted limitation codes and total blocking count | `report.py` prints `Blocking limitations N (codes...)`; verified against fixture | FIXED |
+| DEF-0022 | high | resolution | dynamic framework call (`requests.post(f"{BASE_URL}/...")`) incremented `call_edges` alongside `unresolved` | `_handle_framework_call` returned boolean `True` for both resolved and blocking unresolved | `test_resolution.test_dynamic_framework_call_is_not_counted_as_resolved_call_edge` | FIXED |
+| DEF-0023 | high | resolution | OpenAPI-declared operations without Python route decorators failed to match `requests.*` consumers | `_apply_openapi()` ran after `_resolve_calls()` in `_Builder.build()` | `test_resolution.test_openapi_only_endpoint_links_consumer_before_call_resolution` | FIXED |
+| DEF-0024 | critical | resolution | relative `from . import submodule` treated as top-level external import (`import submodule`) | `_resolve_imports` checked `import_fact.module is None` without `level == 0` | `test_resolution.test_from_dot_import_submodule_resolves` | FIXED |
+| DEF-0025 | critical | store | warm cache hits dropped Phase 2 `all_exports`, `scope_bindings`, `class_attributes`, and `router_prefixes` | `facts_from_dict` did not deserialize the 4 added `FileFacts` fields | `test_store.test_cached_facts_preserve_scope_bindings_class_attrs_router_prefixes_and_all_exports` | FIXED |
+| DEF-0026 | medium | security / report | markdown limitation message and human evidence location path were not sanitized for ANSI/bidi/C1 controls | `sanitize()` lacked C1/bidi/newline stripping and two call sites bypassed `sanitize()` | `test_security.test_terminal_bidi_ansi_and_newline_sanitized_across_reports` | FIXED |
+| DEF-0027 | medium | discovery | root-anchored `.gitignore` rules (`/foo`) never matched repository-relative paths | `add_file()` passed filesystem `root_abs` as prefix instead of `rel_base=""` | `test_discovery_git_engine.test_anchored_gitignore_negation_and_exclude_prefixes` | FIXED |
+| DEF-0028 | medium | performance | `_candidates()` performed linear `O(|nodes|)` scan per unresolved lookup | scanned `self._by_qualname` on every lookup | `butterfly/resolve.py` `_by_short_name` index (68-file self-host build 12.510s profiled -> 4.375s) | FIXED |
 
 ## Open items
 
@@ -36,18 +46,10 @@ Mitigation options: filter container kinds from the headline (keep in the
 explanation), or downgrade their severity to `info`. Not implemented because it
 needs a product decision about what a "module is affected" means.
 
-### DEF-0008 — repository-wide blocking limitations
-Affected: `uncertainty.py`, `policy.py`. A single unavoidable dynamic construct
-makes every analysis `PARTIAL`, which with `--strict` blocks every merge. This is
-correct by the stated contract and hostile in practice. Options: allow-listing
-specific unresolved records with a justification and an expiry, per-category
-`unknown_handling`, or scoping limitations to the change set. Each changes the
-contract, so none was implemented unilaterally.
-
 ### DEF-0017 — `util.py` statement coverage measured as 0%
 Affected: `benchmarks/coverage.py`. The harness reports 0% for `util.py` and
 `__main__.py` even though their functions are exercised; `trace` does not attribute
-module-level code of some imported modules, and `__main__` runs in a subprocess.
+module-level code of already-imported modules, and `__main__` runs in a subprocess.
 Reported as measured rather than adjusted; the overall figure is therefore a
 lower bound.
 
@@ -55,22 +57,6 @@ lower bound.
 Affected: `.github/workflows/*.yml`. SHA pinning is the recommended hardening;
 tags are used here with an explicit comment and a tracked item. A compromised tag
 would affect CI only (read-only permissions, no secrets).
-
-### DEF-0019 — no SBOM, no signed artefacts
-Affected: distribution. Zero runtime dependencies keeps the surface small, but a
-release should still ship an SBOM and provenance. Not implemented.
-
-### DEF-0021 — human summary does not show blocking limitation counts
-Affected: `report.py`. The human header prints `Unresolved (blocking) 0` while the
-analysis status is `PARTIAL`, because the line counts blocking *unresolved records*
-and the status also derives from `DYNAMIC_CONSTRUCTS`. A reviewer reading only the
-header can be surprised by `PARTIAL`. Observed in the verified README quick start.
-Fix: rename the line to `Blocking limitations N` and add the limitation codes.
-
-### DEF-0020 — no mutation testing executed
-Affected: test quality evidence. No mutation tool is installed and none was
-written in this run. Critical logic is covered by targeted tests and reviewed
-manually (`RELEASE_GATES.md` records the gate as NOT_EXECUTED, not passed).
 
 ## How defects are recorded
 

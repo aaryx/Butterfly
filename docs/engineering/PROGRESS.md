@@ -108,3 +108,18 @@ through a small non-destructive task"):
   roadmap.
 
 No skill script was executed.
+
+## Checkpoint 6 — Mission 2 (Phases 0–17: Semantic, Empirical, Safety & Scale Hardening)
+
+- **Baseline & Governance (Phases 0–1):** Independently verified baseline (165 tests, 23 `butterfly/` modules / 8,298 lines, 81.4% coverage), updated `.gitignore` & `pyproject.toml`, verified outside-repo & spaces+Unicode CLI execution; initialized local Git `main`. Offline `pip install -e .` remains **BLOCKED (B-09)** due to absent `setuptools`.
+- **Semantic Resolution v0.2 & Scoped Uncertainty (Phases 2–3):** Bumped `ADAPTER_VERSION = "0.2.0"`, fixed nested scopes, closures, re-exports, aliases, constructor/`super()`/`self.attr` tracking, type-annotated receiver inference (`INFERRED`/`POTENTIAL`), multi-method router prefixes, `star_import`/`ambiguous_receiver` honest unknowns, `DEF-0021` (`Blocking limitations N`), and `DEF-0008` (`--scope change` keeping global `PARTIAL` visible while evaluating change-scoped completeness).
+- **Empirical Evaluation Laboratory (Phase 4):** Fixed `_apply_openapi()` build ordering (`DEF-0023`) and `from . import submodule` resolution (`DEF-0024`). Built `benchmarks/eval_corpus.py`, `docs/evaluation/corpus_manifest.json` (external public GitHub clones marked `BLOCKED`, B-07), and 247 independently AST-verified call-site labels (`docs/evaluation/call_site_labels.json`).
+  - `python benchmarks/eval_corpus.py`: 247 call sites **P=0.9931 / R=0.9796 / F1=0.9863** (`butterfly-held`: P=0.9836, R=1.0000); 32 scenarios **P=1.0000 / R=0.9000 / F1=0.9474** (4/4 formatting zero-FP, 4/4 scope accuracy) vs 4 baselines (`direct_only` F1=0.8679, `naive_transitive` F1=0.7241, `file_level` F1=0.6774, `module_import` F1=0.5490).
+- **Verification, Profiling & Hardening (Phases 5–13):**
+  - Added BFS shortest-distance / Tarjan SCC oracles and adversarial `semdiff` tests (`test_graph_algorithms.py`, `test_semdiff.py`, `test_properties.py`).
+  - Profiled (`cProfile`/`tracemalloc`), fixed `FactCache` `facts_from_dict` loss of Phase 2 fields (`DEF-0025`), batched SQLite commits, and indexed `_by_short_name` (`DEF-0028`, cutting 68-file self-host build from 12.510s profiled to 4.375s / 17.9 MB).
+  - Mutation campaign (`python benchmarks/mutate.py`): **19/20 (95.0%) KILLED** across isolated sandbox copies; killed 3 uncovered mutants (`M04`, `M08`, `M15`), 1 defensive-invariant survivor (`M03`).
+  - Fuzz campaign (`python benchmarks/fuzz.py --iterations 1000`): **4,000 executions in 0.989 s, 0 failures**; suppressed `SyntaxWarning` on hostile Python syntax and fixed terminal C1/bidi/newline & `report.py` sanitization (`DEF-0026`).
+  - Coverage & Security (`tests/test_discovery_git_engine.py`, `tests/test_security.py`): fixed anchored `.gitignore` (`DEF-0027`), scrubbed ambient `GIT_DIR`/`GIT_EXTERNAL_DIFF`, generated CycloneDX 1.5 JSON SBOM (`docs/sbom.cdx.json`).
+  - 1M-node scaling (`python benchmarks/scale_1m.py`): linear scaling up to **1,000,000 nodes / 999,999 edges** (`26.935 s` build, `1,384.8 MB` peak traced memory, `1.31 ms` reverse BFS, `5.864 s` SCC).
+  - Final suite verification: `python -m compileall -q butterfly` (exit 0), `python -m unittest discover -s tests -t .` (**Ran 208 tests in 76.916s, OK (skipped=1)**), `python benchmarks/coverage.py` (**84.3%, 6412/7604**; `engine` 91.1%, `policy` 93.3%, `impact` 93.1%, `semdiff` 92.0%, `report` 95.3%, `model` 90.3%, `testimpact` 91.9%), 15/15 E2E developer CLI journeys passed.

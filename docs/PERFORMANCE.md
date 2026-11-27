@@ -77,7 +77,7 @@ Two-commit history, the second commit removes a required parameter from
 | warm analyze (median of 3) | 0.344 s |
 | analyze without cache (median of 3) | 0.410 s |
 | `index` | 0.055 s |
-| `simulate --remove-symbol` | 0.090 s |
+| `simulate --remove` | 0.086 s |
 | graph size | 96 nodes / 154 edges |
 | findings for the measured change | 7 |
 | JSON report size | 26 910 bytes |

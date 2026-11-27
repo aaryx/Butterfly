@@ -325,3 +325,38 @@ evaluation, million-node benchmark, Git commit/push of this work.
 
 Any claim stronger than "verified alpha within documented scope" would be
 unsupported by the evidence in this repository.
+
+---
+
+## 8. Mission 2 Hardening Addendum (2026-11-27)
+
+### 8.1 Before / After Evidence Comparison
+
+| Dimension | Baseline (Alpha v0.1) | After Mission 2 (Beta Candidate v0.2) | Source / Command |
+|---|---|---|---|
+| Implementation & Tests | 23 modules (8,298 lines), 165 tests (1 skip) | 23 modules (9,662 lines), **208 tests** (`207` passed, `1` skip) | `python -m unittest discover -s tests -t .` |
+| Statement coverage | `81.4%` (`5,231 / 6,424`) | **`84.3%`** (`6,412 / 7,604`); `engine` 73.1%→91.1%, `discovery` 56.6%→77.3%, `gitutil` 70.7%→75.8% | `python benchmarks/coverage.py` |
+| Call-site evaluation (247 AST-verified sites) | unmeasured externally | `commerce-lab` P=1.0000 R=0.8889; `butterfly-cal` P=1.0000 R=1.0000; `butterfly-held` P=0.9836 R=1.0000 (**overall P=0.9931, R=0.9796, F1=0.9863**) | `python benchmarks/eval_corpus.py` |
+| Change scenarios (32 Git commits) | 7 fixture scenarios only | 16 calibration (P=1.0000 R=1.0000) + 16 held-out (P=1.0000 R=0.7857); **overall P=1.0000, R=0.9000, F1=0.9474** vs 4 baselines | `python benchmarks/eval_corpus.py` |
+| Self-host index speed | `12.510 s` (profiled, `O(N^2)` `_candidates`) | **`4.375 s`**, `17.9 MB` peak (68 Python files, 5,164 call sites) | `resolve.py` `_by_short_name` + batched SQLite |
+| 1M-node scaling (`chain`) | `NOT_EXECUTED` | **1,000,000 nodes / 999,999 edges**: `26.935 s` build, `1,384.8 MB` peak, `1.31 ms` reverse BFS, `5.864 s` SCC | `python benchmarks/scale_1m.py` |
+| Mutation testing | `NOT_EXECUTED` (B-02) | **19/20 (95.0%) KILLED** (`1` defensive-invariant survivor `M03`) | `python benchmarks/mutate.py` |
+| Hostile-input fuzzing | `NOT_EXECUTED` (B-02) | **4,000 executions in 0.989 s, 0 failures** (`atheris` unavailable) | `python benchmarks/fuzz.py --iterations 1000` |
+| Defect remediation | `DEF-0008`, `DEF-0021`, `DEF-0019`, `DEF-0020` open | All fixed, plus **7 critical/high/medium bugs caught & fixed** (`DEF-0022..DEF-0028`) | `docs/engineering/DEFECT_REGISTER.md` |
+| Supply-chain & Git | No Git repo, no SBOM | Local Git `main`, third-party skills ignored, `docs/sbom.cdx.json` (CycloneDX 1.5), 0 runtime deps | `.gitignore`, `docs/sbom.cdx.json` |
+
+### 8.2 Rust Migration Decision
+
+Per ADR 0001 and Mission 2 evidence, **Python remains the right reference implementation and conformance oracle**:
+- Bounded impact traversal already runs in `< 2 ms` even at `1,000,000` chain nodes and `1.05 s` at worst-case `100k` dense graphs (`600k` edges).
+- Algorithmic bottlenecks (`_candidates` `O(N)` scan, per-file SQLite autocommit) yielded ~2.86× end-to-end speedup purely in stdlib Python once profiled.
+- A Rust toolchain (`B-01`) is neither available nor justified until Linux/macOS CI (`B-06`), packaging (`B-09`), and external open-source repo validation (`B-07`) confirm stable semantic rules across external corpora.
+
+### 8.3 Mission 2 Updated Classification
+
+**Verified beta candidate on Windows within local & self-hosting corpus scope.**
+Honest remaining gaps preventing general-availability release classification:
+1. Linux/macOS CI execution (`NOT_EXECUTED`, `B-06`).
+2. Editable/wheel installation (`BLOCKED`, `B-09`: `setuptools` absent offline).
+3. Cloned external public open-source repositories (`BLOCKED`, `B-07`: network cloning not authorized).
+4. Three modules remain below the 90% coverage bar (`discovery.py` 77.3%, `gitutil.py` 75.8%, `resolve.py` 82.1%) and 3 held-out structural gaps (`FN-11..FN-13`) remain documented.

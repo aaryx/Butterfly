@@ -4,6 +4,30 @@ All notable changes to this project. Format loosely follows Keep a Changelog;
 versions follow Semantic Versioning once 1.0 is reached. Every entry describes
 behaviour that exists in the tagged tree.
 
+## [0.2.0-beta-candidate] — 2026-11-27
+
+Beta candidate hardening (Python 3.11+ stdlib only, Windows verified; Linux/macOS CI,
+external public repo clones, and offline `setuptools` packaging remain open).
+
+### Added & Changed
+- Adapter v0.2.0: nested scopes/closures, explicit re-export resolution, local/class/alias
+  propagation, constructor/`super()`/`self.attr` resolution, parameter annotation `INFERRED`
+  edges (`potential_consequence`), multi-method router prefixes, `star_import` &
+  `ambiguous_receiver` blocking categories.
+- Impact-scoped uncertainty (`--scope repository|change` on `analyze`, `check`, `policy check`)
+  fixing `DEF-0008` while preserving global `PARTIAL` visibility and non-safety disclaimers.
+- Human report `Blocking limitations N (codes...)` summary (`DEF-0021`).
+- Performance: `O(1)` candidate lookup (`_by_short_name`), batched SQLite commits, and full
+  deserialization of Phase 2 `FileFacts` in `store.py`.
+- Reproducible stdlib evaluation (`benchmarks/eval_corpus.py`), mutation (`benchmarks/mutate.py`),
+  fuzzing (`benchmarks/fuzz.py`), 1M-node scaling (`benchmarks/scale_1m.py`), and CycloneDX 1.5
+  SBOM (`docs/sbom.cdx.json`).
+
+### Fixed
+- OpenAPI operations resolved before `_resolve_calls()`, `from . import submodule` treated
+  as relative import, dynamic framework calls never counted as resolved, anchored `.gitignore`
+  matching, ambient `GIT_DIR` scrubbing, and ANSI/bidi/newline sanitization in Markdown/human output.
+
 ## [0.1.0] — 2026-11-27
 
 First verified alpha. Python 3.11+ (verified on 3.14), Git required, zero runtime

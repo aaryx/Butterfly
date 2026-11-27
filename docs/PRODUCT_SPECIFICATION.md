@@ -138,7 +138,7 @@ does not execute tests.
 
 ## 9. Simulation
 
-`butterfly simulate --patch FILE` and `simulate --remove-symbol NAME` analyse a
+`butterfly simulate --patch FILE` and `simulate --remove NAME` analyse a
 hypothetical tree via an in-memory overlay. The working tree, the index and Git
 state are untouched (verified by tests that compare `git status --porcelain=v1`
 and file hashes before and after). `compare --left A --right B` reports

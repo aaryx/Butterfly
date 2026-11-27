@@ -4,41 +4,34 @@ Everything needed to resume this project without re-deriving context.
 
 ## 1. State of the tree
 
-- `butterfly/` — 24 modules, ~8 300 lines, zero runtime dependencies.
-- `tests/` — 13 test modules, ~2 100 lines, 165 tests (`unittest`).
-- `fixtures/` — one commerce lab (21 analysed files) + 7 scenario overlays.
-- `benchmarks/` — `bench.py` (performance), `coverage.py` (statement coverage).
-- `docs/` — vision, product, architecture, domain/graph models, CLI spec, analysis
-  contract, language support, threat model, policy rules, roadmap, ADRs 0001–0005,
-  research, evaluation, engineering logs.
-- Not a Git repository. Nothing has been committed or pushed.
+- `butterfly/` — 23 modules, 9,662 lines, zero runtime dependencies, `ADAPTER_VERSION = "0.2.0"`.
+- `tests/` — 16 files (`14` `test_*.py`), 3,209 lines, 208 tests (`unittest`; 207 passed, 1 documented symlink skip on Windows).
+- `fixtures/` — Commerce Lab (21 analysed files) + 7 scenario overlays.
+- `benchmarks/` — `bench.py` (performance), `coverage.py` (84.3% statement coverage), `eval_corpus.py` (247 call sites + 32 scenarios), `mutate.py` (19/20 = 95.0%), `fuzz.py` (4,000 runs, 0 failures), `scale_1m.py` (1M-node chain).
+- `docs/` — 43 Markdown files + `corpus_manifest.json`, `call_site_labels.json`, `sbom.cdx.json`.
+- Git repository initialized locally on `main` (never pushed). Third-party skills excluded via `.gitignore`.
 
 ## 2. Verify before doing anything
 
 ```bash
 cd /d/Project/Butterfly
-python -m unittest discover -s tests -t .      # expect: Ran 165 tests ... OK (skipped=1)
-python benchmarks/bench.py --skip-pipeline     # expect: table, no exception
-python -m butterfly --path fixtures/butterfly-commerce-lab status
+python -m unittest discover -s tests -t .      # expect: Ran 208 tests ... OK (skipped=1)
+python benchmarks/coverage.py                  # expect: ~84.3% (6412/7604)
+python benchmarks/mutate.py                    # expect: 19/20 (95.0%)
+python benchmarks/fuzz.py --iterations 1000    # expect: 4000 executions, failures=0
+python benchmarks/eval_corpus.py               # expect: 247 sites P=0.9931 R=0.9796; 32 scenarios P=1.0000 R=0.9000
 ```
 
 If the suite does not pass, stop and fix that first: do not build on a red tree.
 
-## 3. Next tasks in priority order
+## 3. Remaining backlog in priority order
 
-1. **DEF-0008 (highest value):** make blocking limitations scoped or allow-listable
-   so a repository with one dynamic construct can use `--strict`. Design constraint:
-   never let an allow-list turn an unknown into a "safe" verdict silently — an
-   allow-list entry must appear in the report with its justification and expiry.
-2. **DEF-0007:** filter container kinds (module/file) from headline findings while
-   keeping them in explanations. Requires a product decision recorded in an ADR.
-3. **Rename detection hardening:** require body-hash equality *and* import-graph
-   agreement before flagging a rename; add a fixture with two same-body functions.
-4. **YAML/Toml depth:** implement a documented subset parser (keys only) for YAML
-   configuration and OpenAPI, refusing what it cannot parse; add negative tests.
-5. **Framework breadth:** Django/DRF routes, Celery publishers, SQLAlchemy models.
-6. **Rust port** (blocked, B-01): start with graph + cache; use
-   `python benchmarks/bench.py --json` and the fixtures as the conformance oracle.
+1. **Linux / macOS CI execution (B-06):** push to an authorized Git remote / run GitHub Actions matrix.
+2. **Offline / environment packaging (B-09):** install `setuptools` + `build` in `.venv` and verify `pip install -e .`, wheel build, and `butterfly` console script.
+3. **External open-source repository corpus (B-07):** clone and annotate public Python repositories once authorized.
+4. **DEF-0007:** filter container kinds (`module`/`repository`) from headline findings while keeping them in explanations (requires ADR).
+5. **Remaining FN-11..FN-14 & coverage gaps:** ternary `IfExp`, chained `Runner().execute()`, event forward traversal, `discovery.py`/`gitutil.py`/`resolve.py` >=90% branch & statement coverage.
+6. **Rust port** (blocked, B-01): wait until Python oracle passes external corpus + Linux/macOS CI + packaging.
 
 ## 4. Non-negotiable invariants (do not regress)
 

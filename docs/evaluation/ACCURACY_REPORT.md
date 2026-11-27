@@ -168,7 +168,7 @@ because external network cloning is not authorized in this session.
 
 Observed mismatches:
 - 3 module-level constructor assignments (`Settings()`, `EventBus()`, `Router()` in `commerce-lab`) emit `defines` on the module constant rather than a `calls` edge from the module node.
-- 1 line-granularity collision on `butterfly/engine.py:203` (`len(gitutil.untracked_files(root))` shares line 203 with an internal call edge on the same line).
+- 1 line-granularity collision on `butterfly/engine.py:209` (`len(gitutil.untracked_files(root))` shares line 209 with an internal call edge on the same line).
 
 ### 7.3 32 Labeled Git-Commit Change Scenarios vs Baselines (`16 calibration` + `16 held-out`)
 

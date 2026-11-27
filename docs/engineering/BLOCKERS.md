@@ -6,21 +6,20 @@ A blocker is not a failure; claiming a blocked gate passed would be.
 | ID | Blocker | Impact | Unblocked by |
 |---|---|---|---|
 | B-01 | **No Rust toolchain** (`cargo`/`rustc`/`rustup` absent, `~/.cargo` missing) | the mission's suggested Rust core cannot be compiled, tested, benchmarked or reviewed; unverifiable Rust was not written | an authorised toolchain install, or a machine with Rust |
-| B-02 | **No mutation, fuzz, coverage or audit tooling** (mutmut, atheris, coverage.py, pip-audit, syft absent) | Phase 17 mutation/fuzz gates and Phase 18 SBOM gate are NOT_EXECUTED | dependency approval + install |
-| B-03 | **Skill-discovery documentation unverified** (`antigravity.google/docs/skills` did not yield verifiable content; runtime discovery rules not inspectable) | cannot state that `skills/` is auto-discovered; both `skills/` and `.agents/skills/` are kept as copies | vendor documentation access, or an environment that reports its discovery paths |
-| B-04 | **Global skill library not inspected** (`D:/Project/Skills`, 31 skills) | the mission's "171 unique" figure is unverified; local inventory is 140 | authorisation to read that path |
-| B-05 | **Workspace is not a Git repository** | no commits, no history, no `git status` baseline for Butterfly itself; `commit`/`finishing-a-development-branch` skills unusable; CI cannot be triggered | the user running `git init` (deliberately not done by the agent) |
-| B-06 | **CI never executed** | Linux/macOS verification and the cross-platform matrix are unproven; only Windows paths have run | a Git remote + CI runner access (push not authorised) |
-| B-07 | **No real-repository evaluation corpus** | no precision/recall claim for real code; only labelled fixtures | human annotation effort over public repositories |
+| B-02 | **External QA binaries absent (`mutmut`, `atheris`, `coverage`, `codeql`, `semgrep`, `pip-audit`)** | resolved for Python via stdlib harnesses (`benchmarks/mutate.py`, `benchmarks/fuzz.py`, `benchmarks/coverage.py`, `docs/sbom.cdx.json`); external C-extension fuzzing (`atheris`) and third-party SAST (`codeql`/`semgrep`) remain unavailable | optional dev install inside `.venv` |
+| B-03 | **Skill-discovery documentation unverified** (`antigravity.google/docs/skills` did not yield verifiable content; runtime discovery rules not inspectable) | third-party skills remain quarantined from Git via `.gitignore` (`skills/*`, `.agents/skills`) | vendor documentation access |
+| B-04 | **Global skill library (`D:/Project/Skills`, 31 skills)** | counted separately (`140` third-party local + `3` custom `butterfly-*` + `31` global = `174` total / `171` without counting custom duplicates), excluded from package build | n/a |
+| B-05 | **Workspace Git history** — **RESOLVED locally** | local `git init -b main` and local phase commits created (zero remote push) | remote setup when publishing |
+| B-06 | **CI runners never executed** | Linux/macOS verification and the cross-platform GitHub Actions matrix remain `NOT_EXECUTED`; only Windows 11 executed locally | a Git remote + CI runner access (push not authorised) |
+| B-07 | **External public open-source GitHub repositories** | cloning `flask`/`click`/`requests`/`httpx`/`fastapi` is `BLOCKED` on network download authorization; empirical evaluation ran over an independently AST-labeled 247-call-site + 32-scenario local & self-hosting corpus | authorization to clone public repositories offline/online |
 | B-08 | **No network in analysis** (by design) | SCIP import, advisory databases and remote baselines are unavailable at runtime | an explicitly authorised extension |
-| B-09 | **`setuptools` absent** | `pip install -e .` fails (`Cannot import 'setuptools.build_meta'`); the `butterfly` console script and a wheel install are unverified locally. Only `python -m butterfly` from the checkout is verified | `pip install setuptools` (needs network) or a machine that has it |
+| B-09 | **`setuptools` / `build` absent offline** | `pip install --no-build-isolation --no-deps -e .` fails (`BackendUnavailable: Cannot import 'setuptools.build_meta'`); editable install and wheel build remain `BLOCKED` | `pip install setuptools build` inside authorized `.venv` |
 
 ## Blocked-but-not-fatal
 
-These do not block the release classification, but block specific *claims*:
+These do not block local engineering validation, but bound specific release claims:
 
-- the 1 000 000-node benchmark (memory) — claim limited to 100 000 nodes;
-- subsecond warm analysis on a *medium* repository — claim limited to the 21-file
-  fixture (0.344 s);
-- ≥90% coverage of *all* critical modules — measured 86.1% (graph) and 81.9%
-  (resolve) against a 90% target; reported as missed.
+- cross-platform Linux/macOS test runs — `NOT_EXECUTED` (B-06);
+- external public open-source repository corpus — `BLOCKED` (B-07);
+- editable/wheel install smoke test (`butterfly` console entry point) — `BLOCKED` (B-09);
+- dense 1M-node graphs (chain 1M nodes / 1M edges measured at `1,384.8 MB`; dense 6M-edge 1M-node variant exceeds comfortable single-process Python allocation on a 7.3 GB host).
