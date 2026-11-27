@@ -249,3 +249,25 @@ def working_tree_status(repo: str) -> list[tuple[str, str]]:
         path = chunk[3:].decode("utf-8", errors="surrogateescape")
         entries.append((status.strip() or "M", path))
     return entries
+
+
+def rev_list(repo: str, rev_range: str = "HEAD", *, max_count: int = 20) -> list[tuple[str, str]]:
+    """Return ``(commit_sha, subject)`` pairs in oldest-to-newest order."""
+    if ".." in rev_range:
+        left, right = rev_range.split("..", 1)
+        range_arg = f"{validate_ref(left)}..{validate_ref(right)}"
+    else:
+        range_arg = validate_ref(rev_range)
+    cap = max(1, min(int(max_count), 100))
+    result = run_git(
+        repo,
+        ["log", "--reverse", f"-n{cap}", "--format=%H%x09%s", range_arg],
+        check=True,
+    )
+    out: list[tuple[str, str]] = []
+    for line in result.stdout.decode("utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        sha, _, subj = line.partition("\t")
+        out.append((sha.strip(), subj.strip()))
+    return out

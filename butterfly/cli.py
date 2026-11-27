@@ -237,6 +237,34 @@ def build_parser() -> argparse.ArgumentParser:
     ws_gr.add_argument("--limit", type=int, default=5000)
     ws_gr.add_argument("--output", metavar="PATH", default=None)
 
+    arch = subparsers.add_parser("architecture", help="evaluate declarative architectural rules and cycles")
+    arch_sub = arch.add_subparsers(dest="arch_command")
+    for op in ("check", "diff", "report", "cycles"):
+        p_ar = arch_sub.add_parser(op, help=f"run architecture {op}")
+        _add_comparison_options(p_ar)
+        _add_output_options(p_ar, ("human", "json"))
+        if op == "check":
+            p_ar.add_argument("--strict", action="store_true", help="fail on incomplete analysis or warnings")
+    arch_exp = arch_sub.add_parser("explain", help="explain one architecture violation by id")
+    arch_exp.add_argument("violation_id", help="ARCH-... violation id")
+    _add_comparison_options(arch_exp)
+    _add_output_options(arch_exp, ("human", "json"))
+
+    hist = subparsers.add_parser("history", help="inspect historical changes for a symbol")
+    hist.add_argument("--symbol", required=True, help="symbol name or qualname")
+    hist.add_argument("--range", dest="rev_range", default="HEAD", help="git ref or A..B range")
+    hist.add_argument("--limit", type=int, default=15)
+    hist.add_argument("--no-cache", dest="no_cache", action="store_true")
+    _add_output_options(hist, ("human", "json"))
+
+    evol = subparsers.add_parser("evolution", help="analyze structural coupling and cycle trends over Git history")
+    evol.add_argument("--from", dest="from_ref", default=None, help="start ref")
+    evol.add_argument("--to", dest="to_ref", default="HEAD", help="end ref")
+    evol.add_argument("--range", dest="rev_range", default=None, help="git ref or A..B range")
+    evol.add_argument("--limit", type=int, default=15)
+    evol.add_argument("--no-cache", dest="no_cache", action="store_true")
+    _add_output_options(evol, ("human", "json"))
+
     subparsers.add_parser("version", help="print the version")
     return parser
 
@@ -1165,6 +1193,105 @@ def cmd_workspace(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_architecture(args: argparse.Namespace) -> int:
+    from .architecture import evaluate_architecture, load_architecture_spec
+
+    root = _root(args)
+    sub = getattr(args, "arch_command", None) or "check"
+    fmt = getattr(args, "format", "human")
+    spec = load_architecture_spec(root)
+    result = _run_analysis(root, args)
+    arch_doc = evaluate_architecture(
+        result.old_graph,
+        result.new_graph,
+        spec,
+        change_set=result.change_set,
+    )
+    arch_doc["analysis_status"] = result.document["status"]
+
+    if sub == "explain":
+        vid = args.violation_id
+        match = next((v for v in arch_doc["violations"] if v["violation_id"] == vid), None)
+        if match is None:
+            raise UsageError(f"architecture violation not found: {vid}")
+        if fmt == "json":
+            _emit(json.dumps(match, indent=2, sort_keys=True) + "\n", args)
+        else:
+            print(f"BUTTERFLY architecture explain {vid}")
+            print(f"  rule           {match['rule_id']} ({match['rule_type']}) [{match['state']}]")
+            print(f"  severity       {match['severity']}")
+            print(f"  message        {sanitize(match['message'], 160)}")
+            print(f"  remediation    {sanitize(match.get('remediation', ''), 160)}")
+        return EXIT_OK
+
+    if fmt == "json":
+        _emit(json.dumps(arch_doc, indent=2, sort_keys=True) + "\n", args)
+    else:
+        s = arch_doc["summary"]
+        print(f"BUTTERFLY architecture {sub}: verdict={arch_doc['verdict']} status={arch_doc['analysis_status']}")
+        print(f"  rules          {arch_doc['rules_count']}  total={s['total']} new={s['new']} existing={s['existing']} resolved={s['resolved']} cycles={s['cycles']}")
+        for v in arch_doc["violations"][:12]:
+            print(f"  [{v['state'].upper():<8}] {v['violation_id']} {v['rule_id']} {sanitize(v['message'], 120)}")
+
+    if sub == "check":
+        if getattr(args, "strict", False) and arch_doc["analysis_status"] != "COMPLETE":
+            return EXIT_INCOMPLETE
+        if arch_doc["verdict"] == "FAIL":
+            return EXIT_POLICY
+    return EXIT_OK
+
+
+def cmd_history(args: argparse.Namespace) -> int:
+    from .evolution import symbol_history
+
+    root = _root(args)
+    doc = symbol_history(
+        root,
+        args.symbol,
+        rev_range=getattr(args, "rev_range", "HEAD") or "HEAD",
+        limit=getattr(args, "limit", 15),
+        use_cache=not getattr(args, "no_cache", False),
+    )
+    if getattr(args, "format", "human") == "json":
+        _emit(json.dumps(doc, indent=2, sort_keys=True) + "\n", args)
+    else:
+        print(f"BUTTERFLY history: {doc['resolved_symbol']} ({len(doc['change_events'])} change(s) in {doc['commits_scanned']} commits)")
+        for ev in doc["change_events"][:10]:
+            print(f"  {ev['short_sha']}  {','.join(ev['categories']):<22}  {sanitize(ev['subject'], 80)}")
+        for hc in doc["historical_co_changes"][:5]:
+            print(f"  co-changed (historical_correlation): {hc['symbol']} ({hc['count']}x)")
+    return EXIT_OK
+
+
+def cmd_evolution(args: argparse.Namespace) -> int:
+    from .evolution import analyze_evolution
+
+    root = _root(args)
+    rev_range = getattr(args, "rev_range", None)
+    if not rev_range:
+        from_ref = getattr(args, "from_ref", None)
+        to_ref = getattr(args, "to_ref", "HEAD") or "HEAD"
+        rev_range = f"{from_ref}..{to_ref}" if from_ref else to_ref
+    doc = analyze_evolution(
+        root,
+        rev_range=rev_range,
+        limit=getattr(args, "limit", 15),
+        use_cache=not getattr(args, "no_cache", False),
+    )
+    if getattr(args, "format", "human") == "json":
+        _emit(json.dumps(doc, indent=2, sort_keys=True) + "\n", args)
+    else:
+        t = doc["trends"]
+        print(f"BUTTERFLY evolution ({doc['commits_analyzed']} commits)")
+        print(
+            f"  deltas         nodes={t['node_delta']:+d} edges={t['edge_delta']:+d} "
+            f"cross_mod={t['cross_module_edge_delta']:+d} cycles={t['cycle_delta']:+d} unres={t['unresolved_delta']:+d}"
+        )
+        for c in doc["co_change_correlations"][:5]:
+            print(f"  correlation    {c['file_a']} <-> {c['file_b']} ({c['co_change_count']}x) [{c['provenance']}]")
+    return EXIT_OK
+
+
 def _read_text(path: str) -> str:
     try:
         with open(path, "r", encoding="utf-8-sig") as handle:
@@ -1195,6 +1322,9 @@ COMMANDS = {
     "backend": cmd_backend,
     "evidence": cmd_evidence,
     "workspace": cmd_workspace,
+    "architecture": cmd_architecture,
+    "history": cmd_history,
+    "evolution": cmd_evolution,
     "version": cmd_version,
 }
 
