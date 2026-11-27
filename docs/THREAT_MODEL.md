@@ -156,6 +156,7 @@ pull-request code in a privileged context, and pin all `uses:` action references
 | Git state untouched | `test_security.GitSafetyTests` |
 | roots cannot escape | `test_security.PathContainmentTests` |
 | symlink escape refused | `test_security.PathContainmentTests` (skipped where the OS forbids symlink creation) |
+| Windows UNC / drive-relative / tsconfig plugins / nested URL secrets | `test_security.Phase8SecurityRedTeamTests` |
 | secrets never in reports | `test_security.SecretHygieneTests` |
 | hostile paths / long names / unicode | `test_security.PathContainmentTests`, `test_scenarios` |
 | corrupt cache recovery | `test_store.CorruptionTests` |

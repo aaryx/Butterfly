@@ -88,37 +88,35 @@ attaches evidence to every claim.
   no API key, no network.
 - It does not claim a change is safe. A policy `PASS` means "the configured rules
   were satisfied".
-- It does not infer types or resolve dynamic dispatch; those constructs are
-  reported as unresolved.
-- It does not analyse languages other than Python (0.1). Other code files are
-  counted and force `PARTIAL`.
+- It does not infer arbitrary runtime types or resolve dynamic dispatch; dynamic
+  constructs stay explicitly unresolved.
+- Languages outside Python, TypeScript/JavaScript (via optional non-executing Compiler API backend),
+  SQL, OpenAPI JSON, and supported config formats are counted as `unsupported` and force `PARTIAL`.
 - It does not prove that unselected tests cannot fail.
 
 ## Installation
 
-Requires Python 3.11+ (verified on 3.14) and Git on `PATH`. No third-party packages.
+Requires Python 3.11+ (verified on 3.14) and Git on `PATH`. Zero third-party Python
+runtime dependencies (`dependencies = []` in `pyproject.toml`). Optional TypeScript/JavaScript
+Compiler API extraction uses isolated Node + `typescript@5.9.3` under `.butterfly-backends/ts/`
+(verified with `butterfly backend doctor typescript`; never required for Python analysis).
 
-**Verified method — run from a checkout, no install step:**
+**Verified methods:**
 
 ```bash
+# Option A: Build and install wheel / editable package
+python -m pip install -e .        # verified inside isolated .venv
+butterfly --version               # console entry point
+butterfly backend doctor          # inspect optional TS/JS Compiler API availability
+
+# Option B: Run directly from checkout without install
 cd /path/to/butterfly
 python -m butterfly --version
 python -m butterfly --path /path/to/your/repo status
 ```
 
-`python -m butterfly` works from the repository root because the package sits in the
-current directory. From another directory, either pass an absolute path to the
-package checkout via `PYTHONPATH` or install it:
-
-```bash
-python -m pip install -e .        # requires setuptools in the target environment
-butterfly --version               # entry point defined in pyproject.toml
-```
-
-The editable install is **not verified in the environment where this release was
-built** (`setuptools` is not installed there and installing it needs network
-access), so it is documented as an option, not as a verified installation path. No
-wheel or binary distribution exists yet; see [Roadmap](docs/ROADMAP.md).
+Build and distribution artifacts (wheel + sdist) are validated via `python -m build --no-isolation`
+and `twine check dist/*`.
 
 ## Quick start
 
@@ -174,15 +172,22 @@ python -m butterfly check  --base origin/main --head HEAD --strict
 | `diff` | semantic changes only |
 | `impact` | dependents of a symbol or file |
 | `explain` | explain one finding from the last analysis |
+| `slice` | export a bounded, secret-redacted evidence slice for one finding |
 | `graph` | export the graph (`--format dot|json`) |
 | `coverage` | analysis coverage metrics |
 | `tests` | test selection plan |
 | `simulate` | hypothetical patch or symbol removal |
 | `compare` | compare consequences of two patches |
-| `policy` | re-evaluate policy (`check`) |
+| `policy` | re-evaluate policy (`check`, supports `--strict-warn`) |
 | `check` | analyse + policy, the CI entry point |
 | `report` | re-render the last analysis |
 | `cache` | `status` / `clear` |
+| `backend` | inspect optional adapter backend readiness (`doctor` / `status`) |
+| `evidence` | import, validate, list, inspect, status, and clear runtime telemetry/coverage |
+| `workspace` | multi-repository federation (`init`, `validate`, `status`, `index`, `analyze`, `graph`) |
+| `architecture` | architectural layer/isolation/cycle governance (`check`, `diff`, `explain`, `cycles`, `report`) |
+| `history` | bounded Git entity change timeline |
+| `evolution` | structural deltas & co-change correlations across commits |
 | `version` | versions and schema versions |
 
 Full contract: [docs/CLI_SPECIFICATION.md](docs/CLI_SPECIFICATION.md).
@@ -230,10 +235,11 @@ involved.
 
 | Language | Status |
 |---|---|
-| Python | supported (documented resolution rules) |
+| Python | supported (stdlib `ast`, `ADAPTER_VERSION = 0.5.1`) |
+| TypeScript / JavaScript | supported via optional isolated Node Compiler API host (`typescript@5.9.3`, zero target execution; missing backend degrades cleanly to `PARTIAL`) |
 | SQL | documented subset (DDL/DML for schema and query dependencies) |
-| OpenAPI | JSON only, documented subset |
-| Configuration (`.env`, `.ini`, `.json`, `.toml`) | keys only, values never reported |
+| OpenAPI | JSON only, documented subset (YAML emits explicit limitation note) |
+| Configuration (`.env`, `.ini`, `.json`, `.toml`) | keys only, secret values redacted |
 | Anything else | discovered, classified `unsupported`, counted, forces `PARTIAL` |
 
 Full capability matrix, including what is *not* supported and why:
@@ -288,51 +294,31 @@ Limitations are enumerated in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) §4
 ## Performance
 
 Measured on Windows 11, AMD Ryzen-class 12-thread CPU, CPython 3.14.3
-(`python benchmarks/bench.py`):
+(`benchmarks/bench.py` and `benchmarks/scale_1m.py`):
 
 | Workload | Result |
 |---|---|
-| Fixture analysis, cold cache (21 files, 96 nodes / 154 edges) | 0.560 s |
-| Fixture analysis, warm cache | 0.344 s |
-| Fixture analysis, no cache | 0.410 s |
-| Reverse traversal, 100 000 nodes / 300 000 edges | 0.026 s |
-| Reverse traversal, 100 000 nodes / 600 000 edges (dense) | 1.59 s |
-| SCC, 100 000 nodes | 1.05–2.60 s |
-| Peak memory, 100 000 nodes / 600 000 edges | 453 MB |
+| Fixture analysis, cold cache / warm cache / no cache | see [docs/PERFORMANCE.md](docs/PERFORMANCE.md) |
+| 1,000,000-node chain build + reverse BFS + Tarjan SCC (`scale_1m.py`) | 28.235 s build, 0.00029 s BFS, 5.455 s SCC, 763.5 MB peak traced memory |
+| Memory retention over 8 repeated multi-repo workspace/evidence runs | < 8 MB retained growth, < 64 MB peak (`tests/test_performance_retention.py`) |
 
-No medium-sized real repository was benchmarked in this release, and the
-1 000 000-node configuration was not attempted (memory). Full method, hardware and
-caveats: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+Full method, hardware, and synthetic 50k/100k shape numbers: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## Accuracy
 
-Fixture-only, as of this release: 165 tests pass; all 24 assertions across seven
-acceptance scenarios hold; 0 confirmed false positives and 0 confirmed false
-negatives in the labelled fixtures; call resolution 61.9% (74.3% excluding calls on
-locally-typed values) on the acceptance fixture.
+Empirical call-site & commit evaluation across three frozen SHA-256 corpora
+(`benchmarks/eval_external.py`, `benchmarks/eval_ts_external.py`, `benchmarks/eval_fresh.py`):
 
-**No real-repository precision/recall has been measured.** The evaluation harness,
-ground-truth construction and gaps are documented in
-[docs/evaluation/](docs/evaluation/), including registers of known false
-negatives.
+- **External Python (`requests`, `click`, `httpx`, `flask`, `fastapi` — 320 sites, 52 commits):** overall F1 `0.9774` (`held_out P=1.0000, R=0.9875, F1=0.9937`, `0/34` unknown FPs), commit `semAcc=0.9808`.
+- **External TypeScript/JS (`zod`, `commander`, `got`, `hono` — 367 sites, 51 commits):** overall `P=0.9664, R=0.9600, F1=0.9632`, `held_out F1=0.9600` (`0/67` unknown FPs), commit `semAcc=0.9804` (`held_out=1.0000`, `0` parse errors across 1,217 files).
+- **Fresh Unseen Holdout (`jinja`, `anyio`, `ky`, `ufo`, `immer`, `ofetch`, `marked` — 555 sites, 116 commits):** overall `P=0.9661, R=0.9415, F1=0.9536`, **`0/89` unknown FPs** (`immer`/`ky`/`marked` `1.0000` F1), commit `semAcc=0.8534`, `evPath=1.0000`, `0` parse errors.
 
 ## Known limitations
 
-1. **Python only.** A JavaScript or Go consumer of your API is invisible (and makes
-   the analysis `PARTIAL`).
-2. **No type inference.** Calls on parameters/locals are unresolved
-   (`local_binding`, informational) — a service object passed as a parameter would
-   be missed.
-3. **Dynamic constructs block strict mode.** With `--strict`, any blocking
-   limitation (dynamic SQL, dynamic dispatch, unsupported language, unresolved
-   call) yields exit 4 — for *every* change, including comment-only ones. This is
-   by design and it is uncomfortable in practice (DEF-0008).
-4. **Contract depth.** OpenAPI `$ref` is not resolved; YAML is not parsed; the SQL
-   dialect is a conservative subset.
-5. **Module-level findings.** Container entities can appear as "affected"
-   (DEF-0007).
-6. **No mutation/fuzz campaign, no SBOM, Linux/macOS untested.** See
-   [docs/engineering/RELEASE_GATES.md](docs/engineering/RELEASE_GATES.md).
+1. **Dynamic dispatch & dynamic imports stay unresolved.** Butterfly refuses to guess dynamic calls (`obj[k]()`, `import_module(var)`), which keeps precision high (`0` unknown FPs on 156+ unseen dynamic sites) while flagging incomplete visibility as `PARTIAL`.
+2. **Contract & schema depth.** OpenAPI `$ref` external chains and YAML OpenAPI bodies remain out of scope (YAML contracts emit an explicit note); SQL parses a conservative DDL/DML subset.
+3. **Scoped vs repo completeness.** `--strict` enforces repo-wide completeness (exits `4` if any unresolved item exists); PR workflows can use `--scope change --require-complete` while keeping global `PARTIAL` visible.
+4. **Hosted multi-OS CI status.** All 275 tests, `106/106` mutants, `78,750` fuzz executions, and packaging checks pass on Windows 11; hosted Linux and macOS CI runs (`B-06`) await push approval to GitHub. See [docs/engineering/RELEASE_GATES.md](docs/engineering/RELEASE_GATES.md).
 
 ## Roadmap
 

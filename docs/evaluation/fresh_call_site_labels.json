@@ -1,0 +1,6893 @@
+[
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/async_utils.py",
+    "line": 51,
+    "caller": "jinja2.async_utils.async_variant.decorator",
+    "expr": "pass_eval_context",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.utils.pass_eval_context"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/async_utils.py",
+    "line": 93,
+    "caller": "jinja2.async_utils.auto_aiter",
+    "expr": "_IteratorToAsyncIterator",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.async_utils._IteratorToAsyncIterator"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/async_utils.py",
+    "line": 99,
+    "caller": "jinja2.async_utils.auto_to_list",
+    "expr": "auto_aiter",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.async_utils.auto_aiter"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 57,
+    "caller": "jinja2.bccache.Bucket",
+    "expr": "self.reset",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.bccache.Bucket.reset"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 68,
+    "caller": "jinja2.bccache.Bucket",
+    "expr": "self.reset",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.bccache.Bucket.reset"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 73,
+    "caller": "jinja2.bccache.Bucket",
+    "expr": "self.reset",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.bccache.Bucket.reset"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 79,
+    "caller": "jinja2.bccache.Bucket",
+    "expr": "self.reset",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.bccache.Bucket.reset"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 92,
+    "caller": "jinja2.bccache.Bucket",
+    "expr": "self.load_bytecode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.bccache.Bucket.load_bytecode"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 97,
+    "caller": "jinja2.bccache.Bucket",
+    "expr": "self.write_bytecode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.bccache.Bucket.write_bytecode"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 173,
+    "caller": "jinja2.bccache.BytecodeCache",
+    "expr": "self.get_cache_key",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.bccache.BytecodeCache.get_cache_key"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 174,
+    "caller": "jinja2.bccache.BytecodeCache",
+    "expr": "self.get_source_checksum",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.bccache.BytecodeCache.get_source_checksum"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 175,
+    "caller": "jinja2.bccache.BytecodeCache",
+    "expr": "Bucket",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.bccache.Bucket"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 176,
+    "caller": "jinja2.bccache.BytecodeCache",
+    "expr": "self.load_bytecode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.bccache.BytecodeCache.load_bytecode"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 181,
+    "caller": "jinja2.bccache.BytecodeCache",
+    "expr": "self.dump_bytecode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.bccache.BytecodeCache.dump_bytecode"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 206,
+    "caller": "jinja2.bccache.FileSystemBytecodeCache",
+    "expr": "self._get_default_cache_dir",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.bccache.FileSystemBytecodeCache._get_default_cache_dir"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 261,
+    "caller": "jinja2.bccache.FileSystemBytecodeCache",
+    "expr": "self._get_cache_filename",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.bccache.FileSystemBytecodeCache._get_cache_filename"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 279,
+    "caller": "jinja2.bccache.FileSystemBytecodeCache",
+    "expr": "self._get_cache_filename",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.bccache.FileSystemBytecodeCache._get_cache_filename"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 134,
+    "caller": "jinja2.compiler.has_safe_repr",
+    "expr": "has_safe_repr",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.has_safe_repr"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 137,
+    "caller": "jinja2.compiler.has_safe_repr",
+    "expr": "has_safe_repr",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.has_safe_repr"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 146,
+    "caller": "jinja2.compiler.find_undeclared",
+    "expr": "UndeclaredNameVisitor",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.UndeclaredNameVisitor"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 178,
+    "caller": "jinja2.compiler.Frame",
+    "expr": "Symbols",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.idtracking.Symbols"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 194,
+    "caller": "jinja2.compiler.Frame",
+    "expr": "Symbols",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.idtracking.Symbols"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 227,
+    "caller": "jinja2.compiler.Frame",
+    "expr": "Frame",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.Frame"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 228,
+    "caller": "jinja2.compiler.Frame",
+    "expr": "Frame",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.Frame"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 238,
+    "caller": "jinja2.compiler.Frame",
+    "expr": "self.copy",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.Frame.copy"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 283,
+    "caller": "jinja2.compiler.UndeclaredNameVisitor",
+    "expr": "VisitorExit",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.VisitorExit"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 319,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "Optimizer",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.optimizer.Optimizer"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 380,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "TemplateAssertionError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.exceptions.TemplateAssertionError"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 389,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.temporary_identifier",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.temporary_identifier"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 390,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 398,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 399,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.indent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.indent"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 400,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 401,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.outdent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.outdent"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 402,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 403,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.indent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.indent"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 404,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 405,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.outdent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.outdent"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 408,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 410,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 423,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 425,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 430,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 436,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.start_write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.start_write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 437,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 438,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.end_write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.end_write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 445,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 467,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.newline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.newline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 468,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 497,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 502,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 506,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 508,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 513,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 515,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 517,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 519,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 522,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 524,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 526,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 528,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 531,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.write",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.write"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 545,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "DependencyFinderVisitor",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.DependencyFinderVisitor"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 560,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.temporary_identifier",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.temporary_identifier"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 564,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 565,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.indent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.indent"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 566,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 567,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.outdent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.outdent"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 568,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 569,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.indent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.indent"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 570,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 571,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 572,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.indent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.indent"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 573,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 577,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.outdent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.outdent"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 578,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.outdent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.outdent"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 586,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 586,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.get_resolve_func",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.get_resolve_func"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 588,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 594,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 602,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 608,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.choose_async",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.choose_async"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 616,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "MacroRef",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.MacroRef"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 629,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "find_undeclared",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.find_undeclared"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 642,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.fail",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.fail"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 661,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 661,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.func",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.func"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 662,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.indent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.indent"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 664,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.buffer",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.buffer"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 665,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.enter_frame",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.enter_frame"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 667,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.push_parameter_definitions",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.push_parameter_definitions"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 670,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 671,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.indent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.indent"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 675,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 680,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "self.writeline",
+    "expected_category": "internal",
+    "expected_targets": [
+      "jinja2.compiler.CodeGenerator.writeline"
+    ]
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/__init__.py",
+    "line": 57,
+    "caller": "jinja2.__getattr__",
+    "expr": "AttributeError",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/_identifier.py",
+    "line": 4,
+    "caller": "jinja2._identifier",
+    "expr": "re.compile",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/async_utils.py",
+    "line": 35,
+    "caller": "jinja2.async_utils.async_variant.decorator",
+    "expr": "tuple",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/async_utils.py",
+    "line": 35,
+    "caller": "jinja2.async_utils.async_variant.decorator",
+    "expr": "set",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/async_utils.py",
+    "line": 59,
+    "caller": "jinja2.async_utils",
+    "expr": "type",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/async_utils.py",
+    "line": 64,
+    "caller": "jinja2.async_utils.auto_await",
+    "expr": "type",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/async_utils.py",
+    "line": 67,
+    "caller": "jinja2.async_utils.auto_await",
+    "expr": "inspect.isawaitable",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/async_utils.py",
+    "line": 82,
+    "caller": "jinja2.async_utils._IteratorToAsyncIterator",
+    "expr": "next",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/async_utils.py",
+    "line": 90,
+    "caller": "jinja2.async_utils.auto_aiter",
+    "expr": "hasattr",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/async_utils.py",
+    "line": 93,
+    "caller": "jinja2.async_utils.auto_aiter",
+    "expr": "iter",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 66,
+    "caller": "jinja2.bccache.Bucket",
+    "expr": "len",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 85,
+    "caller": "jinja2.bccache.Bucket",
+    "expr": "TypeError",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 135,
+    "caller": "jinja2.bccache.BytecodeCache",
+    "expr": "NotImplementedError",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 142,
+    "caller": "jinja2.bccache.BytecodeCache",
+    "expr": "NotImplementedError",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 212,
+    "caller": "jinja2.bccache.FileSystemBytecodeCache._unsafe_dir",
+    "expr": "RuntimeError",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 223,
+    "caller": "jinja2.bccache.FileSystemBytecodeCache",
+    "expr": "hasattr",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 226,
+    "caller": "jinja2.bccache.FileSystemBytecodeCache",
+    "expr": "os.getuid",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 230,
+    "caller": "jinja2.bccache.FileSystemBytecodeCache",
+    "expr": "os.mkdir",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 235,
+    "caller": "jinja2.bccache.FileSystemBytecodeCache",
+    "expr": "os.chmod",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/bccache.py",
+    "line": 236,
+    "caller": "jinja2.bccache.FileSystemBytecodeCache",
+    "expr": "os.lstat",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 696,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/compiler.py",
+    "line": 1980,
+    "caller": "jinja2.compiler.CodeGenerator",
+    "expr": "setattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/environment.py",
+    "line": 385,
+    "caller": "jinja2.environment.Environment",
+    "expr": "setattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/environment.py",
+    "line": 440,
+    "caller": "jinja2.environment.Environment",
+    "expr": "setattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/environment.py",
+    "line": 479,
+    "caller": "jinja2.environment.Environment",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/environment.py",
+    "line": 489,
+    "caller": "jinja2.environment.Environment",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/ext.py",
+    "line": 273,
+    "caller": "jinja2.ext.InternationalizationExtension",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/ext.py",
+    "line": 276,
+    "caller": "jinja2.ext.InternationalizationExtension",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/ext.py",
+    "line": 280,
+    "caller": "jinja2.ext.InternationalizationExtension",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/ext.py",
+    "line": 281,
+    "caller": "jinja2.ext.InternationalizationExtension",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/filters.py",
+    "line": 1180,
+    "caller": "jinja2.filters.do_round",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/loaders.py",
+    "line": 668,
+    "caller": "jinja2.loaders.ModuleLoader",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/loaders.py",
+    "line": 672,
+    "caller": "jinja2.loaders.ModuleLoader",
+    "expr": "__import__",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/nodes.py",
+    "line": 62,
+    "caller": "jinja2.nodes.NodeType",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/nodes.py",
+    "line": 141,
+    "caller": "jinja2.nodes.Node",
+    "expr": "setattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/nodes.py",
+    "line": 143,
+    "caller": "jinja2.nodes.Node",
+    "expr": "setattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/nodes.py",
+    "line": 165,
+    "caller": "jinja2.nodes.Node",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/nodes.py",
+    "line": 249,
+    "caller": "jinja2.nodes.Node",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/nodes.py",
+    "line": 265,
+    "caller": "jinja2.nodes.Node._dump",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/jinja2/nodes.py",
+    "line": 764,
+    "caller": "jinja2.nodes._FilterTestCommon",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/__init__.py",
+    "line": 11,
+    "caller": "anyio",
+    "expr": "install_lazy_importer",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._lazyimport.install_lazy_importer"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/__init__.py",
+    "line": 149,
+    "caller": "anyio",
+    "expr": "fix_package_names",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._lazyimport.fix_package_names"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/__init__.py",
+    "line": 150,
+    "caller": "anyio",
+    "expr": "set_deprecated_aliases",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._lazyimport.set_deprecated_aliases"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 122,
+    "caller": "anyio._backends._asyncio",
+    "expr": "RunVar",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio.lowlevel.RunVar"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 250,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "TaskState",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TaskState"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 261,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "self._timeout",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope._timeout"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 268,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "self._deliver_cancellation",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope._deliver_cancellation"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 311,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "self._restart_cancellation_in_parent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope._restart_cancellation_in_parent"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 339,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "is_anyio_cancellation",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.is_anyio_cancellation"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 361,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "is_anyio_cancellation",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.is_anyio_cancellation"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 408,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "self.cancel",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope.cancel"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 435,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "_task_started",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio._task_started"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 499,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "self._restart_cancellation_in_parent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope._restart_cancellation_in_parent"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 516,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "self._deliver_cancellation",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope._deliver_cancellation"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 534,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "self._timeout",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope._timeout"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 553,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "self._restart_cancellation_in_parent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope._restart_cancellation_in_parent"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 620,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "CancelScope",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 650,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "CancelScope",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 667,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "is_anyio_cancellation",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.is_anyio_cancellation"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 765,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "TaskHandle",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._tasks.TaskHandle"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 790,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "TaskState",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TaskState"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 815,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "get_coro_name",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio.abc._tasks.get_coro_name"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 820,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "self._spawn",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TaskGroup._spawn"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 843,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "get_callable_name",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio.abc._tasks.get_callable_name"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 844,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "_AsyncioTaskStatus",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio._AsyncioTaskStatus"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 845,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "CancelScope",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 847,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "call_for_coroutine",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio.abc._tasks.call_for_coroutine"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 848,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "self._spawn",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TaskGroup._spawn"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 860,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "CancelScope",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 903,
+    "caller": "anyio._backends._asyncio.WorkerThreadPool",
+    "expr": "WorkerThread",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.WorkerThread"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 976,
+    "caller": "anyio._backends._asyncio.WorkerThread",
+    "expr": "claim_worker_thread",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._eventloop.claim_worker_thread"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1020,
+    "caller": "anyio._backends._asyncio.WorkerThread",
+    "expr": "self._run_job",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.WorkerThread._run_job"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1031,
+    "caller": "anyio._backends._asyncio",
+    "expr": "WorkerThreadPool",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.WorkerThreadPool"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1044,
+    "caller": "anyio._backends._asyncio._reset_threadpool_after_fork",
+    "expr": "WorkerThreadPool",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.WorkerThreadPool"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1071,
+    "caller": "anyio._backends._asyncio.StreamReaderWrapper",
+    "expr": "ClosedResourceError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._exceptions.ClosedResourceError"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1116,
+    "caller": "anyio._backends._asyncio.Process",
+    "expr": "CancelScope",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1134,
+    "caller": "anyio._backends._asyncio.Process",
+    "expr": "self.wait",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.Process.wait"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1139,
+    "caller": "anyio._backends._asyncio.Process",
+    "expr": "self.wait",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.Process.wait"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1284,
+    "caller": "anyio._backends._asyncio.DatagramProtocol",
+    "expr": "convert_ipv6_sockaddr",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._sockets.convert_ipv6_sockaddr"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1302,
+    "caller": "anyio._backends._asyncio.SocketStream",
+    "expr": "ResourceGuard",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._synchronization.ResourceGuard"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1303,
+    "caller": "anyio._backends._asyncio.SocketStream",
+    "expr": "ResourceGuard",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._synchronization.ResourceGuard"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1402,
+    "caller": "anyio._backends._asyncio._RawSocketMixin",
+    "expr": "ResourceGuard",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._synchronization.ResourceGuard"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1403,
+    "caller": "anyio._backends._asyncio._RawSocketMixin",
+    "expr": "ResourceGuard",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._synchronization.ResourceGuard"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1573,
+    "caller": "anyio._backends._asyncio.TCPSocketListener",
+    "expr": "ResourceGuard",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._synchronization.ResourceGuard"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1585,
+    "caller": "anyio._backends._asyncio.TCPSocketListener",
+    "expr": "CancelScope",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1606,
+    "caller": "anyio._backends._asyncio.TCPSocketListener",
+    "expr": "SocketStream",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.SocketStream"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1632,
+    "caller": "anyio._backends._asyncio.UNIXSocketListener",
+    "expr": "ResourceGuard",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._synchronization.ResourceGuard"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1642,
+    "caller": "anyio._backends._asyncio.UNIXSocketListener",
+    "expr": "UNIXSocketStream",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.UNIXSocketStream"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1683,
+    "caller": "anyio._backends._asyncio.UDPSocket",
+    "expr": "ResourceGuard",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._synchronization.ResourceGuard"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1684,
+    "caller": "anyio._backends._asyncio.UDPSocket",
+    "expr": "ResourceGuard",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._synchronization.ResourceGuard"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1746,
+    "caller": "anyio._backends._asyncio.ConnectedUDPSocket",
+    "expr": "ResourceGuard",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._synchronization.ResourceGuard"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1747,
+    "caller": "anyio._backends._asyncio.ConnectedUDPSocket",
+    "expr": "ResourceGuard",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._synchronization.ResourceGuard"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1877,
+    "caller": "anyio._backends._asyncio",
+    "expr": "RunVar",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio.lowlevel.RunVar"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1878,
+    "caller": "anyio._backends._asyncio",
+    "expr": "RunVar",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio.lowlevel.RunVar"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1902,
+    "caller": "anyio._backends._asyncio.Event",
+    "expr": "self.is_set",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.Event.is_set"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1934,
+    "caller": "anyio._backends._asyncio.Lock",
+    "expr": "self.release",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.Lock.release"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1954,
+    "caller": "anyio._backends._asyncio.Lock",
+    "expr": "self.release",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.Lock.release"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1991,
+    "caller": "anyio._backends._asyncio.Lock",
+    "expr": "AsyncIOTaskInfo",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.AsyncIOTaskInfo"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 1992,
+    "caller": "anyio._backends._asyncio.Lock",
+    "expr": "self.locked",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.Lock.locked"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2031,
+    "caller": "anyio._backends._asyncio.Semaphore",
+    "expr": "self.release",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.Semaphore.release"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2047,
+    "caller": "anyio._backends._asyncio.Semaphore",
+    "expr": "self.release",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.Semaphore.release"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2080,
+    "caller": "anyio._backends._asyncio.Semaphore",
+    "expr": "SemaphoreStatistics",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._core._synchronization.SemaphoreStatistics"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2096,
+    "caller": "anyio._backends._asyncio.CapacityLimiter",
+    "expr": "self.acquire",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CapacityLimiter.acquire"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2104,
+    "caller": "anyio._backends._asyncio.CapacityLimiter",
+    "expr": "self.release",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CapacityLimiter.release"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2143,
+    "caller": "anyio._backends._asyncio.CapacityLimiter",
+    "expr": "self.acquire_on_behalf_of_nowait",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CapacityLimiter.acquire_on_behalf_of_nowait"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2157,
+    "caller": "anyio._backends._asyncio.CapacityLimiter",
+    "expr": "self.acquire_on_behalf_of",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CapacityLimiter.acquire_on_behalf_of"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2162,
+    "caller": "anyio._backends._asyncio.CapacityLimiter",
+    "expr": "self.acquire_on_behalf_of_nowait",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CapacityLimiter.acquire_on_behalf_of_nowait"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2172,
+    "caller": "anyio._backends._asyncio.CapacityLimiter",
+    "expr": "self._notify_next_waiter",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CapacityLimiter._notify_next_waiter"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2179,
+    "caller": "anyio._backends._asyncio.CapacityLimiter",
+    "expr": "self.release_on_behalf_of",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CapacityLimiter.release_on_behalf_of"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2183,
+    "caller": "anyio._backends._asyncio.CapacityLimiter",
+    "expr": "self.release_on_behalf_of",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CapacityLimiter.release_on_behalf_of"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2193,
+    "caller": "anyio._backends._asyncio.CapacityLimiter",
+    "expr": "self._notify_next_waiter",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CapacityLimiter._notify_next_waiter"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2204,
+    "caller": "anyio._backends._asyncio",
+    "expr": "RunVar",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio.lowlevel.RunVar"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2315,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self.get_loop",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner.get_loop"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2397,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self.get_loop",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner.get_loop"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2398,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self._run_tests_and_fixtures",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner._run_tests_and_fixtures"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2402,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self.get_loop",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner.get_loop"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2412,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self.get_loop",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner.get_loop"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2413,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self._call_in_runner_task",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner._call_in_runner_task"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2415,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self._raise_async_exceptions",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner._raise_async_exceptions"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2420,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self.get_loop",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner.get_loop"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2421,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self._call_in_runner_task",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner._call_in_runner_task"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2424,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self._raise_async_exceptions",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner._raise_async_exceptions"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2426,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self.get_loop",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner.get_loop"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2434,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self.get_loop",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner.get_loop"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2435,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self._call_in_runner_task",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner._call_in_runner_task"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2437,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self._raise_async_exceptions",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner._raise_async_exceptions"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2446,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self.get_loop",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner.get_loop"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2447,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self._call_in_runner_task",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner._call_in_runner_task"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2461,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self.get_loop",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner.get_loop"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2467,
+    "caller": "anyio._backends._asyncio.TestRunner",
+    "expr": "self._raise_async_exceptions",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TestRunner._raise_async_exceptions"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2500,
+    "caller": "anyio._backends._asyncio.AsyncIOBackend.wrapper",
+    "expr": "get_callable_name",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio.abc._tasks.get_callable_name"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2501,
+    "caller": "anyio._backends._asyncio.AsyncIOBackend.wrapper",
+    "expr": "TaskState",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TaskState"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2560,
+    "caller": "anyio._backends._asyncio.AsyncIOBackend",
+    "expr": "CancelScope",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2571,
+    "caller": "anyio._backends._asyncio.AsyncIOBackend",
+    "expr": "CancelScope",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.CancelScope"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2598,
+    "caller": "anyio._backends._asyncio.AsyncIOBackend",
+    "expr": "TaskGroup",
+    "expected_category": "internal",
+    "expected_targets": [
+      "anyio._backends._asyncio.TaskGroup"
+    ]
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 186,
+    "caller": "anyio._backends._asyncio.is_anyio_cancellation",
+    "expr": "isinstance",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 191,
+    "caller": "anyio._backends._asyncio.is_anyio_cancellation",
+    "expr": "isinstance",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 220,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "math.isnan",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 221,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "ValueError",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 226,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "set",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 233,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "set",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 241,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "RuntimeError",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 281,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "RuntimeError",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 283,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "RuntimeError",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 291,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "RuntimeError",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 335,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "isinstance",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 338,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "isinstance",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 361,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "isinstance",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 437,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "isinstance",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 524,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "float",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 525,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "math.isnan",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 526,
+    "caller": "anyio._backends._asyncio.CancelScope",
+    "expr": "ValueError",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 603,
+    "caller": "anyio._backends._asyncio._AsyncioTaskStatus",
+    "expr": "RuntimeError",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 623,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "set",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 628,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "RuntimeError",
+    "expected_category": "builtin",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 136,
+    "caller": "anyio._backends._asyncio.find_root_task",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 771,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 772,
+    "caller": "anyio._backends._asyncio.TaskGroup",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_backends/_asyncio.py",
+    "line": 2684,
+    "caller": "anyio._backends._asyncio.AsyncIOBackend",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_core/_fileio.py",
+    "line": 93,
+    "caller": "anyio._core._fileio.AsyncFile",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_core/_sockets.py",
+    "line": 53,
+    "caller": "anyio._core._sockets",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_core/_typedattr.py",
+    "line": 34,
+    "caller": "anyio._core._typedattr.TypedAttributeSet",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_lazyimport.py",
+    "line": 48,
+    "caller": "anyio._lazyimport.install_lazy_importer.__getattr__",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_lazyimport.py",
+    "line": 52,
+    "caller": "anyio._lazyimport.install_lazy_importer.__getattr__",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_lazyimport.py",
+    "line": 75,
+    "caller": "anyio._lazyimport.fix_package_names",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/_lazyimport.py",
+    "line": 107,
+    "caller": "anyio._lazyimport.set_deprecated_aliases.__getattr__",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/abc/_tasks.py",
+    "line": 35,
+    "caller": "anyio.abc._tasks.get_coro_name",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/abc/_tasks.py",
+    "line": 43,
+    "caller": "anyio.abc._tasks.get_callable_name",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/abc/_tasks.py",
+    "line": 44,
+    "caller": "anyio.abc._tasks.get_callable_name",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/itertools.py",
+    "line": 223,
+    "caller": "anyio.itertools.Chain",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/pytest_plugin.py",
+    "line": 198,
+    "caller": "anyio.pytest_plugin.pytest_pycollect_makeitem",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/pytest_plugin.py",
+    "line": 279,
+    "caller": "anyio.pytest_plugin.pytest_pyfunc_call",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/streams/memory.py",
+    "line": 51,
+    "caller": "anyio.streams.memory._MemoryObjectItemReceiver",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "language": "python",
+    "file": "src/anyio/to_process.py",
+    "line": 162,
+    "caller": "anyio.to_process.run_sync",
+    "expr": "getattr",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 178,
+    "caller": "source.core.Ky",
+    "expr": "isResponseSizeError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.utils.type-guards.isResponseSizeError"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 351,
+    "caller": "source.core.Ky.Ky.create",
+    "expr": "cloneInitHookOptions",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.cloneInitHookOptions"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 362,
+    "caller": "source.core.Ky.Ky.create",
+    "expr": "ky.#run",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#run"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 365,
+    "caller": "source.core.Ky.Ky.create",
+    "expr": "ky.#throwProcessedError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#throwProcessedError"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 398,
+    "caller": "source.core.Ky.Ky.create",
+    "expr": "ky.#raceBodyRead",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#raceBodyRead"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 401,
+    "caller": "source.core.Ky.Ky.create",
+    "expr": "ky.#raceBodyRead",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#raceBodyRead"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 402,
+    "caller": "source.core.Ky.Ky.create",
+    "expr": "ky.#getResponseRequest",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#getResponseRequest"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 406,
+    "caller": "source.core.Ky.Ky.create",
+    "expr": "ky.#raceWithTotalTimeout",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#raceWithTotalTimeout"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 409,
+    "caller": "source.core.Ky.Ky.create",
+    "expr": "ky.#parseJson",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#parseJson"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 421,
+    "caller": "source.core.Ky.Ky.create",
+    "expr": "ky.#throwProcessedError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#throwProcessedError"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 428,
+    "caller": "source.core.Ky.Ky.create",
+    "expr": "ky.#throwProcessedError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#throwProcessedError"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 516,
+    "caller": "source.core.Ky.Ky",
+    "expr": "this.#createManagedSignal",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#createManagedSignal"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 593,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "this.#runBeforeRequestHooks",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#runBeforeRequestHooks"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 598,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "this.#retry",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#retry"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 612,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "this.#runAfterResponseHooks",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#runAfterResponseHooks"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 614,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "isForceRetryError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.utils.type-guards.isForceRetryError"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 625,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "this.#shouldThrowHttpErrors",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#shouldThrowHttpErrors"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 632,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "this.#getResponseRequest",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#getResponseRequest"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 632,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "this.#getNormalizedOptions",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#getNormalizedOptions"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 634,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "this.#getResponseData",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#getResponseData"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 635,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "this.#throwIfAbortedByUser",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#throwIfAbortedByUser"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 636,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "this.#throwIfTotalTimeoutExhausted",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#throwIfTotalTimeoutExhausted"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 646,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "this.#retryFromError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#retryFromError"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 649,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "this.#decorateResponse",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#decorateResponse"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 658,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "this.#setResponseRequest",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#setResponseRequest"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 658,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "this.#getResponseRequest",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#getResponseRequest"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 659,
+    "caller": "source.core.Ky.Ky.#run",
+    "expr": "this.#decorateResponse",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#decorateResponse"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 695,
+    "caller": "source.core.Ky.Ky.#calculateRetryDelay",
+    "expr": "NonError.wrap",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.errors.NonError.NonError.wrap"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 698,
+    "caller": "source.core.Ky.Ky.#calculateRetryDelay",
+    "expr": "isForceRetryError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.utils.type-guards.isForceRetryError"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 699,
+    "caller": "source.core.Ky.Ky.#calculateRetryDelay",
+    "expr": "this.#calculateDelay",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#calculateDelay"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 710,
+    "caller": "source.core.Ky.Ky.#calculateRetryDelay",
+    "expr": "this.#raceWithTotalTimeout",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#raceWithTotalTimeout"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 711,
+    "caller": "source.core.Ky.Ky.#calculateRetryDelay",
+    "expr": "this.#throwIfAbortedByUser",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#throwIfAbortedByUser"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 725,
+    "caller": "source.core.Ky.Ky.#calculateRetryDelay",
+    "expr": "isTimeoutError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.utils.type-guards.isTimeoutError"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 730,
+    "caller": "source.core.Ky.Ky.#calculateRetryDelay",
+    "expr": "this.#calculateDelay",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#calculateDelay"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 733,
+    "caller": "source.core.Ky.Ky.#calculateRetryDelay",
+    "expr": "isHTTPError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.utils.type-guards.isHTTPError"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 743,
+    "caller": "source.core.Ky.Ky.#calculateRetryDelay",
+    "expr": "this.#calculateDelay",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#calculateDelay"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 754,
+    "caller": "source.core.Ky.Ky.#calculateRetryDelay",
+    "expr": "this.#calculateDelay",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#calculateDelay"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 758,
+    "caller": "source.core.Ky.Ky.#calculateRetryDelay",
+    "expr": "isNetworkError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.utils.type-guards.isNetworkError"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 762,
+    "caller": "source.core.Ky.Ky.#calculateRetryDelay",
+    "expr": "this.#calculateDelay",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#calculateDelay"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 771,
+    "caller": "source.core.Ky.Ky.#decorateResponse",
+    "expr": "this.#getResponseRequest",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#getResponseRequest"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 773,
+    "caller": "source.core.Ky.Ky.#decorateResponse",
+    "expr": "this.#parseJson",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#parseJson"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 777,
+    "caller": "source.core.Ky.Ky.#decorateResponse",
+    "expr": "this.#decorateResponse",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#decorateResponse"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 777,
+    "caller": "source.core.Ky.Ky.#decorateResponse",
+    "expr": "this.#setResponseRequest",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#setResponseRequest"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 800,
+    "caller": "source.core.Ky.Ky.#throwProcessedError",
+    "expr": "this.#getNormalizedOptions",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#getNormalizedOptions"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 816,
+    "caller": "source.core.Ky.Ky.#getResponseData",
+    "expr": "this.#getResponseRequest",
+    "expected_category": "internal",
+    "expected_targets": [
+      "source.core.Ky.Ky.#getResponseRequest"
+    ]
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 64,
+    "caller": "source.core.Ky",
+    "expr": "Symbol",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 73,
+    "caller": "source.core.Ky",
+    "expr": "setTimeout",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 77,
+    "caller": "source.core.Ky",
+    "expr": "clearTimeout",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 492,
+    "caller": "source.core.Ky.Ky",
+    "expr": "String",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 965,
+    "caller": "source.core.Ky.Ky.#raceWithTotalTimeout",
+    "expr": "setTimeout",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 1000,
+    "caller": "source.core.Ky.Ky.#raceWithTotalTimeout",
+    "expr": "clearTimeout",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/retry-timing.ts",
+    "line": 53,
+    "caller": "source.core.retry-timing",
+    "expr": "Number",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/retry-timing.ts",
+    "line": 54,
+    "caller": "source.core.retry-timing",
+    "expr": "Number",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/retry-timing.ts",
+    "line": 55,
+    "caller": "source.core.retry-timing",
+    "expr": "Number",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/retry-timing.ts",
+    "line": 56,
+    "caller": "source.core.retry-timing",
+    "expr": "Number",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 66,
+    "caller": "source.core.Ky",
+    "expr": "globalThis.performance?.now",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 66,
+    "caller": "source.core.Ky",
+    "expr": "Date.now",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 70,
+    "caller": "source.core.Ky",
+    "expr": "Promise.race",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 74,
+    "caller": "source.core.Ky",
+    "expr": "resolve",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 76,
+    "caller": "source.core.Ky",
+    "expr": "promise.finally",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 91,
+    "caller": "source.core.Ky",
+    "expr": "operationPromise.then",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 102,
+    "caller": "source.core.Ky",
+    "expr": "/;\\s*charset\\s*=\\s*(?:\"([^\"]+)\"|([^;,\\s]+))/i.exec",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 116,
+    "caller": "source.core.Ky",
+    "expr": "(contentType.split(';', 1)[0] ?? '').trim().toLowerCase",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 116,
+    "caller": "source.core.Ky",
+    "expr": "(contentType.split(';', 1)[0] ?? '').trim",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "source/core/Ky.ts",
+    "line": 116,
+    "caller": "source.core.Ky",
+    "expr": "contentType.split",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 44,
+    "caller": "src.encoding.encodeHash",
+    "expr": "encode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.encode"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 61,
+    "caller": "src.encoding.encodeQueryValue",
+    "expr": "encode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.encode"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 82,
+    "caller": "src.encoding.encodeQueryKey",
+    "expr": "encodeQueryValue",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.encodeQueryValue"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 94,
+    "caller": "src.encoding.encodePath",
+    "expr": "encode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.encode"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 113,
+    "caller": "src.encoding.encodeParam",
+    "expr": "encodePath",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.encodePath"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 142,
+    "caller": "src.encoding.decodePath",
+    "expr": "decode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.decode"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 154,
+    "caller": "src.encoding.decodeQueryKey",
+    "expr": "decode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.decode"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 166,
+    "caller": "src.encoding.decodeQueryValue",
+    "expr": "decode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.decode"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 175,
+    "caller": "src.encoding.encodeHost",
+    "expr": "toASCII",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.punycode.toASCII"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/parse.ts",
+    "line": 68,
+    "caller": "src.parse.parseURL",
+    "expr": "hasProtocol",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.hasProtocol"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/parse.ts",
+    "line": 69,
+    "caller": "src.parse.parseURL",
+    "expr": "parseURL",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.parse.parseURL"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/parse.ts",
+    "line": 69,
+    "caller": "src.parse.parseURL",
+    "expr": "parsePath",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.parse.parsePath"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/parse.ts",
+    "line": 84,
+    "caller": "src.parse.parseURL",
+    "expr": "parsePath",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.parse.parsePath"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/parse.ts",
+    "line": 136,
+    "caller": "src.parse.parseAuth",
+    "expr": "decode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.decode"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/parse.ts",
+    "line": 137,
+    "caller": "src.parse.parseAuth",
+    "expr": "decode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.decode"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/parse.ts",
+    "line": 160,
+    "caller": "src.parse.parseHost",
+    "expr": "decode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.decode"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/parse.ts",
+    "line": 224,
+    "caller": "src.parse.parseFilename",
+    "expr": "parseURL",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.parse.parseURL"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/punycode.ts",
+    "line": 76,
+    "caller": "src.punycode.toASCII",
+    "expr": "s",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.punycode.s"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/punycode.ts",
+    "line": 80,
+    "caller": "src.punycode.toASCII",
+    "expr": "s",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.punycode.s"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/query.ts",
+    "line": 61,
+    "caller": "src.query.parseQuery",
+    "expr": "decodeQueryKey",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.decodeQueryKey"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/query.ts",
+    "line": 65,
+    "caller": "src.query.parseQuery",
+    "expr": "decodeQueryValue",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.decodeQueryValue"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/query.ts",
+    "line": 102,
+    "caller": "src.query.encodeQueryItem",
+    "expr": "encodeQueryKey",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.encodeQueryKey"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/query.ts",
+    "line": 109,
+    "caller": "src.query.encodeQueryItem",
+    "expr": "encodeQueryKey",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.encodeQueryKey"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/query.ts",
+    "line": 109,
+    "caller": "src.query.encodeQueryItem",
+    "expr": "encodeQueryValue",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.encodeQueryValue"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/query.ts",
+    "line": 114,
+    "caller": "src.query.encodeQueryItem",
+    "expr": "encodeQueryKey",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.encodeQueryKey"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/query.ts",
+    "line": 114,
+    "caller": "src.query.encodeQueryItem",
+    "expr": "encodeQueryValue",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.encodeQueryValue"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/query.ts",
+    "line": 135,
+    "caller": "src.query.stringifyQuery",
+    "expr": "encodeQueryItem",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.query.encodeQueryItem"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 30,
+    "caller": "src.url.$URL",
+    "expr": "parseURL",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.parse.parseURL"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 32,
+    "caller": "src.url.$URL",
+    "expr": "decode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.decode"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 33,
+    "caller": "src.url.$URL",
+    "expr": "decode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.decode"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 34,
+    "caller": "src.url.$URL",
+    "expr": "decode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.decode"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 35,
+    "caller": "src.url.$URL",
+    "expr": "decodePath",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.decodePath"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 36,
+    "caller": "src.url.$URL",
+    "expr": "parseQuery",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.query.parseQuery"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 37,
+    "caller": "src.url.$URL",
+    "expr": "decode",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.decode"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 41,
+    "caller": "src.url.$URL",
+    "expr": "parseHost",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.parse.parseHost"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 45,
+    "caller": "src.url.$URL",
+    "expr": "parseHost",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.parse.parseHost"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 49,
+    "caller": "src.url.$URL",
+    "expr": "parseAuth",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.parse.parseAuth"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 53,
+    "caller": "src.url.$URL",
+    "expr": "parseAuth",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.parse.parseAuth"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 65,
+    "caller": "src.url.$URL",
+    "expr": "stringifyQuery",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.query.stringifyQuery"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 88,
+    "caller": "src.url.$URL",
+    "expr": "encodeHost",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.encodeHost"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 92,
+    "caller": "src.url.$URL",
+    "expr": "encodePath",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.encodePath"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 92,
+    "caller": "src.url.$URL",
+    "expr": "encodeHash",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.encodeHash"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 99,
+    "caller": "src.url.$URL",
+    "expr": "parseAuth",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.parse.parseAuth"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 111,
+    "caller": "src.url.$URL",
+    "expr": "encodeHost",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.encoding.encodeHost"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 126,
+    "caller": "src.url.$URL.append",
+    "expr": "withTrailingSlash",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.withTrailingSlash"
+    ]
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 32,
+    "caller": "src.encoding.encode",
+    "expr": "encodeURI",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 127,
+    "caller": "src.encoding.decode",
+    "expr": "decodeURIComponent",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/query.ts",
+    "line": 99,
+    "caller": "src.query.encodeQueryItem",
+    "expr": "String",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 101,
+    "caller": "src.url.$URL",
+    "expr": "encodeURIComponent",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/url.ts",
+    "line": 102,
+    "caller": "src.url.$URL",
+    "expr": "encodeURIComponent",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 32,
+    "caller": "src.encoding.encode",
+    "expr": "encodeURI(\"\" + text).replace",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 61,
+    "caller": "src.encoding.encodeQueryValue",
+    "expr": "JSON.stringify",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 82,
+    "caller": "src.encoding.encodeQueryKey",
+    "expr": "encodeQueryValue(text).replace",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 113,
+    "caller": "src.encoding.encodeParam",
+    "expr": "encodePath(text).replace",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 142,
+    "caller": "src.encoding.decodePath",
+    "expr": "text.replace",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 154,
+    "caller": "src.encoding.decodeQueryKey",
+    "expr": "text.replace",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/encoding.ts",
+    "line": 166,
+    "caller": "src.encoding.decodeQueryValue",
+    "expr": "text.replace",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/parse.ts",
+    "line": 4,
+    "caller": "src.parse",
+    "expr": "Symbol.for",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/parse.ts",
+    "line": 52,
+    "caller": "src.parse.parseURL",
+    "expr": "input.match",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/parse.ts",
+    "line": 58,
+    "caller": "src.parse.parseURL",
+    "expr": "_proto.toLowerCase",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/current.ts",
+    "line": 18,
+    "caller": "src.core.current.current",
+    "expr": "die",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.errors.die"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/current.ts",
+    "line": 19,
+    "caller": "src.core.current.current",
+    "expr": "currentImpl",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.current.currentImpl"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/current.ts",
+    "line": 23,
+    "caller": "src.core.current.currentImpl",
+    "expr": "isDraftable",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.isDraftable"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/current.ts",
+    "line": 23,
+    "caller": "src.core.current.currentImpl",
+    "expr": "isFrozen",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.isFrozen"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/current.ts",
+    "line": 31,
+    "caller": "src.core.current.currentImpl",
+    "expr": "shallowCopy",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.shallowCopy"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/current.ts",
+    "line": 32,
+    "caller": "src.core.current.currentImpl",
+    "expr": "state.scope_.immer_.shouldUseStrictIteration",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.immerClass.Immer.shouldUseStrictIteration"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/current.ts",
+    "line": 34,
+    "caller": "src.core.current.currentImpl",
+    "expr": "shallowCopy",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.shallowCopy"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/current.ts",
+    "line": 40,
+    "caller": "src.core.current.currentImpl",
+    "expr": "each",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.each"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/current.ts",
+    "line": 43,
+    "caller": "src.core.current.currentImpl",
+    "expr": "currentImpl",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.current.currentImpl"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 35,
+    "caller": "src.core.finalize.processResult",
+    "expr": "revokeScope",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.scope.revokeScope"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 36,
+    "caller": "src.core.finalize.processResult",
+    "expr": "die",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.errors.die"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 38,
+    "caller": "src.core.finalize.processResult",
+    "expr": "isDraftable",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.isDraftable"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 40,
+    "caller": "src.core.finalize.processResult",
+    "expr": "finalize",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.finalize.finalize"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 52,
+    "caller": "src.core.finalize.processResult",
+    "expr": "finalize",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.finalize.finalize"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 55,
+    "caller": "src.core.finalize.processResult",
+    "expr": "maybeFreeze",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.finalize.maybeFreeze"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 57,
+    "caller": "src.core.finalize.processResult",
+    "expr": "revokeScope",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.scope.revokeScope"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 66,
+    "caller": "src.core.finalize.finalize",
+    "expr": "isFrozen",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.isFrozen"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 70,
+    "caller": "src.core.finalize.finalize",
+    "expr": "handleValue",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.finalize.handleValue"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 94,
+    "caller": "src.core.finalize.finalize",
+    "expr": "generatePatchesAndFinalize",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.finalize.generatePatchesAndFinalize"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 104,
+    "caller": "src.core.finalize.maybeFreeze",
+    "expr": "freeze",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.freeze"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 148,
+    "caller": "src.core.finalize.updateDraftInParent",
+    "expr": "each",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.each"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 189,
+    "caller": "src.core.finalize.registerChildFinalizationCallback",
+    "expr": "updateDraftInParent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.finalize.updateDraftInParent"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 191,
+    "caller": "src.core.finalize.registerChildFinalizationCallback",
+    "expr": "generatePatchesAndFinalize",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.finalize.generatePatchesAndFinalize"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 214,
+    "caller": "src.core.finalize.generatePatchesAndFinalize",
+    "expr": "markStateFinalized",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.finalize.markStateFinalized"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 232,
+    "caller": "src.core.finalize.handleCrossReference",
+    "expr": "prepareCopy",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.proxy.prepareCopy"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 236,
+    "caller": "src.core.finalize.handleCrossReference",
+    "expr": "updateDraftInParent",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.finalize.updateDraftInParent"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 239,
+    "caller": "src.core.finalize.handleCrossReference",
+    "expr": "isDraftable",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.isDraftable"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 248,
+    "caller": "src.core.finalize.handleCrossReference",
+    "expr": "handleValue",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.finalize.handleValue"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 261,
+    "caller": "src.core.finalize.handleCrossReference",
+    "expr": "handleValue",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.finalize.handleValue"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 291,
+    "caller": "src.core.finalize.handleValue",
+    "expr": "isDraftable",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.isDraftable"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 292,
+    "caller": "src.core.finalize.handleValue",
+    "expr": "isFrozen",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.isFrozen"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 301,
+    "caller": "src.core.finalize.handleValue",
+    "expr": "getArchtype",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.getArchtype"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 306,
+    "caller": "src.core.finalize.handleValue",
+    "expr": "each",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.each"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 316,
+    "caller": "src.core.finalize.handleValue",
+    "expr": "markStateFinalized",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.finalize.markStateFinalized"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 321,
+    "caller": "src.core.finalize.handleValue",
+    "expr": "isDraftable",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.isDraftable"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 323,
+    "caller": "src.core.finalize.handleValue",
+    "expr": "handleValue",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.finalize.handleValue"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/immerClass.ts",
+    "line": 57,
+    "caller": "src.core.immerClass.Immer",
+    "expr": "this.setAutoFreeze",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.immerClass.Immer.setAutoFreeze"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/immerClass.ts",
+    "line": 60,
+    "caller": "src.core.immerClass.Immer",
+    "expr": "this.setUseStrictShallowCopy",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.immerClass.Immer.setUseStrictShallowCopy"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/immerClass.ts",
+    "line": 62,
+    "caller": "src.core.immerClass.Immer",
+    "expr": "this.setUseStrictIteration",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.immerClass.Immer.setUseStrictIteration"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/immerClass.ts",
+    "line": 100,
+    "caller": "src.core.immerClass.Immer",
+    "expr": "die",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.errors.die"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/immerClass.ts",
+    "line": 101,
+    "caller": "src.core.immerClass.Immer",
+    "expr": "die",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.errors.die"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/immerClass.ts",
+    "line": 106,
+    "caller": "src.core.immerClass.Immer",
+    "expr": "isDraftable",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.common.isDraftable"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/immerClass.ts",
+    "line": 108,
+    "caller": "src.core.immerClass.Immer",
+    "expr": "createProxy",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.immerClass.createProxy"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/immerClass.ts",
+    "line": 115,
+    "caller": "src.core.immerClass.Immer",
+    "expr": "revokeScope",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.scope.revokeScope"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/immerClass.ts",
+    "line": 116,
+    "caller": "src.core.immerClass.Immer",
+    "expr": "leaveScope",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.core.scope.leaveScope"
+    ]
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/proxy.ts",
+    "line": 167,
+    "caller": "src.core.proxy",
+    "expr": "Reflect.ownKeys",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/proxy.ts",
+    "line": 238,
+    "caller": "src.core.proxy",
+    "expr": "Reflect.getOwnPropertyDescriptor",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/proxy.ts",
+    "line": 275,
+    "caller": "src.core.proxy",
+    "expr": "isNaN",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/proxy.ts",
+    "line": 275,
+    "caller": "src.core.proxy",
+    "expr": "parseInt",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/proxy.ts",
+    "line": 284,
+    "caller": "src.core.proxy",
+    "expr": "isNaN",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/proxy.ts",
+    "line": 284,
+    "caller": "src.core.proxy",
+    "expr": "parseInt",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/plugins/mapset.ts",
+    "line": 39,
+    "caller": "src.plugins.mapset.DraftMap",
+    "expr": "super",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/plugins/mapset.ts",
+    "line": 218,
+    "caller": "src.plugins.mapset.DraftSet",
+    "expr": "super",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/utils/common.ts",
+    "line": 106,
+    "caller": "src.utils.common.each",
+    "expr": "Reflect.ownKeys",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/utils/common.ts",
+    "line": 189,
+    "caller": "src.utils.common.isArrayIndex",
+    "expr": "String",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 44,
+    "caller": "src.core.finalize.processResult",
+    "expr": "patchPlugin_.generateReplacementPatches_",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 89,
+    "caller": "src.core.finalize.finalize",
+    "expr": "callbacks_.pop",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 150,
+    "caller": "src.core.finalize.updateDraftInParent",
+    "expr": "draftLocations.get",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 152,
+    "caller": "src.core.finalize.updateDraftInParent",
+    "expr": "draftLocations.set",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 159,
+    "caller": "src.core.finalize.updateDraftInParent",
+    "expr": "parent.draftLocations_.get",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 175,
+    "caller": "src.core.finalize.registerChildFinalizationCallback",
+    "expr": "parent.callbacks_.push",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 210,
+    "caller": "src.core.finalize.generatePatchesAndFinalize",
+    "expr": "patchPlugin_!.generatePatches_",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 230,
+    "caller": "src.core.finalize.handleCrossReference",
+    "expr": "state.callbacks_.push",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 241,
+    "caller": "src.core.finalize.handleCrossReference",
+    "expr": "target.callbacks_.push",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/core/finalize.ts",
+    "line": 255,
+    "caller": "src.core.finalize.handleCrossReference",
+    "expr": "(target as Exclude<ImmerState, SetState>).assigned_!.get",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 54,
+    "caller": "src.fetch.createFetch.onError",
+    "expr": "isPayloadMethod",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.isPayloadMethod"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 80,
+    "caller": "src.fetch.createFetch.onError",
+    "expr": "createFetchError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.error.createFetchError"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 95,
+    "caller": "src.fetch.createFetch",
+    "expr": "resolveFetchOptions",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.resolveFetchOptions"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 111,
+    "caller": "src.fetch.createFetch",
+    "expr": "callHooks",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.callHooks"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 116,
+    "caller": "src.fetch.createFetch",
+    "expr": "withBase",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.url.withBase"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 119,
+    "caller": "src.fetch.createFetch",
+    "expr": "withQuery",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.url.withQuery"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 130,
+    "caller": "src.fetch.createFetch",
+    "expr": "isPayloadMethod",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.isPayloadMethod"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 131,
+    "caller": "src.fetch.createFetch",
+    "expr": "isJSONSerializable",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.isJSONSerializable"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 188,
+    "caller": "src.fetch.createFetch",
+    "expr": "callHooks",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.callHooks"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 193,
+    "caller": "src.fetch.createFetch",
+    "expr": "onError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.fetch.onError"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 213,
+    "caller": "src.fetch.createFetch",
+    "expr": "detectResponseType",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.detectResponseType"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 236,
+    "caller": "src.fetch.createFetch",
+    "expr": "callHooks",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.callHooks"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 248,
+    "caller": "src.fetch.createFetch",
+    "expr": "callHooks",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.callHooks"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 253,
+    "caller": "src.fetch.createFetch",
+    "expr": "onError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.fetch.onError"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 269,
+    "caller": "src.fetch.createFetch",
+    "expr": "createFetch",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.fetch.createFetch"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/index.ts",
+    "line": 13,
+    "caller": "src",
+    "expr": "createFetch",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.fetch.createFetch"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/utils.ts",
+    "line": 95,
+    "caller": "src.utils.resolveFetchOptions",
+    "expr": "mergeHeaders",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.mergeHeaders"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/utils.url.ts",
+    "line": 45,
+    "caller": "src.utils.url.withBase",
+    "expr": "withoutTrailingSlash",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.url.withoutTrailingSlash"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/utils.url.ts",
+    "line": 50,
+    "caller": "src.utils.url.withBase",
+    "expr": "joinURL",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.url.joinURL"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/utils.url.ts",
+    "line": 76,
+    "caller": "src.utils.url.withQuery",
+    "expr": "normalizeQueryValue",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.url.normalizeQueryValue"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/utils.url.ts",
+    "line": 79,
+    "caller": "src.utils.url.withQuery",
+    "expr": "normalizeQueryValue",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.url.normalizeQueryValue"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/utils.url.ts",
+    "line": 94,
+    "caller": "src.utils.url.withQuery",
+    "expr": "normalizeQueryValue",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.url.normalizeQueryValue"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/utils.url.ts",
+    "line": 97,
+    "caller": "src.utils.url.withQuery",
+    "expr": "normalizeQueryValue",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.utils.url.normalizeQueryValue"
+    ]
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/error.ts",
+    "line": 7,
+    "caller": "src.error.FetchError",
+    "expr": "super",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/error.ts",
+    "line": 28,
+    "caller": "src.error.createFetchError",
+    "expr": "String",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 69,
+    "caller": "src.fetch.createFetch.onError",
+    "expr": "setTimeout",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 196,
+    "caller": "src.fetch.createFetch",
+    "expr": "clearTimeout",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/index.ts",
+    "line": 10,
+    "caller": "src",
+    "expr": "globalThis.fetch",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/utils.url.ts",
+    "line": 111,
+    "caller": "src.utils.url.normalizeQueryValue",
+    "expr": "String",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/utils.url.ts",
+    "line": 118,
+    "caller": "src.utils.url.normalizeQueryValue",
+    "expr": "String",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/error.ts",
+    "line": 24,
+    "caller": "src.error.createFetchError",
+    "expr": "ctx.error?.toString",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/error.ts",
+    "line": 29,
+    "caller": "src.error.createFetchError",
+    "expr": "JSON.stringify",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/error.ts",
+    "line": 45,
+    "caller": "src.error.createFetchError",
+    "expr": "Object.defineProperty",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/error.ts",
+    "line": 59,
+    "caller": "src.error.createFetchError",
+    "expr": "Object.defineProperty",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 60,
+    "caller": "src.fetch.createFetch.onError",
+    "expr": "Array.isArray",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 61,
+    "caller": "src.fetch.createFetch.onError",
+    "expr": "context.options.retryStatusCodes.includes",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 62,
+    "caller": "src.fetch.createFetch.onError",
+    "expr": "retryStatusCodes.has",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 107,
+    "caller": "src.fetch.createFetch",
+    "expr": "context.options.method.toUpperCase",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 132,
+    "caller": "src.fetch.createFetch",
+    "expr": "context.options.headers.get",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/fetch.ts",
+    "line": 141,
+    "caller": "src.fetch.createFetch",
+    "expr": "JSON.stringify",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 31,
+    "caller": "src.Instance.Marked",
+    "expr": "_getDefaults",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.defaults._getDefaults"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 40,
+    "caller": "src.Instance.Marked",
+    "expr": "this.parseMarkdown",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.Marked.parseMarkdown"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 48,
+    "caller": "src.Instance.Marked",
+    "expr": "this.parseMarkdown",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.Marked.parseMarkdown"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 58,
+    "caller": "src.Instance.Marked",
+    "expr": "this.use",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.Marked.use"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 67,
+    "caller": "src.Instance.Marked.walkTokens",
+    "expr": "pushValues",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.pushValues"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 72,
+    "caller": "src.Instance.Marked.walkTokens",
+    "expr": "pushValues",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.pushValues"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 72,
+    "caller": "src.Instance.Marked.walkTokens",
+    "expr": "this.walkTokens",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.Marked.walkTokens"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 76,
+    "caller": "src.Instance.Marked.walkTokens",
+    "expr": "pushValues",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.pushValues"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 76,
+    "caller": "src.Instance.Marked.walkTokens",
+    "expr": "this.walkTokens",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.Marked.walkTokens"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 83,
+    "caller": "src.Instance.Marked.walkTokens",
+    "expr": "pushValues",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.pushValues"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 83,
+    "caller": "src.Instance.Marked.walkTokens",
+    "expr": "this.walkTokens",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.Marked.walkTokens"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 92,
+    "caller": "src.Instance.Marked.walkTokens",
+    "expr": "pushValues",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.pushValues"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 92,
+    "caller": "src.Instance.Marked.walkTokens",
+    "expr": "this.walkTokens",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.Marked.walkTokens"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 96,
+    "caller": "src.Instance.Marked.walkTokens",
+    "expr": "pushValues",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.pushValues"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 96,
+    "caller": "src.Instance.Marked.walkTokens",
+    "expr": "this.walkTokens",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.Marked.walkTokens"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 285,
+    "caller": "src.Instance.Marked.use",
+    "expr": "pushValues",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.pushValues"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 287,
+    "caller": "src.Instance.Marked.use",
+    "expr": "pushValues",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.pushValues"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 305,
+    "caller": "src.Instance.Marked.lexer",
+    "expr": "_Lexer.lex",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Lexer._Lexer.lex"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 309,
+    "caller": "src.Instance.Marked.parser",
+    "expr": "_Parser.parse",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Parser._Parser.parse"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 324,
+    "caller": "src.Instance.Marked.parseMarkdown",
+    "expr": "this.onError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.Marked.onError"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 347,
+    "caller": "src.Instance.Marked.parseMarkdown",
+    "expr": "opt.hooks.preprocess",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Hooks._Hooks.preprocess"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 348,
+    "caller": "src.Instance.Marked.parseMarkdown",
+    "expr": "opt.hooks.provideLexer",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Hooks._Hooks.provideLexer"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 350,
+    "caller": "src.Instance.Marked.parseMarkdown",
+    "expr": "opt.hooks.processAllTokens",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Hooks._Hooks.processAllTokens"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 352,
+    "caller": "src.Instance.Marked.parseMarkdown",
+    "expr": "this.walkTokens",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.Marked.walkTokens"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 354,
+    "caller": "src.Instance.Marked.parseMarkdown",
+    "expr": "opt.hooks.provideParser",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Hooks._Hooks.provideParser"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 356,
+    "caller": "src.Instance.Marked.parseMarkdown",
+    "expr": "opt.hooks.postprocess",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Hooks._Hooks.postprocess"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 362,
+    "caller": "src.Instance.Marked.parseMarkdown",
+    "expr": "opt.hooks.preprocess",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Hooks._Hooks.preprocess"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 364,
+    "caller": "src.Instance.Marked.parseMarkdown",
+    "expr": "opt.hooks.provideLexer",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Hooks._Hooks.provideLexer"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 367,
+    "caller": "src.Instance.Marked.parseMarkdown",
+    "expr": "opt.hooks.processAllTokens",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Hooks._Hooks.processAllTokens"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 370,
+    "caller": "src.Instance.Marked.parseMarkdown",
+    "expr": "this.walkTokens",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Instance.Marked.walkTokens"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 372,
+    "caller": "src.Instance.Marked.parseMarkdown",
+    "expr": "opt.hooks.provideParser",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Hooks._Hooks.provideParser"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 375,
+    "caller": "src.Instance.Marked.parseMarkdown",
+    "expr": "opt.hooks.postprocess",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Hooks._Hooks.postprocess"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 392,
+    "caller": "src.Instance.Marked.onError",
+    "expr": "escapeHtmlEntities",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.helpers.escapeHtmlEntities"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Lexer.ts",
+    "line": 90,
+    "caller": "src.Lexer._Lexer.lex",
+    "expr": "lexer.lex",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Lexer._Lexer.lex"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Lexer.ts",
+    "line": 98,
+    "caller": "src.Lexer._Lexer.lexInline",
+    "expr": "lexer.inlineTokens",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Lexer._Lexer.inlineTokens"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Lexer.ts",
+    "line": 107,
+    "caller": "src.Lexer._Lexer.lex",
+    "expr": "this.blockTokens",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Lexer._Lexer.blockTokens"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Lexer.ts",
+    "line": 115,
+    "caller": "src.Lexer._Lexer.lex",
+    "expr": "this.inlineTokens",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Lexer._Lexer.inlineTokens"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Lexer.ts",
+    "line": 144,
+    "caller": "src.Lexer._Lexer.blockTokens",
+    "expr": "this.infiniteLoopError",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Lexer._Lexer.infiniteLoopError"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Lexer.ts",
+    "line": 163,
+    "caller": "src.Lexer._Lexer.blockTokens",
+    "expr": "this.tokenizer.space",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Tokenizer._Tokenizer.space"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Lexer.ts",
+    "line": 177,
+    "caller": "src.Lexer._Lexer.blockTokens",
+    "expr": "this.tokenizer.code",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Tokenizer._Tokenizer.code"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Lexer.ts",
+    "line": 192,
+    "caller": "src.Lexer._Lexer.blockTokens",
+    "expr": "this.tokenizer.fences",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Tokenizer._Tokenizer.fences"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Lexer.ts",
+    "line": 199,
+    "caller": "src.Lexer._Lexer.blockTokens",
+    "expr": "this.tokenizer.heading",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Tokenizer._Tokenizer.heading"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Lexer.ts",
+    "line": 206,
+    "caller": "src.Lexer._Lexer.blockTokens",
+    "expr": "this.tokenizer.hr",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Tokenizer._Tokenizer.hr"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Lexer.ts",
+    "line": 213,
+    "caller": "src.Lexer._Lexer.blockTokens",
+    "expr": "this.tokenizer.blockquote",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Tokenizer._Tokenizer.blockquote"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Lexer.ts",
+    "line": 220,
+    "caller": "src.Lexer._Lexer.blockTokens",
+    "expr": "this.tokenizer.list",
+    "expected_category": "internal",
+    "expected_targets": [
+      "src.Tokenizer._Tokenizer.list"
+    ]
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/helpers.ts",
+    "line": 54,
+    "caller": "src.helpers.cleanUrl",
+    "expr": "encodeURI",
+    "expected_category": "external",
+    "expected_targets": []
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 21,
+    "caller": "src.Instance.pushValues",
+    "expr": "Array.isArray",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 23,
+    "caller": "src.Instance.pushValues",
+    "expr": "values.push",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 26,
+    "caller": "src.Instance.pushValues",
+    "expr": "values.push",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 67,
+    "caller": "src.Instance.Marked.walkTokens",
+    "expr": "callback.call",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 114,
+    "caller": "src.Instance.Marked.use",
+    "expr": "Object.create",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 116,
+    "caller": "src.Instance.Marked.use",
+    "expr": "args.forEach",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 125,
+    "caller": "src.Instance.Marked.use",
+    "expr": "pack.extensions.forEach",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 134,
+    "caller": "src.Instance.Marked.use",
+    "expr": "ext.renderer.apply",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 136,
+    "caller": "src.Instance.Marked.use",
+    "expr": "prevRenderer.apply",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  },
+  {
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "language": "typescript",
+    "file": "src/Instance.ts",
+    "line": 150,
+    "caller": "src.Instance.Marked.use",
+    "expr": "extLevel.unshift",
+    "expected_category": "unresolved",
+    "expected_targets": []
+  }
+]

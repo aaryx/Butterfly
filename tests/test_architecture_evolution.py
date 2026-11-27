@@ -213,6 +213,71 @@ class EvolutionAndHistoryTests(unittest.TestCase):
             self.assertEqual(len(hdoc["change_events"]), 2)
             self.assertTrue(all(item["provenance"] == "historical_correlation" for item in hdoc["historical_co_changes"]))
 
+    def test_architecture_service_isolation_strict_layers_resolved_and_errors(self) -> None:
+        from butterfly.errors import GitError
+        from butterfly.evolution import analyze_evolution, symbol_history
+        from butterfly.model import Confidence, Edge, EdgeKind, Graph, Location, Node, NodeKind, Resolution
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Non-git directory triggers explicit GitError on evolution & history
+            with self.assertRaises(GitError):
+                analyze_evolution(str(root))
+            with self.assertRaises(GitError):
+                symbol_history(str(root), "foo")
+
+            # Service isolation + strict adjacent layer + resolved violation diff + benign self-recursion
+            g_old = Graph("old")
+            g_new = Graph("new")
+            for g in (g_old, g_new):
+                g.add_node(Node("mod:web", NodeKind.MODULE, "web", "app.web.v", Location("app/web/v.py", 1), meta={"service": "s1"}))
+                g.add_node(Node("mod:domain", NodeKind.MODULE, "domain", "app.domain.d", Location("app/domain/d.py", 1), meta={"service": "s1"}))
+                g.add_node(Node("mod:infra", NodeKind.MODULE, "infra", "app.infra.i", Location("app/infra/i.py", 1), meta={"service": "s2"}))
+                g.add_node(Node("fn:rec", NodeKind.FUNCTION, "rec", "app.domain.d.rec", Location("app/domain/d.py", 2), meta={"service": "s1"}))
+                # Benign self-loop recursion must NOT trigger no_cycles
+                g.add_edge(Edge("fn:rec", "fn:rec", EdgeKind.CALLS, "self_call", Resolution.RESOLVED, Confidence.STATIC))
+
+            # Old graph has cross-service private coupling s1 -> s2 AND strict-layer skip web -> infra
+            g_old.add_edge(Edge("mod:web", "mod:infra", EdgeKind.IMPORTS, "imp", Resolution.RESOLVED, Confidence.STATIC))
+            # New graph resolves web -> infra, so violation state becomes "resolved"!
+            g_new.add_edge(Edge("mod:web", "mod:domain", EdgeKind.IMPORTS, "imp", Resolution.RESOLVED, Confidence.STATIC))
+            g_old.finalize()
+            g_new.finalize()
+
+            spec = parse_architecture_spec({
+                "schema_version": 1,
+                "layers": [
+                    {"name": "web", "path_prefix": ["./app\\web"]},
+                    {"name": "domain", "path_prefix": ["app/domain"]},
+                    {"name": "infra", "path_prefix": ["app/infra"]},
+                ],
+                "rules": [
+                    {"id": "ADJ", "type": "layer_order", "severity": "error", "params": {"strict_adjacent": True}},
+                    {"id": "ISO", "type": "service_isolation", "severity": "error"},
+                    {"id": "NO-CYC", "type": "no_cycles", "severity": "error"},
+                ],
+            })
+            ev = evaluate_architecture(g_old, g_new, spec)
+            self.assertEqual(ev["verdict"], "PASS")
+            self.assertEqual(ev["summary"]["cycles"], 0)
+            self.assertEqual(ev["summary"]["resolved"], 2)
+            self.assertTrue(all(v["state"] == "resolved" for v in ev["resolved_violations"]))
+
+            # Invalid selector keys, missing file returns empty ArchitectureSpec, corrupt JSON raises ConfigError
+            empty_spec = load_architecture_spec(str(root))
+            self.assertEqual(empty_spec.rules, [])
+            with self.assertRaises(ConfigError):
+                parse_architecture_spec({"schema_version": 1, "rules": [{"type": "no_cycles", "from": {"bad_sel": 1}}]})
+            with self.assertRaises(ConfigError):
+                parse_architecture_spec({"schema_version": 99})
+            with self.assertRaises(ConfigError):
+                parse_architecture_spec({"schema_version": 1, "rules": [{"type": "no_cycles", "severity": "fatal"}]})
+
+            (root / ".butterfly").mkdir(exist_ok=True)
+            (root / ".butterfly" / "architecture.json").write_text("{bad", encoding="utf-8")
+            with self.assertRaises(ConfigError):
+                load_architecture_spec(str(root))
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

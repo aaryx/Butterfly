@@ -161,6 +161,8 @@ def build_parser() -> argparse.ArgumentParser:
     _add_comparison_options(policy_check)
     _add_output_options(policy_check, ("human", "json"))
     policy_check.add_argument("--strict", action="store_true")
+    policy_check.add_argument("--strict-warn", dest="strict_warn", action="store_true",
+                              help="treat policy warnings as failures")
 
     check = subparsers.add_parser("check", help="analyse and evaluate policy (CI entry point)")
     _add_comparison_options(check)
@@ -1211,7 +1213,10 @@ def cmd_architecture(args: argparse.Namespace) -> int:
 
     if sub == "explain":
         vid = args.violation_id
-        match = next((v for v in arch_doc["violations"] if v["violation_id"] == vid), None)
+        match = next(
+            (v for v in (arch_doc["violations"] + arch_doc.get("resolved_violations", [])) if v["violation_id"] == vid),
+            None,
+        )
         if match is None:
             raise UsageError(f"architecture violation not found: {vid}")
         if fmt == "json":

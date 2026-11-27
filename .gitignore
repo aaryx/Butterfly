@@ -26,8 +26,10 @@ bench-coverage.txt
 benchmarks/*.json
 benchmarks/*.tmp
 .coverage
+.coverage.*
 coverage.xml
 htmlcov/
+.butterfly-fuzz-crashes/
 .pytest_cache/
 .eval-corpus/
 .butterfly-backends/

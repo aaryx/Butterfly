@@ -179,7 +179,9 @@ def parse_workspace_manifest(data: Any, root: str, manifest_path: str) -> Worksp
         if os.path.isabs(raw_path) or norm_rel.startswith("/") or (len(norm_rel) >= 2 and norm_rel[1] == ":"):
             raise ConfigError(f"workspace repository '{rid}' path must be relative to workspace root")
         abs_repo = os.path.abspath(os.path.join(root_abs, norm_rel))
-        if not is_within(root_abs, abs_repo):
+        real_root = os.path.realpath(root_abs)
+        real_repo = os.path.realpath(abs_repo)
+        if not is_within(root_abs, abs_repo) or not is_within(real_root, real_repo):
             raise ConfigError(f"workspace repository '{rid}' path escapes workspace root: {raw_path}")
 
         role = str(item.get("role") or "service")
@@ -549,6 +551,19 @@ def _wire_cross_repo_bridges(
         root_pkg = ext_qn.split(".", 1)[0].split("/", 1)[0]
         owners = [rid for rid in pkg_owners.get(ext_qn, []) + pkg_owners.get(root_pkg, []) if rid != cons_repo]
         owners = sorted(set(owners))
+        if len(owners) > 1:
+            orig_path = edge.location.path if edge.location else ""
+            orig_line = edge.location.line if edge.location else 0
+            unresolved.append({
+                "category": "ambiguous_package_owner",
+                "blocking": True,
+                "path": f"{cons_repo}/{orig_path}" if orig_path else cons_repo,
+                "line": orig_line,
+                "expression": ext_qn,
+                "reason": "package declared by multiple workspace repositories",
+                "candidates": owners,
+            })
+            continue
         if len(owners) != 1:
             continue
         prov_repo = owners[0]
@@ -609,7 +624,15 @@ def _wire_cross_repo_bridges(
                 "provenance": "declared",
             })
 
-    return bridges, resolved_http_sites
+    dedup_bridges: list[dict[str, Any]] = []
+    seen_bridge_keys: set[tuple[str, str, str, str]] = set()
+    for b in bridges:
+        key = (b["kind"], b["consumer_repo"], b["provider_repo"], b["target"])
+        if key not in seen_bridge_keys:
+            seen_bridge_keys.add(key)
+            dedup_bridges.append(b)
+    dedup_bridges.sort(key=lambda b: (b["kind"], b["consumer_repo"], b["provider_repo"], b["target"]))
+    return dedup_bridges, resolved_http_sites
 
 
 def workspace_status(root: str, *, manifest_path: str | None = None) -> dict[str, Any]:

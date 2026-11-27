@@ -258,5 +258,71 @@ class OutputAndEnvironmentHardeningTests(TempRepoCase):
                 os.environ["GIT_EXTERNAL_DIFF"] = old_ext
 
 
+class Phase8SecurityRedTeamTests(unittest.TestCase):
+    def test_windows_unc_drive_relative_and_tsconfig_plugin_non_execution(self) -> None:
+        import json
+        import tempfile
+        from butterfly.evidence import normalize_repo_path, parse_evidence_text
+        from butterfly.tsadapter import extract_ts_js_batch
+        from butterfly.workspace import parse_workspace_manifest
+
+        for bad_root in ("C:relative", r"\\server\share\dir", r"a\..\..\etc", "/etc/passwd"):
+            with self.assertRaises(ConfigError):
+                Config.from_dict({"roots": [bad_root]})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sentinel = Path(tmp) / "PLUGIN_EXECUTED.txt"
+            malicious_plugin = Path(tmp) / "evil_plugin.js"
+            malicious_plugin.write_text(
+                f"require('fs').writeFileSync({str(sentinel)!r}, 'pwned');\nmodule.exports = () => {{}};\n",
+                encoding="utf-8",
+            )
+            tsconfig = {
+                "extends": "../../outside.json",
+                "compilerOptions": {
+                    "baseUrl": "./src",
+                    "plugins": [{"name": str(malicious_plugin)}],
+                    "paths": {"@/*": ["src/*"]},
+                },
+            }
+            irs = extract_ts_js_batch(
+                [("src/app.ts", "src.app", "typescript", "export function ok(): number { return 1; }\n", "h1", False)],
+                tsconfig=tsconfig,
+            )
+            self.assertEqual(irs[0].status, "ok")
+            self.assertFalse(sentinel.exists(), "malicious TS compiler plugin was executed!")
+
+            # UNC / drive-relative / traversal paths rejected in normalize_repo_path and workspace manifest
+            for bad_ev_path in (r"\\fileserver\c$\secret.py", "C:drive_rel.py", "../escape.py"):
+                _p, ok = normalize_repo_path(bad_ev_path, tmp)
+                self.assertFalse(ok)
+            for bad_ws_path in ("C:foo", r"\\srv\share", "../outside"):
+                with self.assertRaises(ConfigError):
+                    parse_workspace_manifest(
+                        {"schema_version": 1, "repositories": [{"id": "x", "path": bad_ws_path}]},
+                        tmp,
+                        os.path.join(tmp, ".butterfly-workspace.json"),
+                    )
+
+            # Embedded secrets inside OTel URL/string attributes are redacted even when key name is benign
+            ev = parse_evidence_text(
+                json.dumps({
+                    "spans": [{
+                        "spanId": "1",
+                        "service": "gateway",
+                        "attributes": {
+                            "url.full": "https://api.example.com/v1?token=super_secret_tok&ok=1",
+                            "note": "Bearer ghp_1234567890abcdef123456",
+                        },
+                    }]
+                }),
+                tmp,
+                fmt="otel",
+            )
+            dumped = json.dumps([r.to_dict() for r in ev.records])
+            self.assertNotIn("super_secret_tok", dumped)
+            self.assertNotIn("ghp_1234567890abcdef123456", dumped)
+
+
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

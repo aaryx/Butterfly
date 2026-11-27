@@ -47,6 +47,8 @@ jobs:
       - name: Verify zero third-party runtime dependencies
         run: |
           python -c "import tomllib; deps = tomllib.loads(open('pyproject.toml', encoding='utf-8').read())['project'].get('dependencies', []); assert deps == [], f'unexpected deps: {deps}'; print('OK: 0 runtime deps')"
+      - name: Install optional TypeScript Compiler API backend
+        run: npm --prefix .butterfly-backends/ts install --no-save --no-audit --no-fund typescript@5.9.3
       - name: Syntax check
         run: python -m compileall -q butterfly
       - name: Unit, integration, CLI, property, security tests

@@ -158,7 +158,15 @@ def fuse_evidence(
             known_services.add(str(n.meta["service"]))
 
     active_bundles: list[tuple[EvidenceBundle, dict[str, Any]]] = []
-    for bundle in sorted(bundles, key=lambda b: b.evidence_id):
+    seen_bundle_ids: set[str] = set()
+    ordered_bundles = sorted(
+        bundles,
+        key=lambda b: (b.evidence_id, b.git_sha, b.format, b.label, len(b.records)),
+    )
+    for bundle in ordered_bundles:
+        if bundle.evidence_id in seen_bundle_ids:
+            continue
+        seen_bundle_ids.add(bundle.evidence_id)
         cls = classify_bundle(
             bundle,
             snapshot=snapshot,
@@ -217,6 +225,8 @@ def fuse_evidence(
             elif rec.kind in ("service_dep", "endpoint_call"):
                 endpoint_records.append((ev_id, rec))
 
+    for tf_key in fusion.observed_test_links:
+        fusion.observed_test_links[tf_key].sort(key=lambda e: (e["file"], e["evidence_id"], e["line_count"]))
     fusion.executed_files = {k: sorted(v) for k, v in sorted(covered_files.items())}
 
     # 1. Enrich static findings without inflating static confidence
@@ -265,12 +275,13 @@ def fuse_evidence(
         corroborated = (
             PROVENANCE_RUNTIME in sources or PROVENANCE_COVERAGE in sources
         )
+        dedup_notes = list(dict.fromkeys(notes))
         fusion.finding_provenance[finding.impact_id] = {
             "primary_provenance": base_prov,
             "provenances": sources,
             "corroborated_by_runtime": corroborated,
             "evidence_ids": sorted(set(evidence_ids)),
-            "notes": notes[:5],
+            "notes": dedup_notes[:5],
             "fusion_status": "corroborated" if corroborated else "static_only",
         }
 
@@ -315,7 +326,8 @@ def fuse_evidence(
             static_targets = _static_callees(new_graph, src_node)
             dst_qn = dst_node.qualname if dst_node else rec.dst
             if static_targets and dst_qn not in static_targets and not any(
-                st.endswith("." + rec.dst) for st in static_targets
+                (_node_matches_name(dst_node, st) if dst_node is not None else st.endswith("." + rec.dst))
+                for st in static_targets
             ):
                 key = (src_node.qualname, dst_qn, ev_id)
                 if key not in seen_conflicts:
@@ -381,5 +393,7 @@ def fuse_evidence(
                             "note": "Runtime service target differs from static OpenAPI/route owning service",
                         })
 
+    fusion.runtime_only_impacts.sort(key=lambda r: (r["gap_id"], r["caller"], r["target"]))
+    fusion.conflicts.sort(key=lambda r: (r["conflict_id"], r["source"]))
     return fusion
 

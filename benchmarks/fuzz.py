@@ -333,31 +333,99 @@ def fuzz_evidence_and_governance(rng: random.Random, n: int) -> list[dict[str, A
     return failures
 
 
-def run_fuzz(iterations: int = 400, seed: int = 20261127) -> dict[str, Any]:
-    rng = random.Random(seed)
+def fuzz_cache_and_ts_protocol(rng: random.Random, n: int) -> list[dict[str, Any]]:
+    from butterfly.services import parse_services_manifest
+    from butterfly.store import FactCache
+    from butterfly.tsadapter import _parse_tsconfig_from_snapshot, _strip_jsonc
+
+    failures: list[dict[str, Any]] = []
+    with tempfile.TemporaryDirectory(prefix="butterfly-fuzz-cache-") as td:
+        tmp = Path(td)
+        for i in range(n):
+            raw_jsonc = _mutate_text(rng, ['{"compilerOptions":{"baseUrl":"./src","paths":{"@/*":["src/*"]}}}', "// c\n/* m */ {}"])
+            try:
+                _strip_jsonc(raw_jsonc)
+                snap_fake = type("_Snap", (), {"files": {"tsconfig.json": raw_jsonc.encode("utf-8", errors="replace")}})()
+                _parse_tsconfig_from_snapshot(snap_fake)
+            except Exception as exc:
+                failures.append({"target": "ts_tsconfig", "iter": i, "error": repr(exc)})
+
+            svc_raw = _mutate_text(rng, ['{"services":[{"name":"api","roots":["api"]}]}', '{"services":[]}'])
+            try:
+                parse_services_manifest(json.loads(svc_raw))
+            except (ConfigError, json.JSONDecodeError, ValueError, TypeError):
+                pass
+            except Exception as exc:
+                failures.append({"target": "services_manifest", "iter": i, "error": repr(exc)})
+
+            # Corrupt SQLite cache file recovery check
+            cdir = tmp / f"c_{i % 4}"
+            cdir.mkdir(exist_ok=True)
+            c = FactCache(str(cdir), config_fingerprint="fuzzfp")
+            c_path = Path(c.path)
+            c.close()
+            if i % 3 == 0:
+                c_path.write_bytes(os.urandom(64))
+            reopened = FactCache(str(cdir), config_fingerprint="fuzzfp")
+            reopened.close()
+    return failures
+
+
+def run_fuzz(
+    iterations: int = 400,
+    seed: int = 20261127,
+    *,
+    minutes: float = 0.0,
+    corpus_dir: str | None = None,
+) -> dict[str, Any]:
+    import tracemalloc
+
+    tracemalloc.start()
     t0 = time.perf_counter()
-    targets = [
-        ("pyextract", fuzz_pyextract, iterations),
-        ("contracts", fuzz_contracts, iterations),
-        ("patches", fuzz_patches, iterations),
-        ("config_policy", fuzz_config_policy, iterations // 2),
-        ("report", fuzz_report, iterations // 2),
-        ("behavior_secrets", fuzz_behavior_and_secrets, iterations // 2),
-        ("evidence_workspace_arch", fuzz_evidence_and_governance, iterations // 2),
-    ]
+    deadline = t0 + max(0.0, minutes * 60.0) if minutes > 0 else 0.0
     all_failures: list[dict[str, Any]] = []
     exec_counts: dict[str, int] = {}
-    for name, fn, count in targets:
-        f = fn(rng, count)
-        exec_counts[name] = count
-        all_failures.extend(f)
+    round_idx = 0
+
+    while True:
+        rng = random.Random(seed + round_idx)
+        targets = [
+            ("pyextract", fuzz_pyextract, iterations),
+            ("contracts", fuzz_contracts, iterations),
+            ("patches", fuzz_patches, iterations),
+            ("config_policy", fuzz_config_policy, max(1, iterations // 2)),
+            ("report", fuzz_report, max(1, iterations // 2)),
+            ("behavior_secrets", fuzz_behavior_and_secrets, max(1, iterations // 2)),
+            ("evidence_workspace_arch", fuzz_evidence_and_governance, max(1, iterations // 2)),
+            ("cache_ts_protocol", fuzz_cache_and_ts_protocol, max(1, iterations // 4)),
+        ]
+        for name, fn, count in targets:
+            f = fn(rng, count)
+            exec_counts[name] = exec_counts.get(name, 0) + count
+            all_failures.extend(f)
+            if deadline and time.perf_counter() >= deadline:
+                break
+        round_idx += 1
+        if not deadline or time.perf_counter() >= deadline or all_failures:
+            break
+
+    current_mem, peak_mem = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    if corpus_dir and all_failures:
+        cpath = Path(corpus_dir)
+        cpath.mkdir(parents=True, exist_ok=True)
+        (cpath / f"crash_seed_{seed}.json").write_text(
+            json.dumps(all_failures[:20], indent=2), encoding="utf-8"
+        )
     elapsed = time.perf_counter() - t0
     return {
         "seed": seed,
+        "rounds": round_idx,
         "duration_s": round(elapsed, 3),
         "executions": exec_counts,
         "total_executions": sum(exec_counts.values()),
         "failures": len(all_failures),
+        "peak_traced_mb": round(peak_mem / (1024 * 1024), 2),
         "failure_samples": all_failures[:20],
     }
 
@@ -366,13 +434,24 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Butterfly Phase 8 stdlib hostile-input fuzzer")
     parser.add_argument("--iterations", type=int, default=400)
     parser.add_argument("--seed", type=int, default=20261127)
+    parser.add_argument("--minutes", type=float, default=0.0, help="Run continuous fuzzing rounds until duration expires")
+    parser.add_argument("--corpus-dir", default="", help="Directory to persist crash reproducers if any fail")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    report = run_fuzz(args.iterations, args.seed)
+    report = run_fuzz(
+        args.iterations,
+        args.seed,
+        minutes=args.minutes,
+        corpus_dir=args.corpus_dir or None,
+    )
     if args.json:
         print(json.dumps(report, indent=2))
     else:
-        print(f"Fuzz campaign: {report['total_executions']} executions in {report['duration_s']}s | seed={report['seed']} | failures={report['failures']}")
+        print(
+            f"Fuzz campaign: {report['total_executions']} executions in {report['duration_s']}s "
+            f"(rounds={report['rounds']}, seed={report['seed']}, peak={report['peak_traced_mb']}MB) | "
+            f"failures={report['failures']}"
+        )
         print("  Executions per target:", report["executions"])
         for sample in report["failure_samples"]:
             print("  FAILURE:", sample)

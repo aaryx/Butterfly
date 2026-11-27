@@ -1,0 +1,2223 @@
+[
+  {
+    "id": "FRESH-JINJA-003",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "0547cd6c5871b3d2e1fa6eaaa9c1f3b5d3a2bd14",
+    "head_sha": "574565b1ef026155006b1129afb2d405e3bc16c3",
+    "subject": "update identifier pattern for Python 3.10",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/jinja2/_identifier.py"
+    ]
+  },
+  {
+    "id": "FRESH-JINJA-005",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "b7ce542db1cd1e85f5c47a6ec7eb584aa189bffc",
+    "head_sha": "9c11dd65ff93e141560f0e1c7a7c590eef4ee1cc",
+    "subject": "fix typo",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/jinja2/__init__.py"
+    ]
+  },
+  {
+    "id": "FRESH-JINJA-006",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "9508c57faabb5c1d799bb5f67732048bed5602bb",
+    "head_sha": "b7ce542db1cd1e85f5c47a6ec7eb584aa189bffc",
+    "subject": "deprecate `__version__`",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/jinja2/__init__.py"
+    ]
+  },
+  {
+    "id": "FRESH-JINJA-008",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "a3dce7bb64c90adf3d5acd83c7a6b21f2d29a0b0",
+    "head_sha": "0cc6ff9051d6fe527e0d386c775f032ed51032c0",
+    "subject": "drop end of life python versions",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/jinja2/environment.py"
+    ]
+  },
+  {
+    "id": "FRESH-JINJA-009",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "065334d1ee5b7210e1a0a93c37238c86858f2af7",
+    "head_sha": "15206881c006c79667fe5154fe80c01c65410679",
+    "subject": "release version 3.1.6",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/jinja2/__init__.py"
+    ]
+  },
+  {
+    "id": "FRESH-JINJA-010",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "033c20015c7ca899ab52eb921bb0f08e6d3dd145",
+    "head_sha": "065334d1ee5b7210e1a0a93c37238c86858f2af7",
+    "subject": "attr filter uses env.getattr",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/jinja2/filters.py"
+    ]
+  },
+  {
+    "id": "FRESH-JINJA-011",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "247de5e0c5062a792eb378e50e13e692885ee486",
+    "head_sha": "033c20015c7ca899ab52eb921bb0f08e6d3dd145",
+    "subject": "start version 3.1.6",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/jinja2/__init__.py"
+    ]
+  },
+  {
+    "id": "FRESH-JINJA-012",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "8d588592653b052f957b720e1fc93196e06f207f",
+    "head_sha": "877f6e51be8e1765b06d911cfaa9033775f051d1",
+    "subject": "release version 3.1.5",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/jinja2/__init__.py"
+    ]
+  },
+  {
+    "id": "FRESH-JINJA-013",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "66587ce989e5a478e0bb165371fa2b9d42b7040f",
+    "head_sha": "eda8fe86fd716dfce24910294e9f1fc81fbc740c",
+    "subject": "update dev dependencies",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/jinja2/lexer.py"
+    ]
+  },
+  {
+    "id": "FRESH-JINJA-014",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "b8f4831d41e6a7cb5c40d42f074ffd92d2daccfc",
+    "head_sha": "66587ce989e5a478e0bb165371fa2b9d42b7040f",
+    "subject": "Fix bug where set would sometimes fail within if",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/jinja2/idtracking.py"
+    ]
+  },
+  {
+    "id": "FRESH-JINJA-015",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "ee832194cd9f55f75e5a51359b709d535efe957f",
+    "head_sha": "b8f4831d41e6a7cb5c40d42f074ffd92d2daccfc",
+    "subject": "more comments about nsref assignment",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/jinja2/compiler.py",
+      "src/jinja2/parser.py"
+    ]
+  },
+  {
+    "id": "FRESH-JINJA-016",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "8a8eafc6b992ba177f1d3dd483f8465f18a11116",
+    "head_sha": "ee832194cd9f55f75e5a51359b709d535efe957f",
+    "subject": "Add support for namespaces in tuple assignment",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/jinja2/compiler.py",
+      "src/jinja2/parser.py"
+    ]
+  },
+  {
+    "id": "FRESH-JINJA-017",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "0cd6948192591b2c31e3dba294ed9300813d1d44",
+    "head_sha": "d05bd3858c3f4990e91201dae058147caf317462",
+    "subject": "Pass context when using select",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/jinja2/filters.py"
+    ]
+  },
+  {
+    "id": "FRESH-JINJA-001",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "ede7905d3017740a4e4e8bb2c2bda3448a28f934",
+    "head_sha": "7eb575806316b9ddfb842736d99acd44ccfa0726",
+    "subject": "remove slsa provenance",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-JINJA-002",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "8ee8f90d6789461e6946aea5f749a76fd76b14d7",
+    "head_sha": "ede7905d3017740a4e4e8bb2c2bda3448a28f934",
+    "subject": "svg logo",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-JINJA-004",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "9c11dd65ff93e141560f0e1c7a7c590eef4ee1cc",
+    "head_sha": "0547cd6c5871b3d2e1fa6eaaa9c1f3b5d3a2bd14",
+    "subject": "add Python version comment",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-JINJA-007",
+    "repo": "jinja",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "ece7c271f3c5df13eb43da3badd6f069e0542f55",
+    "head_sha": "9508c57faabb5c1d799bb5f67732048bed5602bb",
+    "subject": "bump minimum versions of dependencies",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-ANYIO-001",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "8dfdf3ef65a7f981617fda30994fb5efaf61d9ac",
+    "head_sha": "72d189fa1d6f35702194d56632e7dfd3e406bc17",
+    "subject": "Switched from mypy to Zuban for static type checking (#1261)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/anyio/_backends/_asyncio.py",
+      "src/anyio/_core/_contextmanagers.py",
+      "src/anyio/_core/_typedattr.py",
+      "src/anyio/itertools.py",
+      "src/anyio/pytest_plugin.py",
+      "src/anyio/to_process.py"
+    ]
+  },
+  {
+    "id": "FRESH-ANYIO-002",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "be2782554efcf1f87e0a1e2e937606a9052d988f",
+    "head_sha": "8dfdf3ef65a7f981617fda30994fb5efaf61d9ac",
+    "subject": "Close all MultiListener listeners during cancelled cleanup (#1521)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/anyio/streams/stapled.py"
+    ]
+  },
+  {
+    "id": "FRESH-ANYIO-003",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "98060bb2ad6ac29e99e09aa8aef365c5910f508c",
+    "head_sha": "be2782554efcf1f87e0a1e2e937606a9052d988f",
+    "subject": "Fixed UNIXSocketStream.send_fds() silently dropping socket objects (#1510)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/anyio/_backends/_asyncio.py",
+      "src/anyio/_backends/_trio.py",
+      "src/anyio/abc/_sockets.py"
+    ]
+  },
+  {
+    "id": "FRESH-ANYIO-004",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "12909bda9721a866d0e15fc29c964f251b1733e1",
+    "head_sha": "98060bb2ad6ac29e99e09aa8aef365c5910f508c",
+    "subject": "Fix UNIX socket mode being masked by the umask on Linux (#1504) (#1505)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/anyio/_core/_sockets.py"
+    ]
+  },
+  {
+    "id": "FRESH-ANYIO-006",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "71f5af9dbdc5b4e44a3b665270ff036197187b6a",
+    "head_sha": "37ba52b9137d72764d3bcbd31842b58a1e1ea992",
+    "subject": "Preserve asyncio callback context in pytest exception notes (#1482)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/anyio/_backends/_asyncio.py"
+    ]
+  },
+  {
+    "id": "FRESH-ANYIO-007",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "9a22293d8ce0ca33e40146e9878b64f7a67c44bc",
+    "head_sha": "71f5af9dbdc5b4e44a3b665270ff036197187b6a",
+    "subject": "Fixed path-like command being executed through the shell (#1501)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/anyio/_backends/_asyncio.py",
+      "src/anyio/_backends/_trio.py"
+    ]
+  },
+  {
+    "id": "FRESH-ANYIO-009",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "9e481806e0bf4da6e1acb8cbdcba404ad022584e",
+    "head_sha": "9df02f0b8362e9f4a1fc3a4404052d0d7016e4f0",
+    "subject": "Fixed UNIX socket mode setting on macOS and anyio import on Windows (#1490)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/anyio/_core/_sockets.py"
+    ]
+  },
+  {
+    "id": "FRESH-ANYIO-010",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "4d53ea15daec445b2bf368285f6ef60297b8f4ab",
+    "head_sha": "9e481806e0bf4da6e1acb8cbdcba404ad022584e",
+    "subject": "Fixed chmod race condition when creating a new UNIX socket # Conflicts: #\t.github/workflows/test.yml",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/anyio/_core/_sockets.py"
+    ]
+  },
+  {
+    "id": "FRESH-ANYIO-011",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "63cb00c67a9418b62bbd139f9e088159e1454971",
+    "head_sha": "4d53ea15daec445b2bf368285f6ef60297b8f4ab",
+    "subject": "List lazy submodules and deprecated aliases in dir() (#1471)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/anyio/_lazyimport.py"
+    ]
+  },
+  {
+    "id": "FRESH-ANYIO-013",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "706f8c675b6a2f298cd5111c9a9c55b1ea8542b4",
+    "head_sha": "44a2fd56ef1f7cc3c3821dc6514382e856f451b9",
+    "subject": "Respect max_bytes when searching buffered delimiters (#1340)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/anyio/streams/buffered.py"
+    ]
+  },
+  {
+    "id": "FRESH-ANYIO-014",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "b2a495f687cc1c3d366e3f4bc89952dee0214b0c",
+    "head_sha": "706f8c675b6a2f298cd5111c9a9c55b1ea8542b4",
+    "subject": "Fixed buffered TCP receives after explicit closure on asyncio (#1468)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/anyio/_backends/_asyncio.py"
+    ]
+  },
+  {
+    "id": "FRESH-ANYIO-015",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "76e89d1962bfd984162ec256b6bee9c2db755375",
+    "head_sha": "b2a495f687cc1c3d366e3f4bc89952dee0214b0c",
+    "subject": "Fixed Path.match() rejecting case_sensitive on Python 3.12 (#1464)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/anyio/_core/_fileio.py"
+    ]
+  },
+  {
+    "id": "FRESH-ANYIO-016",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "104ef39010deb51a7059e05a69295aedc3f9db0e",
+    "head_sha": "76e89d1962bfd984162ec256b6bee9c2db755375",
+    "subject": "Fixed inspecting a finished task handle outside an event loop (#1463)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/anyio/_core/_tasks.py"
+    ]
+  },
+  {
+    "id": "FRESH-ANYIO-005",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "37ba52b9137d72764d3bcbd31842b58a1e1ea992",
+    "head_sha": "12909bda9721a866d0e15fc29c964f251b1733e1",
+    "subject": "[pre-commit.ci] pre-commit autoupdate (#1508)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-ANYIO-008",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "9df02f0b8362e9f4a1fc3a4404052d0d7016e4f0",
+    "head_sha": "9a22293d8ce0ca33e40146e9878b64f7a67c44bc",
+    "subject": "[pre-commit.ci] pre-commit autoupdate (#1495)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-ANYIO-012",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "44a2fd56ef1f7cc3c3821dc6514382e856f451b9",
+    "head_sha": "63cb00c67a9418b62bbd139f9e088159e1454971",
+    "subject": "docs: remove duplicated word in lock/semaphore tips (#1473)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-ANYIO-017",
+    "repo": "anyio",
+    "split": "fresh_held_out",
+    "languages": [
+      "python"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "b611f2cc647c82c3f117596850e68cae15fbb0ad",
+    "head_sha": "104ef39010deb51a7059e05a69295aedc3f9db0e",
+    "subject": "[pre-commit.ci] pre-commit autoupdate (#1472)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-KY-002",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "d9ddb03b444cbb6c10601003ede9269f3885a665",
+    "head_sha": "242c32728a4be7eacfa08bca1ae0b209444f83d1",
+    "subject": "Let a `beforeRetry` hook change per-attempt options",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "source/core/Ky.ts",
+      "source/core/constants.ts",
+      "source/index.ts",
+      "source/types/hooks.ts",
+      "source/types/options.ts"
+    ]
+  },
+  {
+    "id": "FRESH-KY-005",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "55599c89809c83bdae7f56b56ac8e2a5bd57b8d3",
+    "head_sha": "13c8da559c940c4abd9c741a56ea4603c25a0383",
+    "subject": "Stop surfacing progress callback errors",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "source/core/Ky.ts",
+      "source/types/hooks.ts",
+      "source/types/options.ts",
+      "source/utils/body.ts"
+    ]
+  },
+  {
+    "id": "FRESH-KY-006",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "3ded2aad45a1ef06eef5a91e3d853dd056376bf6",
+    "head_sha": "55599c89809c83bdae7f56b56ac8e2a5bd57b8d3",
+    "subject": "Run `beforeError` for a `beforeRetry` abort and share the body-wrapping check",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "source/core/Ky.ts",
+      "source/index.ts",
+      "source/types/options.ts",
+      "source/types/retry.ts",
+      "source/utils/body.ts"
+    ]
+  },
+  {
+    "id": "FRESH-KY-007",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "58233f13203747698c99cc94a8b1b20a6c9925bf",
+    "head_sha": "692c43575422c7251baea01ef4179100e0215e1b",
+    "subject": "Restore the retry-only marker condition and cover the remaining cases",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "source/core/Ky.ts",
+      "source/utils/merge.ts"
+    ]
+  },
+  {
+    "id": "FRESH-KY-008",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "33462fcbf8f9001fc3d7a08576992098e571c5ff",
+    "head_sha": "58233f13203747698c99cc94a8b1b20a6c9925bf",
+    "subject": "Explain both causes of a missing response and document the new validation",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "source/core/Ky.ts",
+      "source/core/constants.ts",
+      "source/types/ResponsePromise.ts",
+      "source/types/ky.ts",
+      "source/types/options.ts",
+      "source/utils/merge.ts"
+    ]
+  },
+  {
+    "id": "FRESH-KY-009",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "4cc6698cf35873f288177f4073cbc0bdbbf83374",
+    "head_sha": "33462fcbf8f9001fc3d7a08576992098e571c5ff",
+    "subject": "Reject a nullish hook list instead of treating it as absent",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "source/types/options.ts",
+      "source/utils/merge.ts"
+    ]
+  },
+  {
+    "id": "FRESH-KY-010",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "deb5a331d07b82dbc7eed308804626ea7f1d6383",
+    "head_sha": "4cc6698cf35873f288177f4073cbc0bdbbf83374",
+    "subject": "Recognise a cross-realm `beforeRetry` error and keep the retried error as the cause",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "source/core/Ky.ts"
+    ]
+  },
+  {
+    "id": "FRESH-KY-011",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "6e275943bf7635e49f28d3b96e804ccd2c58f156",
+    "head_sha": "deb5a331d07b82dbc7eed308804626ea7f1d6383",
+    "subject": "Release the body when a predicate throws, an abort wins, or a response cannot be decorated",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "source/core/Ky.ts",
+      "source/utils/merge.ts"
+    ]
+  },
+  {
+    "id": "FRESH-KY-012",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "d4ce7b12c5864a4af1427c573ce31a3c3d9a809b",
+    "head_sha": "6e275943bf7635e49f28d3b96e804ccd2c58f156",
+    "subject": "Type-check `onDownloadProgress` before the request is sent",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "source/core/Ky.ts"
+    ]
+  },
+  {
+    "id": "FRESH-KY-013",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "16b5936d6a275ce380c710e52e56c60f88850a3a",
+    "head_sha": "d4ce7b12c5864a4af1427c573ce31a3c3d9a809b",
+    "subject": "Fix docs",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "source/core/Ky.ts",
+      "source/types/ky.ts",
+      "source/types/options.ts"
+    ]
+  },
+  {
+    "id": "FRESH-KY-014",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "74224d8b277147371ed6a6321e21c775dd941c71",
+    "head_sha": "16b5936d6a275ce380c710e52e56c60f88850a3a",
+    "subject": "Check the callbacks before the constructor uses them and reject an array `hooks`",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "source/core/Ky.ts",
+      "source/types/options.ts",
+      "source/utils/body.ts",
+      "source/utils/merge.ts"
+    ]
+  },
+  {
+    "id": "FRESH-KY-015",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "619c42765fa22b02966f39443fbc28167b707caa",
+    "head_sha": "74224d8b277147371ed6a6321e21c775dd941c71",
+    "subject": "Make a non-Error progress-callback throw non-retriable too",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "source/core/Ky.ts"
+    ]
+  },
+  {
+    "id": "FRESH-KY-016",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "8a3a9cfecc72f034b5777c7dff913999bb1ad938",
+    "head_sha": "619c42765fa22b02966f39443fbc28167b707caa",
+    "subject": "Name the request that was sent on every `TimeoutError`",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "source/core/Ky.ts"
+    ]
+  },
+  {
+    "id": "FRESH-KY-001",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "242c32728a4be7eacfa08bca1ae0b209444f83d1",
+    "head_sha": "3541888878c4d303a8bc2ad61815f4e048f55a5d",
+    "subject": "2.2.0",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-KY-003",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "d93adf85d1a992eb3b0390200c7d19e37d16b890",
+    "head_sha": "d9ddb03b444cbb6c10601003ede9269f3885a665",
+    "subject": "Fix CI",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-KY-004",
+    "repo": "ky",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "base_sha": "a5ed57b1898d5eba75f1b0ffc8752518a75e0f07",
+    "head_sha": "d93adf85d1a992eb3b0390200c7d19e37d16b890",
+    "subject": "Run the browser tests and static checks once in CI",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-UFO-002",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "a7b94e69ff6159de8ddfd4940c90db4708c0d67e",
+    "head_sha": "5cd9e676711af3f4e4b5398ddf6ca8d52c1c7e1f",
+    "subject": "fix(withoutBase): collapse leading slashes (#335)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/utils.ts"
+    ]
+  },
+  {
+    "id": "FRESH-UFO-006",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "5fb179d51384301ffb66b48e213863a27cadd1ff",
+    "head_sha": "eb29945470c8629309764f026a36e7f477a9a1ff",
+    "subject": "fix(withBase, withoutBase): prevent false prefix matches (#313)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/utils.ts"
+    ]
+  },
+  {
+    "id": "FRESH-UFO-007",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "845758145aabf88952344f516f018c94935a84fb",
+    "head_sha": "5f95528ac8770782e3537053f47cb2e881c701f8",
+    "subject": "fix: fix `parsePath` return type (#293)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/parse.ts"
+    ]
+  },
+  {
+    "id": "FRESH-UFO-008",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "9d1833b8a53e2347abc404d8e3db76a8f676bd4c",
+    "head_sha": "018167768365752f0bbe5b0867818cf9a1fbea50",
+    "subject": "chore: lint",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/punycode.ts"
+    ]
+  },
+  {
+    "id": "FRESH-UFO-009",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "b83cbea04b7cabdfb0592f357520c08f1bf647c4",
+    "head_sha": "8515b2439f3056c66e58def2c71418c8e2620e6a",
+    "subject": "docs: add more examples in jsdoc (#291)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/parse.ts",
+      "src/query.ts",
+      "src/utils.ts"
+    ]
+  },
+  {
+    "id": "FRESH-UFO-010",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "5b87427f05d0f34f484b1c9559175d65573b8e1c",
+    "head_sha": "31ea74cdd893473abceb7a7a1f5350d3aefcd1fc",
+    "subject": "fix(query): use `Object.create(null)` (#290)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/query.ts"
+    ]
+  },
+  {
+    "id": "FRESH-UFO-011",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "7959de5b49f52e7eb2919a33a9bfe30911e05712",
+    "head_sha": "3c4b43de1128f2c04c2131db9a7e9fe2c7daf0d5",
+    "subject": "feat: add `filterQuery` utility (#287)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/utils.ts"
+    ]
+  },
+  {
+    "id": "FRESH-UFO-012",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "4d024df0134e2484b1e22ba17a08fea31e90de92",
+    "head_sha": "7959de5b49f52e7eb2919a33a9bfe30911e05712",
+    "subject": "fix(parseFilename): use optional chaining to access `opts.strict` (#284)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/parse.ts"
+    ]
+  },
+  {
+    "id": "FRESH-UFO-013",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "e383832e6aa1253a0b423cbb588bc0716f274f83",
+    "head_sha": "4d024df0134e2484b1e22ba17a08fea31e90de92",
+    "subject": "fix(parseQuery): use object with null prototype (#286)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/query.ts"
+    ]
+  },
+  {
+    "id": "FRESH-UFO-014",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "9eaa57c3d59f5ef0d26988f4b21e07e6cc0c990e",
+    "head_sha": "a7012eb102b8493d7162ad7e9da9c7b0d67ab350",
+    "subject": "chore: lint",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/utils.ts"
+    ]
+  },
+  {
+    "id": "FRESH-UFO-015",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "da733f6e149a95ede3f92c9cc5060fc18c976725",
+    "head_sha": "b4079eac8065e3058c9a4dfe9510ee79d84c95c9",
+    "subject": "docs: spelling and formatting (#285)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/utils.ts"
+    ]
+  },
+  {
+    "id": "FRESH-UFO-016",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "87f8f36dc742655a08df94b2474f2e74ad09e338",
+    "head_sha": "496140d0abcc3c3636409eb403c4916fade58203",
+    "subject": "docs: fix typos (#278)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/encoding.ts"
+    ]
+  },
+  {
+    "id": "FRESH-UFO-017",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "0e9a5f4fa8b5b8f5c763a72d33e3de66c25d7964",
+    "head_sha": "53be020c68ac72f0a2439acc8c3db7fa2191d8bb",
+    "subject": "docs: clarify `withBase` jsdocs (#266)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/utils.ts"
+    ]
+  },
+  {
+    "id": "FRESH-UFO-001",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "5cd9e676711af3f4e4b5398ddf6ca8d52c1c7e1f",
+    "head_sha": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+    "subject": "chore(release): v1.6.4",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-UFO-003",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "a5ae11a45c2269e5af793432eacba15b5a0d349f",
+    "head_sha": "a7b94e69ff6159de8ddfd4940c90db4708c0d67e",
+    "subject": "chore(deps): update codecov/codecov-action action to v6 (#325)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-UFO-004",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "78070102134fc18db2e850bace89b169da9fd796",
+    "head_sha": "a5ae11a45c2269e5af793432eacba15b5a0d349f",
+    "subject": "chore(deps): update pnpm to v10.33.2 (#315)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-UFO-005",
+    "repo": "ufo",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "f7299167d9bea84db287a43323c751eac122c5ce",
+    "head_sha": "78070102134fc18db2e850bace89b169da9fd796",
+    "subject": "chore: update deps",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-IMMER-005",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "fa2ec442a1f94e12871dfac3c2a9c85f289c79f1",
+    "head_sha": "b4a70d1b3527383693bd34efeec44cdd148b2356",
+    "subject": "fix: preserve symbol keys in intermediate patch paths (#1369)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/plugins/patches.ts"
+    ]
+  },
+  {
+    "id": "FRESH-IMMER-006",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "ea8f0c8b49593ee45678c8bd7b0bf4195318d5d3",
+    "head_sha": "5fb67aa381b800ea068c263fb70ad1844eead3e8",
+    "subject": "perf: revoke drafts without a proxy get (#1370)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/core/finalize.ts",
+      "src/core/immerClass.ts",
+      "src/core/scope.ts"
+    ]
+  },
+  {
+    "id": "FRESH-IMMER-007",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "dfabc134ac8e8b710d28a02e628f76b1d3b8e963",
+    "head_sha": "ea8f0c8b49593ee45678c8bd7b0bf4195318d5d3",
+    "subject": "docs: fix default stated in setUseStrictIteration JSDoc (#1372)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/core/immerClass.ts",
+      "src/immer.ts"
+    ]
+  },
+  {
+    "id": "FRESH-IMMER-008",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "ca07cf3828b5dddede73dc87b6aab8ea7c330985",
+    "head_sha": "45a52a771c8c09db66bee3902134fafb0f393557",
+    "subject": "fix:  finalize entries in replacement Sets (#1375)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/core/finalize.ts"
+    ]
+  },
+  {
+    "id": "FRESH-IMMER-009",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "75a290e44ba14bd723c8ef8546b6559c8ef3ae88",
+    "head_sha": "182009bfe08d036e969d4455f5052f622087973e",
+    "subject": "fix: honor class-only shallow copy in Immer constructor (#1357)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/core/immerClass.ts"
+    ]
+  },
+  {
+    "id": "FRESH-IMMER-010",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "6ce816db3f7e9a3740028a42b337e6d075adaa1f",
+    "head_sha": "75a290e44ba14bd723c8ef8546b6559c8ef3ae88",
+    "subject": "fix: Export WritableNonArrayDraft from immer.ts so it gets picked up by type generation in builds",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/immer.ts"
+    ]
+  },
+  {
+    "id": "FRESH-IMMER-011",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "1b8ac6c2f2b86e1230117cdde12ae2bd5f963808",
+    "head_sha": "13f88d850b3ba6dc95dfab4a6cccbdc6550be08c",
+    "subject": "fix: skip patches of a draft discarded by writing its base value back (#1345)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/plugins/patches.ts"
+    ]
+  },
+  {
+    "id": "FRESH-IMMER-012",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "031492d182be99e2aefce55d835986963fa3591b",
+    "head_sha": "b671cdac2af23e486edd38c040065a228eb0e651",
+    "subject": "fix: snapshot array length before optimized filter callbacks (#1341)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/plugins/arrayMethods.ts"
+    ]
+  },
+  {
+    "id": "FRESH-IMMER-013",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "4d37e43690e1150f7e2830127fc14bec279a7e66",
+    "head_sha": "031492d182be99e2aefce55d835986963fa3591b",
+    "subject": "fix: avoid excessive Draft recursion for readonly arrays in recursive types (#1311)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/types/types-external.ts"
+    ]
+  },
+  {
+    "id": "FRESH-IMMER-014",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "d002831b5fba192879522dc76f5db0cb1a613494",
+    "head_sha": "4d37e43690e1150f7e2830127fc14bec279a7e66",
+    "subject": "fix: draft relocated base objects at previously assigned indices in array-methods plugin (#1314)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/core/proxy.ts"
+    ]
+  },
+  {
+    "id": "FRESH-IMMER-015",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "fee2c4fa1585d5131fc28a991853c692647632f7",
+    "head_sha": "d002831b5fba192879522dc76f5db0cb1a613494",
+    "subject": "fix: resolve the splice start index against the pre-splice length in array-methods plugin (#1315)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/plugins/arrayMethods.ts"
+    ]
+  },
+  {
+    "id": "FRESH-IMMER-016",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "484f5cfa19906365b0ce7366478cc0b1150940e7",
+    "head_sha": "fee2c4fa1585d5131fc28a991853c692647632f7",
+    "subject": "fix: skip nested patches for children of shifted or reordered arrays (#1316)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/plugins/patches.ts"
+    ]
+  },
+  {
+    "id": "FRESH-IMMER-017",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "d53457f0818478722da6239180c2f9b128bc5d13",
+    "head_sha": "13b3a02fd2abd389a3a0eb0091357759a772b21b",
+    "subject": "fix: Export WritableNonArrayDraft type. (#1323)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/types/types-external.ts"
+    ]
+  },
+  {
+    "id": "FRESH-IMMER-001",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "faaf3bbbfe3daa80b4649ac562d978c40c4ad612",
+    "head_sha": "1068cee9d15a71201f731778c60d24aa826f669d",
+    "subject": "chore(deps): bump normalize-url from 4.5.0 to 4.5.1 in /website (#1387)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-IMMER-002",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "3ffad8863dc4808fa8bae034ce75e3885a593948",
+    "head_sha": "faaf3bbbfe3daa80b4649ac562d978c40c4ad612",
+    "subject": "chore(deps): bump express from 4.19.2 to 4.22.3 in /website (#1386)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-IMMER-003",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "ba893d37e69a07c811d4f3580d168dec4abb1ccf",
+    "head_sha": "3ffad8863dc4808fa8bae034ce75e3885a593948",
+    "subject": "chore(deps): bump cross-spawn from 7.0.3 to 7.0.6 in /website (#1385)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-IMMER-004",
+    "repo": "immer",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "127eeaecb7facb5500a87e91bb359efcdcb5e835",
+    "head_sha": "ba893d37e69a07c811d4f3580d168dec4abb1ccf",
+    "subject": "chore(deps): bump ajv from 6.12.6 to 6.15.0 in /website (#1384)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-OFETCH-001",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "9102908aeecaec29801d67fdd4f4f6f73a2d76d2",
+    "head_sha": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+    "subject": "chore: fix typos in readme (#608)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/utils.ts"
+    ]
+  },
+  {
+    "id": "FRESH-OFETCH-006",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "6a879d46bdf9f9d4e65b975b91ba3e005e132771",
+    "head_sha": "5f17585adc357ba4626874d69e377d970ae4b276",
+    "subject": "refactor!: use native `JSON.parse` (#520)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/fetch.ts"
+    ]
+  },
+  {
+    "id": "FRESH-OFETCH-007",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "3cf498be16a84453c7463232f9ad0909a564c7d7",
+    "head_sha": "6a879d46bdf9f9d4e65b975b91ba3e005e132771",
+    "subject": "refactor!: inline url utils (#440)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/fetch.ts",
+      "src/utils.url.ts"
+    ]
+  },
+  {
+    "id": "FRESH-OFETCH-008",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "47ab1dcf17c8fbea06beb6e9a09bcef189beb69d",
+    "head_sha": "3cf498be16a84453c7463232f9ad0909a564c7d7",
+    "subject": "feat!: support custom `AbortSignal` with `timeout` (#508)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/fetch.ts"
+    ]
+  },
+  {
+    "id": "FRESH-OFETCH-009",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "413397a9c541b0a98e1b70277783c41b72c24bb8",
+    "head_sha": "858d416204245cf57e66f53304eb8d6c3dc24c19",
+    "subject": "refactor!: remove dependency on node-fetch-native (#518)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/fetch.ts",
+      "src/index.ts",
+      "src/node.ts",
+      "src/types.ts"
+    ]
+  },
+  {
+    "id": "FRESH-OFETCH-010",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "16bf0b844e51416c5965b5abdaad921e67527232",
+    "head_sha": "413397a9c541b0a98e1b70277783c41b72c24bb8",
+    "subject": "refactor: more strict types",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/base.ts",
+      "src/error.ts",
+      "src/fetch.ts",
+      "src/index.ts",
+      "src/node.ts",
+      "src/utils.ts"
+    ]
+  },
+  {
+    "id": "FRESH-OFETCH-011",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "f528da39d8530974ef606aeafb6a9c205b6da3ec",
+    "head_sha": "571dcc9b4dd987974689075d9c0f23b8e5901261",
+    "subject": "feat: auto detect `text/event-stream` as `stream` response type (#486)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/utils.ts"
+    ]
+  },
+  {
+    "id": "FRESH-OFETCH-012",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "1c7c34d0317e4bac52fb8ca984ac09ddd12eda11",
+    "head_sha": "f528da39d8530974ef606aeafb6a9c205b6da3ec",
+    "subject": "feat: serialize with `URLSearchParams` for `application/x-www-form-urlencoded` content type header (",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/fetch.ts"
+    ]
+  },
+  {
+    "id": "FRESH-OFETCH-013",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "4e4d3eefc1d8e65345f19776ba1d3c19e86fb1d8",
+    "head_sha": "b258df833b2c8f7ed6dd9ce0913810d987ef2d13",
+    "subject": "refactor: deprecate `params` in favor of `query` (#511)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/types.ts"
+    ]
+  },
+  {
+    "id": "FRESH-OFETCH-014",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "e67beaba716e56752bb7b0ea88b7d211d301f25d",
+    "head_sha": "4e4d3eefc1d8e65345f19776ba1d3c19e86fb1d8",
+    "subject": "fix: mark `FormData` & `URLSearchParams` as non-serializable for bun compatibility (#483)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/utils.ts"
+    ]
+  },
+  {
+    "id": "FRESH-OFETCH-015",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "5b40e65ef70943a05548c0c1706c013aafb07b13",
+    "head_sha": "630f9f83155652358c6a0fed53aec7d10c0c67ce",
+    "subject": "chore: fix lint issue",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/index.ts"
+    ]
+  },
+  {
+    "id": "FRESH-OFETCH-002",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "dfbe3ca4ef8a22fc023fca5a5ef530e525f5e523",
+    "head_sha": "9102908aeecaec29801d67fdd4f4f6f73a2d76d2",
+    "subject": "docs: fix license link in readme (#601)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-OFETCH-003",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "d50a2047d431ce7b1202d09d75a4bd611768c11c",
+    "head_sha": "dfbe3ca4ef8a22fc023fca5a5ef530e525f5e523",
+    "subject": "chore(deps): update autofix-ci/action digest to 7a166d7 (#540)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-OFETCH-004",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "d61b2fcf7755ece3fa89b2eaa0415d1d1638216e",
+    "head_sha": "d50a2047d431ce7b1202d09d75a4bd611768c11c",
+    "subject": "docs: add proxy configuration for Bun and Deno (#539)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-OFETCH-005",
+    "repo": "ofetch",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "4111ad9e34be8ab531751b1691912d9611981bdd",
+    "head_sha": "d61b2fcf7755ece3fa89b2eaa0415d1d1638216e",
+    "subject": "chore(deps): update all non-major dependencies (#509)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-MARKED-002",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "8e298c1d2f0523762e94162d27427dcae7a16336",
+    "head_sha": "393e1dc2acc2f8a28a0a685d51ef0838327fec86",
+    "subject": "fix: strip indentation from tilde fence contents (#4281)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/Tokenizer.ts",
+      "src/rules.ts"
+    ]
+  },
+  {
+    "id": "FRESH-MARKED-003",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "5c0869f8ab352219eef03202b31a2fba6d957efc",
+    "head_sha": "8e298c1d2f0523762e94162d27427dcae7a16336",
+    "subject": "fix: preserve literal entities in image alt autolinks (#4275)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/Renderer.ts"
+    ]
+  },
+  {
+    "id": "FRESH-MARKED-006",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "c57230757e32a2b27c4bc75b1274b25e379fd465",
+    "head_sha": "201bfce495e6e57be6f2c91e822e65f33a546040",
+    "subject": "feat: add inBlockquote to lexer state (#4222)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/Lexer.ts",
+      "src/Tokenizer.ts",
+      "src/helpers.ts",
+      "src/rules.ts"
+    ]
+  },
+  {
+    "id": "FRESH-MARKED-007",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "283f74f24bc6df1c39c4b2a74ef923a68752e6e5",
+    "head_sha": "c57230757e32a2b27c4bc75b1274b25e379fd465",
+    "subject": "fix: check own properties on extensions.renderers in Parser (#4271)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/Parser.ts"
+    ]
+  },
+  {
+    "id": "FRESH-MARKED-008",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "f5ffd221ba5fc7f077d867ac2fc3f7a06855da94",
+    "head_sha": "283f74f24bc6df1c39c4b2a74ef923a68752e6e5",
+    "subject": "fix: skip missing optional childTokens properties in walkTokens (#4262)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/Instance.ts"
+    ]
+  },
+  {
+    "id": "FRESH-MARKED-009",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "b20f69f2b4dc6dbc09084a25c4a7efeac3aec134",
+    "head_sha": "f5ffd221ba5fc7f077d867ac2fc3f7a06855da94",
+    "subject": "fix: avoid quadratic scan on adjacent inline links (#4274)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/rules.ts"
+    ]
+  },
+  {
+    "id": "FRESH-MARKED-011",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "04f1c6e5189076d38b00d41acf9bff235532123a",
+    "head_sha": "1e1190241b4a8f16d6bfa232e183f581eb617964",
+    "subject": "fix: allow trailing tabs after closing code fences (#4241)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/rules.ts"
+    ]
+  },
+  {
+    "id": "FRESH-MARKED-012",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "171f177a42f09d4812c68b045c3bb50122f6b2aa",
+    "head_sha": "04f1c6e5189076d38b00d41acf9bff235532123a",
+    "subject": "fix: preserve literal entities in image alt text (#4232)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/Renderer.ts"
+    ]
+  },
+  {
+    "id": "FRESH-MARKED-013",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "a1ddc722e797b8315a56ea2ab66043da294364af",
+    "head_sha": "171f177a42f09d4812c68b045c3bb50122f6b2aa",
+    "subject": "perf: skip paragraph lookahead for initial quoted code (#4233)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/rules.ts"
+    ]
+  },
+  {
+    "id": "FRESH-MARKED-014",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "b9e3824233a381aa476ae9a9d9c4827fb25c601c",
+    "head_sha": "c6b22e89baca9dfa4ed074380a511781e1c35e4a",
+    "subject": "fix: avoid quadratic time on long local part before @ in GFM text (#4225)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/rules.ts"
+    ]
+  },
+  {
+    "id": "FRESH-MARKED-015",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "a0925cca0227082e83feb2461115fbef1a30ecca",
+    "head_sha": "b9e3824233a381aa476ae9a9d9c4827fb25c601c",
+    "subject": "fix: keep an indented code block after a list item paragraph (#4198)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/Tokenizer.ts",
+      "src/rules.ts"
+    ]
+  },
+  {
+    "id": "FRESH-MARKED-016",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "73d5116de4e183be2fc59ca45f567da0bfca41a3",
+    "head_sha": "a0925cca0227082e83feb2461115fbef1a30ecca",
+    "subject": "perf: avoid scanning table bodies for header-only decisions (#4213)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/Tokenizer.ts",
+      "src/rules.ts"
+    ]
+  },
+  {
+    "id": "FRESH-MARKED-017",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "d2c6f736f339b4739a16426c681528ca210a6e87",
+    "head_sha": "1c5969e395905fa3f33f3a847d8ad655f1dfcce7",
+    "subject": "fix: keep rejected table candidates in the preceding paragraph (#4218)",
+    "expected_semantic_change": true,
+    "changed_src_files": [
+      "src/Lexer.ts"
+    ]
+  },
+  {
+    "id": "FRESH-MARKED-001",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "393e1dc2acc2f8a28a0a685d51ef0838327fec86",
+    "head_sha": "dd9fbbe8e4e0b839f3bf0b534660fbfafe3bc320",
+    "subject": "fix: keep --option=value values attached to their option and check own defaults in CLI (#4265)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-MARKED-004",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "82c0185114f32f3d31e55438640a46c27a8bc0c1",
+    "head_sha": "5c0869f8ab352219eef03202b31a2fba6d957efc",
+    "subject": "chore(release): 18.3.0 [skip ci]",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-MARKED-005",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "201bfce495e6e57be6f2c91e822e65f33a546040",
+    "head_sha": "82c0185114f32f3d31e55438640a46c27a8bc0c1",
+    "subject": "chore: npm audit fix (#4280)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  },
+  {
+    "id": "FRESH-MARKED-010",
+    "repo": "marked",
+    "split": "fresh_held_out",
+    "languages": [
+      "typescript",
+      "javascript"
+    ],
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "base_sha": "6c2a5ab48d475d66adb19d2909929a6447130c52",
+    "head_sha": "b20f69f2b4dc6dbc09084a25c4a7efeac3aec134",
+    "subject": "docs: list Inline Annotation under Known Extensions (#4256)",
+    "expected_semantic_change": false,
+    "changed_src_files": []
+  }
+]

@@ -95,6 +95,27 @@ def is_within(root: str, candidate: str) -> bool:
     return cand_abs.startswith(root_abs + os.sep)
 
 
+_SECRET_ASSIGN_RE = re.compile(
+    r"(?i)(\b(?:api_?key|secret|token|password|passwd|private_?key|access_?key|auth_?token"
+    r"|client_?secret|signing_?key)\b\s*[:=]\s*)([\"']?)([^\"'\s&;]{4,})\2"
+)
+_SECRET_BEARER_RE = re.compile(r"(?i)(authorization\s*[:=]\s*[\"']?bearer\s+|bearer\s+)([^\s\"']+)")
+_SECRET_TOKEN_RE = re.compile(
+    r"\b(ghp_[A-Za-z0-9]{16,}|sk-[A-Za-z0-9]{16,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\b"
+)
+_SECRET_PEM_RE = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")
+
+
+def redact_secrets(text: str) -> str:
+    """Scrub likely credentials, query tokens, and key material from untrusted text."""
+    scrubbed = _SECRET_ASSIGN_RE.sub(r"\1\2[REDACTED]\2", text)
+    scrubbed = _SECRET_BEARER_RE.sub(r"\1[REDACTED]", scrubbed)
+    scrubbed = _SECRET_TOKEN_RE.sub("[REDACTED]", scrubbed)
+    if _SECRET_PEM_RE.search(scrubbed):
+        return "[REDACTED PRIVATE KEY MATERIAL]"
+    return scrubbed
+
+
 def clamp_int(value: Any, *, default: int, minimum: int, maximum: int) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         return default

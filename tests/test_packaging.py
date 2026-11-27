@@ -163,6 +163,44 @@ class PackagingMetadataTests(unittest.TestCase):
                 ts_doc = json.loads(ts_an.stdout)
                 self.assertIn("app.caller", {f["affected"]["qualname"] for f in ts_doc["impact"]["findings"]})
 
+    def test_upgrade_compatibility_from_legacy_config_and_old_adapter_cache(self):
+        from butterfly import engine
+        from butterfly.config import load_config
+        from butterfly.store import FactCache
+
+        with tempfile.TemporaryDirectory(prefix="butterfly-upgrade-") as td:
+            repo = Path(td) / "legacy"
+            repo.mkdir()
+            run_git(repo, "init", "-q")
+            run_git(repo, "config", "user.name", "Upgrader")
+            run_git(repo, "config", "user.email", "up@example.com")
+            (repo / ".butterfly").mkdir()
+            # Minimal v1 config omitting newer fields (languages, max_files, traversal)
+            (repo / ".butterfly" / "config.json").write_text('{"schema_version": 1, "roots": ["."]}', encoding="utf-8")
+            (repo / "app.py").write_text("def a():\n    return 1\n", encoding="utf-8")
+            run_git(repo, "add", ".")
+            commit_all(repo, "legacy base")
+
+            cfg = load_config(str(repo))
+            self.assertEqual(list(cfg.languages), ["python"])
+            # Seed a stale adapter_version='0.3.0' row into FactCache -> upgrade must invalidate & recompute safely
+            import sqlite3
+            cache = FactCache(str(repo), config_fingerprint=cfg.fingerprint())
+            cache_db = cache.path
+            cache.close()
+            conn = sqlite3.connect(cache_db)
+            try:
+                conn.execute(
+                    "INSERT OR REPLACE INTO file_facts (path, content_hash, adapter_version, facts) VALUES (?, ?, ?, ?)",
+                    ("app.py", "dummy", "0.3.0", '{"invalid_old": true}'),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+
+            res = engine.analyze_repository(str(repo), mode="working-tree", use_cache=True)
+            self.assertEqual(res.document["status"], "COMPLETE")
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

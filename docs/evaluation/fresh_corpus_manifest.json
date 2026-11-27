@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "note": "Fresh independent holdout corpus (Mission 5 Phase 2) frozen BEFORE running Butterfly.",
+  "repositories": {
+    "jinja": {
+      "url": "https://github.com/pallets/jinja",
+      "license": "BSD-3-Clause",
+      "languages": [
+        "python"
+      ],
+      "analysis_subdir": ".",
+      "analysis_roots": [
+        "src"
+      ],
+      "package_root": "src",
+      "pinned_head_sha": "5ef70112a1ff19c05324ff889dd30405b1002044",
+      "split": "fresh_held_out",
+      "labeled_sites": 135,
+      "scenarios": 17
+    },
+    "anyio": {
+      "url": "https://github.com/agronholm/anyio",
+      "license": "MIT",
+      "languages": [
+        "python"
+      ],
+      "analysis_subdir": ".",
+      "analysis_roots": [
+        "src"
+      ],
+      "package_root": "src",
+      "pinned_head_sha": "72d189fa1d6f35702194d56632e7dfd3e406bc17",
+      "split": "fresh_held_out",
+      "labeled_sites": 134,
+      "scenarios": 17
+    },
+    "ky": {
+      "url": "https://github.com/sindresorhus/ky",
+      "license": "MIT",
+      "languages": [
+        "typescript"
+      ],
+      "analysis_subdir": ".",
+      "analysis_roots": [
+        "source"
+      ],
+      "pinned_head_sha": "3541888878c4d303a8bc2ad61815f4e048f55a5d",
+      "split": "fresh_held_out",
+      "labeled_sites": 65,
+      "scenarios": 16
+    },
+    "ufo": {
+      "url": "https://github.com/unjs/ufo",
+      "license": "MIT",
+      "languages": [
+        "typescript"
+      ],
+      "analysis_subdir": ".",
+      "analysis_roots": [
+        "src"
+      ],
+      "pinned_head_sha": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+      "split": "fresh_held_out",
+      "labeled_sites": 60,
+      "scenarios": 17
+    },
+    "immer": {
+      "url": "https://github.com/immerjs/immer",
+      "license": "MIT",
+      "languages": [
+        "typescript"
+      ],
+      "analysis_subdir": ".",
+      "analysis_roots": [
+        "src"
+      ],
+      "pinned_head_sha": "1068cee9d15a71201f731778c60d24aa826f669d",
+      "split": "fresh_held_out",
+      "labeled_sites": 65,
+      "scenarios": 17
+    },
+    "ofetch": {
+      "url": "https://github.com/unjs/ofetch",
+      "license": "MIT",
+      "languages": [
+        "typescript"
+      ],
+      "analysis_subdir": ".",
+      "analysis_roots": [
+        "src"
+      ],
+      "pinned_head_sha": "1dbc37fd1ceab832fc7c90cad81b1091c95ba563",
+      "split": "fresh_held_out",
+      "labeled_sites": 40,
+      "scenarios": 15
+    },
+    "marked": {
+      "url": "https://github.com/markedjs/marked",
+      "license": "MIT",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "analysis_subdir": ".",
+      "analysis_roots": [
+        "src"
+      ],
+      "pinned_head_sha": "dd9fbbe8e4e0b839f3bf0b534660fbfafe3bc320",
+      "split": "fresh_held_out",
+      "labeled_sites": 56,
+      "scenarios": 17
+    }
+  },
+  "dataset_hashes": {
+    "fresh_call_site_labels.json": "4cc29921a0c52c384b729cef75c34dc0ac4fc1a3b537057a3cb51f8acd9775aa",
+    "fresh_change_scenarios.json": "470120e350da6a48bdfad225c8ee80cd479f644b87ee6a464cdfd688b574c315"
+  },
+  "counts": {
+    "total_sites": 555,
+    "by_language": {
+      "python": 269,
+      "typescript": 286
+    },
+    "by_category": {
+      "internal": 393,
+      "builtin": 32,
+      "external": 41,
+      "unresolved": 89
+    },
+    "total_scenarios": 116
+  }
+}

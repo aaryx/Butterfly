@@ -2,9 +2,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "serialNumber": "urn:uuid:7c42d9b8-4a12-4c7a-9b1c-bf0000000100",
-  "version": 3,
+  "version": 4,
   "metadata": {
-    "timestamp": "2026-11-27T00:00:00Z",
+    "timestamp": "2026-11-28T00:30:00Z",
     "tools": [
       {
         "vendor": "Butterfly",
@@ -55,12 +55,12 @@
     },
     {
       "type": "library",
-      "bom-ref": "setuptools@82.0.1",
+      "bom-ref": "setuptools@84.2.1",
       "name": "setuptools",
-      "version": ">=68",
+      "version": "84.2.1",
       "scope": "excluded",
-      "description": "Dev/build-only PEP 517 backend installed inside isolated .venv for wheel and sdist builds (verified locally with build and twine).",
-      "purl": "pkg:pypi/setuptools"
+      "description": "Dev/build-only PEP 517 backend installed inside isolated .venv for wheel and sdist builds (verified locally with build==1.6.1, wheel==0.48.0, and twine==7.0.0).",
+      "purl": "pkg:pypi/setuptools@84.2.1"
     },
     {
       "type": "library",

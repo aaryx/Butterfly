@@ -4,6 +4,26 @@ All notable changes to this project. Format loosely follows Keep a Changelog;
 versions follow Semantic Versioning once 1.0 is reached. Every entry describes
 behaviour that exists in the tagged tree.
 
+## [0.5.0-phoenix] — 2026-11-28
+
+Mission 5 (Project Phoenix) engineering hardening, TS/JS recall remediation,
+independent unseen holdout evaluation, sustained fuzzing/mutation, security
+red-teaming, and release-readiness audit (`ADAPTER_VERSION = "0.5.1"`, zero runtime
+Python dependencies; Windows 11 verified; hosted GitHub Linux/macOS CI awaits
+push approval).
+
+### Added & Changed
+- **TypeScript/JavaScript Recall Remediation (`987bd87`)**:
+  - `butterfly/_ts_extractor.cjs`, `butterfly/tsadapter.py`, `butterfly/resolve.py` (`ADAPTER_VERSION = "0.5.1"`): nested `FunctionDeclaration` binding capture, inline arrow/function-expr parameter locals, `PropertyAccessChain`/`CallChain`/`NonNullExpression` chains, guarded `resolveCallViaChecker` rejecting signatures/`.d.ts`/any/unknown/ambiguous unions/outside-repo paths, batch budget `120` + split-retry on code `2`.
+  - External TS/JS corpus (`eval_ts_external.py`, 367 sites): held-out F1 jumped **`0.8664 -> 0.9600`**, overall **`0.9632`**, **`unkFP = 0/67`**, commit `semAcc = 0.9804` (`held_out = 1.0000`).
+- **Fresh Independent Unseen Holdout Evaluation (`benchmarks/eval_fresh.py`, `docs/evaluation/FRESH_EVALUATION.md`)**:
+  - 7 unseen repositories (`jinja`, `anyio`, `ky`, `ufo`, `immer`, `ofetch`, `marked`) with frozen SHA-256 manifests (`555` call sites, `116` commits): overall call-site `P=0.9661, R=0.9415, F1=0.9536`, **`0/89` unknown FPs**, commits `semAcc=0.8534`, `evPath=1.0000`, `0` parse errors.
+- **Hardening, Security, Scale & Coverage**:
+  - Hardened `evidence.py` (strict `_as_int`, URL/bearer query secret redaction via consolidated `util.redact_secrets`), `fusion.py` (deterministic sorting/dedup, conflict guard), `architecture.py` (normalized cross-platform `path_prefix`), `workspace.py` (`realpath` containment, bridge dedup, `ambiguous_package_owner` blocking), and `cli.py` (`--strict-warn` on `policy check`, resolved violations in `architecture explain`).
+  - Expanded test suite to **`275` tests (`OK`, `skipped=1`)** covering 12 developer journeys (`test_developer_journeys.py`), shallow/CI PR gates (`test_ci_simulations.py`), memory retention (`test_performance_retention.py`), red-team bypasses (`test_security.py`), and edge branch completion (`test_branch_completion.py`).
+  - Coverage: **separate `93.14%` statement (`8,420/9,040`) and `85.17%` branch (`3,308/3,884`)**.
+  - Mutation suite expanded to **`106/106` (100.0%) KILLED** (`benchmarks/mutate.py`); sustained fuzzing **`78,750` executions in `120.011s`** (`0` failures, `3.82 MB` peak, `benchmarks/fuzz.py`); test-selection evaluation (`benchmarks/eval_test_selection.py`, `all_safe=true`, `1.00` recall); flagship distributed demo (`scripts/flagship_demo.py`); competitive audit (`docs/evaluation/COMPETITIVE_AUDIT.md`); SBOM updated (`docs/sbom.cdx.json` `v4`); GitHub community templates & `CODE_OF_CONDUCT.md`.
+
 ## [0.4.0-distributed-beta] — 2026-11-27
 
 Mission 4 distributed intelligence, runtime evidence fusion, architectural

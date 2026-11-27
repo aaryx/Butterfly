@@ -317,6 +317,137 @@ class EvidenceFusionIntegrationTests(unittest.TestCase):
                 self.assertEqual(cli.main(["--path", str(repo), "evidence", "clear", "--format", "json"]), cli.EXIT_OK)
             self.assertTrue(json.loads(buf3.getvalue())["removed"])
 
+    def test_malformed_inputs_store_errors_and_fusion_invariance(self) -> None:
+        from butterfly.evidence import EvidenceRecord, clear_evidence, load_evidence_store
+        from butterfly.fusion import PROVENANCE_RUNTIME, fuse_evidence
+        from butterfly.model import Confidence, Edge, EdgeKind, Graph, Location, Node, NodeKind, Resolution
+        from butterfly.semdiff import ChangeSet, EntityChange
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaises(EvidenceError) as ctx_fmt:
+                parse_evidence_text("hello world", str(root), fmt="invalid_fmt")
+            self.assertEqual(ctx_fmt.exception.code, "E_EVIDENCE_FORMAT")
+
+            with self.assertRaises(EvidenceError) as ctx_unrec:
+                parse_evidence_text("just plain text without markers", str(root), fmt="auto")
+            self.assertEqual(ctx_unrec.exception.code, "E_EVIDENCE_FORMAT")
+
+            with self.assertRaises(EvidenceError) as ctx_json:
+                parse_evidence_text("{bad json", str(root), fmt="otel")
+            self.assertEqual(ctx_json.exception.code, "E_EVIDENCE_JSON")
+
+            with self.assertRaises(EvidenceError) as ctx_schema:
+                parse_evidence_text(json.dumps({"random": 1}), str(root), fmt="auto")
+            self.assertEqual(ctx_schema.exception.code, "E_EVIDENCE_SCHEMA")
+
+            with self.assertRaises(EvidenceError) as ctx_int:
+                parse_evidence_text(
+                    json.dumps({
+                        "schema_version": 1,
+                        "records": [{"kind": "coverage", "file": "a.py", "lines": ["bad-int"]}],
+                    }),
+                    str(root),
+                    fmt="native",
+                )
+            self.assertEqual(ctx_int.exception.code, "E_EVIDENCE_SCHEMA")
+
+            with self.assertRaises(EvidenceError) as ctx_sv:
+                parse_evidence_text(
+                    json.dumps({"schema_version": 99, "records": []}), str(root), fmt="native"
+                )
+            self.assertEqual(ctx_sv.exception.code, "E_EVIDENCE_SCHEMA")
+
+            with self.assertRaises(EvidenceError) as ctx_kind:
+                parse_evidence_text(
+                    json.dumps({"schema_version": 1, "records": [{"kind": "mystery"}]}),
+                    str(root),
+                    fmt="native",
+                )
+            self.assertEqual(ctx_kind.exception.code, "E_EVIDENCE_SCHEMA")
+
+            with self.assertRaises(EvidenceError) as ctx_sd:
+                parse_evidence_text(json.dumps({"other": []}), str(root), fmt="service-deps")
+            self.assertEqual(ctx_sd.exception.code, "E_EVIDENCE_SCHEMA")
+
+            # Missing evidence file & corrupt store errors
+            with self.assertRaises(EvidenceError) as ctx_nf:
+                import_evidence(str(root), str(root / "does_not_exist.json"), persist=False)
+            self.assertEqual(ctx_nf.exception.code, "E_EVIDENCE_NOT_FOUND")
+
+            store_file = root / ".butterfly" / "evidence.json"
+            store_file.parent.mkdir(parents=True, exist_ok=True)
+            store_file.write_text("{corrupt", encoding="utf-8")
+            with self.assertRaises(EvidenceError) as ctx_store:
+                load_evidence_store(str(root))
+            self.assertEqual(ctx_store.exception.code, "E_EVIDENCE_STORE")
+
+            store_file.write_text(json.dumps({"schema_version": 99, "artifacts": []}), encoding="utf-8")
+            with self.assertRaises(EvidenceError) as ctx_store2:
+                load_evidence_store(str(root))
+            self.assertEqual(ctx_store2.exception.code, "E_EVIDENCE_STORE")
+            self.assertTrue(clear_evidence(str(root)))
+            self.assertFalse(clear_evidence(str(root)))
+
+            # LCOV with corrupt DA/FNDA counts & Istanbul with unmapped absolute path cleanly skipped
+            lcov_dirty = "TN:tests/t.py\nSF:../outside.py\nDA:bad,bad\nend_of_record\nSF:src/ok.py\nFNDA:abc,badfn\nFNDA:2,goodfn\nDA:bad,1\nDA:12,3\nend_of_record\n"
+            b_lcov = parse_evidence_text(lcov_dirty, str(root), fmt="lcov")
+            self.assertEqual(len(b_lcov.records), 1)
+            self.assertEqual(b_lcov.records[0].functions, ["goodfn"])
+            self.assertEqual(b_lcov.records[0].lines, [12])
+
+            ist_dirty = json.dumps({
+                "/outside/file.ts": {"statementMap": {"0": {"start": {"line": 1}}}, "s": {"0": 1}},
+                "src/ok.ts": {"statementMap": {"0": {"start": {"line": 5}}}, "s": {"0": 2}},
+            })
+            b_ist = parse_evidence_text(ist_dirty, str(root), fmt="istanbul")
+            self.assertEqual(len(b_ist.records), 1)
+            self.assertEqual(b_ist.records[0].file, "src/ok.ts")
+
+            # Fusion order invariance + duplicate bundle dedup + endpoint owner conflict + runtime gap
+            g = Graph("snap1")
+            n_ch = Node("function:svc.changed", NodeKind.FUNCTION, "changed", "svc.changed", Location("svc.py", 10), meta={"service": "orders"})
+            n_ep = Node("endpoint:GET /items", NodeKind.ENDPOINT, "GET /items", "GET /items", Location("svc.py", 8), meta={"service": "orders"})
+            n_aff = Node("function:web.call", NodeKind.FUNCTION, "call", "web.call", Location("web.py", 5), meta={"service": "web"})
+            g.add_node(n_ch)
+            g.add_node(n_ep)
+            g.add_node(n_aff)
+            g.add_edge(Edge("function:svc.changed", "endpoint:GET /items", EdgeKind.EXPOSES_API, "dec", Resolution.RESOLVED, Confidence.STATIC))
+            g.finalize()
+
+            from butterfly.impact import analyze as analyze_impact
+            cs = ChangeSet(
+                old_snapshot="old",
+                new_snapshot="new",
+                changes=[EntityChange("function:svc.changed", "body_changed", "both", "function", "svc.changed", "svc.py", 10, "changed")],
+                file_changes=[],
+            )
+            imp = analyze_impact(g, g, cs)
+            b1 = EvidenceBundle(
+                evidence_id="ev-1", schema_version=1, format="native", source_kind="runtime_observed",
+                label="b1", source_path="b1.json", git_sha="abc",
+                records=[
+                    EvidenceRecord(kind="endpoint_call", src="web.call", dst="GET /items", endpoint="GET /items", service="web", target_service="wrong_svc"),
+                    EvidenceRecord(kind="call", src="web.call", dst="svc.changed", file="web.py", line=5),
+                ],
+            )
+            b2 = EvidenceBundle(
+                evidence_id="ev-2", schema_version=1, format="coverage-json", source_kind="test_coverage_observed",
+                label="b2", source_path="b2.json", git_sha="abc",
+                records=[EvidenceRecord(kind="coverage", file="svc.py", lines=[10], test_file="tests/t.py")],
+            )
+            f_ab = fuse_evidence(g, g, cs, imp, [b1, b2, b1], head_sha="abc", services=[]).to_dict()
+            f_ba = fuse_evidence(g, g, cs, imp, [b2, b1], head_sha="abc", services=[]).to_dict()
+            self.assertEqual(f_ab, f_ba)
+            self.assertEqual(f_ab["summary"]["active_artifacts"], 2)
+            self.assertEqual(f_ab["summary"]["observed_test_files"], 1)
+            self.assertGreaterEqual(f_ab["summary"]["corroborated_findings"], 1)
+            self.assertEqual(f_ab["summary"]["corroborated_findings"], 2)
+            self.assertIn("tests/t.py", f_ab["observed_test_links"])
+            self.assertTrue(any(c["kind"] == "service_endpoint_owner_mismatch" for c in f_ab["conflicts"]))
+            self.assertTrue(any(g_item["caller"] == "web.call" for g_item in f_ab["runtime_only_impacts"]))
+            self.assertEqual(PROVENANCE_RUNTIME, "runtime_observed")
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

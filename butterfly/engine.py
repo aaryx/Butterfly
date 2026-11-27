@@ -33,6 +33,7 @@ from .config import (
 from .contracts import WorkflowDeclaration, diff_openapi, parse_openapi, parse_workflows
 from .errors import ConfigError, GitError, UsageError
 from .graph import has_cycle
+from .util import redact_secrets
 from .model import Edge, EdgeKind, Graph, Node, NodeKind, make_node_id
 from .policy import evaluate as evaluate_policy, load_policy
 from .pyextract import FileFacts
@@ -833,25 +834,6 @@ def load_index(root: str) -> dict[str, Any] | None:
     except (json.JSONDecodeError, OSError):
         return None
     return data if isinstance(data, dict) else None
-
-
-_SECRET_ASSIGN_RE = re.compile(
-    r"(?i)(\b(?:api_?key|secret|token|password|passwd|private_?key|access_?key|auth_?token"
-    r"|client_?secret|signing_?key)\b\s*[:=]\s*)([\"'])([^\"']{4,})\2"
-)
-_SECRET_BEARER_RE = re.compile(r"(?i)(authorization\s*[:=]\s*[\"']?bearer\s+)([^\s\"']+)")
-_SECRET_TOKEN_RE = re.compile(r"\b(ghp_[A-Za-z0-9]{16,}|sk-[A-Za-z0-9]{16,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\b")
-_SECRET_PEM_RE = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")
-
-
-def redact_secrets(text: str) -> str:
-    """Scrub likely credentials and key material before emitting source context."""
-    scrubbed = _SECRET_ASSIGN_RE.sub(r"\1\2[REDACTED]\2", text)
-    scrubbed = _SECRET_BEARER_RE.sub(r"\1[REDACTED]", scrubbed)
-    scrubbed = _SECRET_TOKEN_RE.sub("[REDACTED]", scrubbed)
-    if _SECRET_PEM_RE.search(scrubbed):
-        return "[REDACTED PRIVATE KEY MATERIAL]"
-    return scrubbed
 
 
 def _finding_key(finding: dict[str, Any]) -> tuple[str, str, str, str]:

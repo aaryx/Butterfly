@@ -163,9 +163,10 @@ def _matches_selector(node: Node, selector: dict[str, Any]) -> bool:
 
     prefixes = selector.get("path_prefix") or []
     if prefixes:
+        norm_prefixes = [p.replace("\\", "/").lstrip("./").rstrip("/") for p in prefixes if p]
         if not any(
-            path == p.rstrip("/") or path.startswith(p.rstrip("/") + "/")
-            for p in prefixes
+            path == npf or path.startswith(npf + "/")
+            for npf in norm_prefixes
         ):
             return False
 

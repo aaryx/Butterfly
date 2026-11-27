@@ -25,7 +25,7 @@ from .config import CONFIG_DIR, EVIDENCE_FILE
 from .contracts import is_secret_key
 from .errors import ButterflyError
 from .source import Snapshot
-from .util import sanitize, stable_digest, to_posix
+from .util import redact_secrets, sanitize, stable_digest, to_posix
 
 EVIDENCE_SCHEMA_VERSION = 1
 MAX_EVIDENCE_FILE_BYTES = 16 * 1024 * 1024
@@ -221,6 +221,19 @@ _SECRET_ATTR_TOKENS = (
 )
 
 
+def _as_int(val: Any, *, field: str = "value", default: int | None = None) -> int:
+    if isinstance(val, bool) or val is None:
+        if default is not None:
+            return default
+        raise EvidenceError(f"invalid integer for {field}: {val!r}", code="E_EVIDENCE_SCHEMA")
+    try:
+        return int(val)
+    except (TypeError, ValueError) as exc:
+        if default is not None:
+            return default
+        raise EvidenceError(f"invalid integer for {field}: {val!r}", code="E_EVIDENCE_SCHEMA") from exc
+
+
 def _is_sensitive_attr_key(key: str) -> bool:
     low = key.lower()
     if is_secret_key(key):
@@ -239,7 +252,7 @@ def _sanitize_attributes(raw: Any) -> dict[str, Any]:
         if _is_sensitive_attr_key(clean_key):
             out[clean_key] = "[REDACTED]"
         elif isinstance(val, (str, int, float, bool)) or val is None:
-            out[clean_key] = sanitize(str(val), 180) if isinstance(val, str) else val
+            out[clean_key] = redact_secrets(sanitize(str(val), 180)) if isinstance(val, str) else val
     return out
 
 
@@ -390,14 +403,14 @@ def _parse_native(
             test_norm, ok_t = normalize_repo_path(str(item["test_file"]), repo_root)
             if not ok_t:
                 test_norm = ""
-        lines = sorted({int(x) for x in (item.get("lines") or []) if int(x) > 0})
+        lines = sorted({n for n in (_as_int(x, field="lines") for x in (item.get("lines") or [])) if n > 0})
         records.append(
             EvidenceRecord(
                 kind=kind,
                 src=sanitize(str(item.get("src") or ""), 200),
                 dst=sanitize(str(item.get("dst") or ""), 200),
                 file=file_norm,
-                line=max(0, int(item.get("line") or 0)),
+                line=max(0, _as_int(item.get("line"), field="line", default=0)),
                 lines=lines[:5000],
                 functions=[sanitize(str(f), 160) for f in (item.get("functions") or [])][:500],
                 test_file=test_norm,
@@ -405,7 +418,7 @@ def _parse_native(
                 target_service=sanitize(str(item.get("target_service") or ""), 120),
                 endpoint=sanitize(str(item.get("endpoint") or ""), 200),
                 protocol=sanitize(str(item.get("protocol") or ""), 40),
-                count=max(1, int(item.get("count") or 1)),
+                count=max(1, _as_int(item.get("count"), field="count", default=1)),
                 attributes=_sanitize_attributes(item.get("attributes")),
             )
         )
@@ -554,7 +567,7 @@ def _parse_coverage_json(
             continue
         if isinstance(info.get("hash"), str):
             file_hashes[norm] = sanitize(info["hash"], 128)
-        executed = sorted({int(x) for x in (info.get("executed_lines") or []) if int(x) > 0})
+        executed = sorted({n for n in (_as_int(x, field="executed_lines") for x in (info.get("executed_lines") or [])) if n > 0})
         contexts = info.get("contexts")
         if isinstance(contexts, dict) and contexts:
             by_test: dict[str, list[int]] = {}
@@ -739,7 +752,7 @@ def _parse_service_deps(
                 target_service=dst,
                 endpoint=endpoint,
                 protocol=sanitize(str(item.get("protocol") or ""), 40),
-                count=max(1, int(item.get("count") or 1)),
+                count=max(1, _as_int(item.get("count"), field="count", default=1)),
                 attributes=_sanitize_attributes(item.get("attributes")),
             )
         )
