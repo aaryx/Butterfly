@@ -60,6 +60,8 @@ def _add_comparison_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--depth", type=int, default=None, help="maximum propagation depth")
     parser.add_argument("--max-findings", type=int, default=None,
                         help="maximum number of consequences to report")
+    parser.add_argument("--scope", choices=["repository", "change"], default="repository",
+                        help="uncertainty scope for policy/completeness gates (default: repository)")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -222,6 +224,7 @@ def _run_analysis(root: str, args: argparse.Namespace) -> engine.AnalysisResult:
         direct=getattr(args, "direct", False),
         use_cache=not getattr(args, "no_cache", False),
         traversal=_traversal(args, config),
+        scope=getattr(args, "scope", "repository"),
     )
 
 
@@ -407,7 +410,13 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     result = _run_analysis(root, args)
     engine.save_analysis(root, result.document)
     _emit(render(result.document, args.format), args)
-    if args.require_complete and result.document["status"] != "COMPLETE":
+    scope = getattr(args, "scope", "repository")
+    effective_status = (
+        result.document["limitations"].get("scope", {}).get("change_status", result.document["status"])
+        if scope == "change"
+        else result.document["status"]
+    )
+    if args.require_complete and effective_status != "COMPLETE":
         _note("analysis is incomplete; refusing to report a complete result")
         return EXIT_INCOMPLETE
     return EXIT_OK
@@ -744,9 +753,10 @@ def _policy_exit(policy: dict[str, Any], document: dict[str, Any],
                  args: argparse.Namespace) -> int:
     verdict = policy.get("verdict")
     strict = getattr(args, "strict", False)
+    effective_status = policy.get("effective_status", document.get("status"))
     if policy.get("verdict") == "FAIL":
         return EXIT_POLICY
-    if strict and document.get("status") != "COMPLETE":
+    if strict and effective_status != "COMPLETE":
         _note("strict mode: analysis is incomplete, so a decision cannot be made")
         return EXIT_INCOMPLETE
     if verdict == "UNKNOWN":

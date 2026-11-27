@@ -159,15 +159,33 @@ class RuleResult:
         }
 
 
-def evaluate(policy: dict[str, Any], analysis: dict[str, Any]) -> dict[str, Any]:
+def evaluate(policy: dict[str, Any], analysis: dict[str, Any], *,
+             scope: str = "repository") -> dict[str, Any]:
     """Evaluate policy against a completed analysis document."""
+    if scope not in {"repository", "change"}:
+        raise ConfigError(f"unsupported policy evaluation scope: {scope!r}")
     results: list[RuleResult] = []
     findings = analysis.get("impact", {}).get("findings", [])
     change_set = analysis.get("change_set", {})
     summary = analysis.get("impact", {}).get("summary", {})
-    status = analysis.get("status", "COMPLETE")
+    global_status = analysis.get("status", "COMPLETE")
     tests = analysis.get("tests", {})
     limitations = analysis.get("limitations", {})
+    scope_info = limitations.get("scope") if isinstance(limitations.get("scope"), dict) else None
+    if scope == "change" and scope_info is not None:
+        status = scope_info.get("change_status", global_status)
+        effective_blocking_refs = int(scope_info.get("relevant_unresolved_references", 0))
+        effective_blocking_count = int(scope_info.get("relevant_count", 0)) + int(
+            scope_info.get("potentially_relevant_count", 0)
+        )
+    else:
+        status = global_status
+        effective_blocking_refs = (
+            limitations.get("coverage", {}).get("unresolved", {}).get("blocking", 0)
+            if isinstance(limitations.get("coverage"), dict)
+            else limitations.get("blocking_count", 0)
+        )
+        effective_blocking_count = int(limitations.get("blocking_count", 0))
 
     breaking_contracts = [
         change for change in change_set.get("changes", [])
@@ -214,15 +232,13 @@ def evaluate(policy: dict[str, Any], analysis: dict[str, Any]) -> dict[str, Any]
             if status != "COMPLETE":
                 result.triggered = True
                 result.details = [
-                    f"analysis status is {status}",
-                    f"{limitations.get('blocking_count', 0)} blocking limitation(s)",
+                    f"analysis status ({scope} scope) is {status}",
+                    f"{effective_blocking_count} blocking limitation(s)",
                 ]
         elif rule_type == "unresolved_blocking_references":
-            blocking = limitations.get("coverage", {}).get("unresolved", {}).get("blocking", 0) \
-                if isinstance(limitations.get("coverage"), dict) else limitations.get("blocking_count", 0)
-            if blocking:
+            if effective_blocking_refs:
                 result.triggered = True
-                result.details = [f"{blocking} unresolved reference(s) may hide consumers"]
+                result.details = [f"{effective_blocking_refs} unresolved reference(s) may hide consumers"]
         elif rule_type == "max_affected_entities":
             limit = int(params.get("max_entities", 200))
             affected = int(summary.get("affected_entities", 0))
@@ -249,15 +265,29 @@ def evaluate(policy: dict[str, Any], analysis: dict[str, Any]) -> dict[str, Any]
     elif any(r.verdict == "warn" for r in triggered):
         verdict = "WARN"
 
+    if scope == "change" and verdict == "PASS" and global_status != "COMPLETE":
+        note = (
+            f"Change-scoped PASS: configured policy requirements were satisfied within the "
+            f"declared change scope (global repository status: {global_status}). This is not "
+            f"proof of repository-wide safety."
+        )
+    else:
+        note = (
+            "A PASS means the configured policy requirements were satisfied. It is not a "
+            "guarantee that the change is production-safe."
+        )
+
     return {
         "verdict": verdict,
+        "scope": scope,
+        "effective_status": status,
+        "global_status": global_status,
         "policy_id": "policy-" + stable_digest(
             [json.dumps(policy, sort_keys=True)])[:10],
         "unknown_handling": policy.get("unknown_handling", "warn"),
         "rules": [r.to_dict() for r in results],
         "triggered": [r.rule_id for r in triggered],
-        "note": "A PASS means the configured policy requirements were satisfied. It is not a "
-                "guarantee that the change is production-safe.",
+        "note": note,
     }
 
 

@@ -276,6 +276,24 @@ def _yaml_contract_note(snapshot: Snapshot) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
+def _merge_unresolved(
+    new_unresolved: list[dict[str, Any]], old_unresolved: list[dict[str, Any]]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Keep new-snapshot unresolved records and tag disappeared old-snapshot unknowns."""
+    seen = {
+        (u.get("path", ""), u.get("line", 0), u.get("expression", ""), u.get("category", ""))
+        for u in new_unresolved
+    }
+    historical: list[dict[str, Any]] = []
+    for u in old_unresolved:
+        key = (u.get("path", ""), u.get("line", 0), u.get("expression", ""), u.get("category", ""))
+        if key not in seen:
+            item = dict(u)
+            item["snapshot"] = "old"
+            historical.append(item)
+    return list(new_unresolved), historical
+
+
 def analyze_repository(
     root: str,
     *,
@@ -286,6 +304,7 @@ def analyze_repository(
     use_cache: bool = True,
     traversal: TraversalPolicy | None = None,
     policy: dict[str, Any] | None = None,
+    scope: str = "repository",
 ) -> AnalysisResult:
     config = load_config(root)
     budget = traversal or config.traversal
@@ -321,19 +340,26 @@ def analyze_repository(
             max_findings=budget.max_findings,
         )
         selection = select_tests(report, change_set)
-        unresolved = list(new_build.unresolved) + list(old_build.unresolved)
+        head_unresolved, historical_unresolved = _merge_unresolved(
+            list(new_build.unresolved), list(old_build.unresolved)
+        )
+        unresolved = head_unresolved + historical_unresolved
         selection = apply_uncertainty(selection, unresolved)
 
         uncertainty_doc = uncertainty.assess(
             new_snapshot=new_snapshot,
             new_graph=new_build.graph,
             build_coverage=dict(new_build.coverage),
-            unresolved=unresolved,
+            unresolved=head_unresolved,
             parse_errors=list(new_build.parse_errors) + list(old_build.parse_errors),
             truncated=report.truncated or change_set.truncated,
             truncation_reasons=list(report.truncation_reasons) + [change_set.truncation_reason],
             git_notes=comparison.notes,
             contract_notes=contract_notes + _yaml_contract_note(new_snapshot),
+            old_graph=old_build.graph,
+            change_set=change_set,
+            findings=report.findings,
+            old_unresolved=historical_unresolved,
         )
     finally:
         if cache is not None:
@@ -389,7 +415,7 @@ def analyze_repository(
     }
 
     active_policy = policy if policy is not None else load_policy(root)
-    document["policy"] = evaluate_policy(active_policy, document)
+    document["policy"] = evaluate_policy(active_policy, document, scope=scope)
 
     return AnalysisResult(
         document=document,
@@ -482,14 +508,17 @@ def simulate_patch(
                                max_depth=budget.max_depth, max_nodes=budget.max_nodes,
                                max_findings=budget.max_findings)
     selection = select_tests(report, change_set)
-    selection = apply_uncertainty(selection, list(new_build.unresolved))
+    head_unres, hist_unres = _merge_unresolved(list(new_build.unresolved), list(base_graph.unresolved))
+    selection = apply_uncertainty(selection, head_unres + hist_unres)
     uncertainty_doc = uncertainty.assess(
         new_snapshot=hypothetical, new_graph=new_build.graph,
-        build_coverage=dict(new_build.coverage), unresolved=list(new_build.unresolved),
+        build_coverage=dict(new_build.coverage), unresolved=head_unres,
         parse_errors=list(new_build.parse_errors),
         truncated=report.truncated or change_set.truncated,
         truncation_reasons=list(report.truncation_reasons) + [change_set.truncation_reason],
         contract_notes=contract_notes,
+        old_graph=base_graph.graph, change_set=change_set, findings=report.findings,
+        old_unresolved=hist_unres,
     )
     snapshots = {"old": base_snapshot.snapshot_id, "new": hypothetical.snapshot_id}
     document: dict[str, Any] = {

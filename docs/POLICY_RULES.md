@@ -37,11 +37,13 @@ does not claim the workflow breaks — only that a declared member is reachable 
 the change.
 
 ### `incomplete_analysis`
-Triggers when status is `PARTIAL`, reporting the blocking limitation codes.
+Triggers when status is `PARTIAL` (or `limitations.scope.change_status == "PARTIAL"` when `scope = "change"`), reporting the blocking limitation codes.
 Default verdict `unknown`.
 
+When `scope = "change"`, unrelated repository-wide unknowns excluded with explicit rule and evidence do not fail strict evaluation of `change_status`, while global `status` remains `PARTIAL` and `PASS` carries an explicit note that change-scoped `PASS` is not proof of repository-wide safety.
+
 This is the rule that makes "silent safety" impossible: with
-`unknown_handling = fail` (or `--strict`), a partial analysis cannot exit 0.
+`unknown_handling = fail` (or `--strict`), a partial analysis (in the active scope) cannot exit 0.
 
 ### `unresolved_blocking_references`
 Triggers when blocking unresolved references remain. Default verdict `warn`;

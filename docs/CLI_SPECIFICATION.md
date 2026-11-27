@@ -57,6 +57,7 @@ The primary command.
 ```
 butterfly analyze [--base REV] [--head REV] [--staged | --working-tree] [--direct]
                   [--no-cache] [--depth N] [--max-findings N]
+                  [--scope repository|change]
                   [--format human|json|markdown|sarif] [--output PATH]
                   [--require-complete]
 ```
@@ -108,11 +109,13 @@ consequences, new contracts affected, and changes in uncertainty for each patch.
 
 ### `policy`
 `butterfly policy check` re-evaluates policy against the persisted analysis.
-`--strict` maps `UNKNOWN` to exit 4.
+`--strict` maps `UNKNOWN` to exit 4. `--scope change` evaluates strictness against `limitations.scope.change_status` while preserving global `PARTIAL` visibility.
 
 ### `check`
 CI entry point: analyze + evaluate policy, exit 1 on `FAIL`, 4 on `UNKNOWN` with
-`--strict` or `--require-complete`. `--format` supports `human|json|markdown|sarif`.
+`--strict` or `--require-complete`. `--scope repository|change` selects whether
+strict completeness is gated repository-wide (`repository`, default) or only on
+change-relevant limitations (`change`). `--format` supports `human|json|markdown|sarif`.
 
 ### `report`
 Re-renders the last analysis in another format without re-analysing

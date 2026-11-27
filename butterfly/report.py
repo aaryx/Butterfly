@@ -78,8 +78,17 @@ def render_human(document: dict[str, Any]) -> str:
     lines.append(_line("Transitive impacts", summary.get("transitive_dependencies", 0)))
     lines.append(_line("Potential breakages", summary.get("potential_breakages", 0)))
     lines.append(_line("Relevant tests", summary.get("relevant_tests", 0)))
-    blocking = (coverage.get("unresolved", {}) or {}).get("blocking", 0)
-    lines.append(_line("Unresolved (blocking)", blocking))
+    blocking_count = limitations.get("blocking_count", 0)
+    blocking_codes = limitations.get("blocking_codes") or [
+        item.get("code") for item in limitations.get("items", []) if item.get("severity") == "blocking"
+    ]
+    blocking_label = (
+        f"{blocking_count} ({', '.join(blocking_codes)})" if blocking_codes else str(blocking_count)
+    )
+    lines.append(_line("Blocking limitations", blocking_label))
+    scope_info = limitations.get("scope") or {}
+    if policy.get("scope") == "change" and scope_info:
+        lines.append(_line("Change-scope status", scope_info.get("change_status", "UNKNOWN")))
     lines.append("")
 
     findings = document.get("impact", {}).get("findings", [])
