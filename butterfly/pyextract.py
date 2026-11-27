@@ -144,6 +144,9 @@ class CallFact:
     n_args: int
     keywords: list[str]
     outer_locals: list[str] = field(default_factory=list)
+    receiver_call: list[str] = field(default_factory=list)
+    conditional_targets: list[dict[str, Any]] = field(default_factory=list)
+    kw_strings: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -203,6 +206,7 @@ class FileFacts:
     scope_bindings: dict[str, dict[str, Any]] = field(default_factory=dict)
     class_attributes: dict[str, dict[str, Any]] = field(default_factory=dict)
     router_prefixes: dict[str, str] = field(default_factory=dict)
+    event_namespaces: dict[str, str] = field(default_factory=dict)
 
 
 # --------------------------------------------------------------------------
@@ -278,11 +282,11 @@ class _Recorder:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             return
         if isinstance(node, ast.Assign):
-            rhs = _assignment_rhs_fact(node.value)
+            rhs_list = _assignment_rhs_facts(node.value)
             for target in node.targets:
                 if (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name)
                         and target.value.id == "self"):
-                    bucket["assignments"].setdefault(target.attr, []).append(rhs)
+                    bucket["assignments"].setdefault(target.attr, []).extend(rhs_list)
         elif isinstance(node, ast.AnnAssign):
             target = node.target
             if (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name)
@@ -291,8 +295,8 @@ class _Recorder:
                 if ann:
                     bucket["annotations"].setdefault(target.attr, ann)
                 if node.value is not None:
-                    bucket["assignments"].setdefault(target.attr, []).append(
-                        _assignment_rhs_fact(node.value)
+                    bucket["assignments"].setdefault(target.attr, []).extend(
+                        _assignment_rhs_facts(node.value)
                     )
         for child in ast.iter_child_nodes(node):
             self._scan_self_attrs_stmt(child, bucket)
@@ -349,10 +353,10 @@ class _Recorder:
     def _record_class_body_attr(self, node: ast.Assign | ast.AnnAssign,
                                 bucket: dict[str, Any], is_settings: bool) -> None:
         if isinstance(node, ast.Assign):
-            rhs = _assignment_rhs_fact(node.value)
+            rhs_list = _assignment_rhs_facts(node.value)
             for target in node.targets:
                 if isinstance(target, ast.Name):
-                    bucket["assignments"].setdefault(target.id, []).append(rhs)
+                    bucket["assignments"].setdefault(target.id, []).extend(rhs_list)
                     if is_settings:
                         self.facts.config_declarations.append([target.id, node.lineno])
         elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
@@ -361,7 +365,7 @@ class _Recorder:
             if ann:
                 bucket["annotations"].setdefault(name, ann)
             if node.value is not None:
-                bucket["assignments"].setdefault(name, []).append(_assignment_rhs_fact(node.value))
+                bucket["assignments"].setdefault(name, []).extend(_assignment_rhs_facts(node.value))
             if is_settings:
                 self.facts.config_declarations.append([name, node.lineno])
 
@@ -533,9 +537,14 @@ class _CallVisitor(ast.NodeVisitor):
 
     def visit_Call(self, node: ast.Call) -> None:
         parts = _expr_parts(node.func)
+        strings = [a.value for a in node.args
+                   if isinstance(a, ast.Constant) and isinstance(a.value, str)]
+        kw_strings = {
+            kw.arg: kw.value.value
+            for kw in node.keywords
+            if kw.arg and isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str)
+        }
         if parts:
-            strings = [a.value for a in node.args
-                       if isinstance(a, ast.Constant) and isinstance(a.value, str)]
             self.facts.calls.append(
                 CallFact(
                     enclosing=self.enclosing,
@@ -547,12 +556,50 @@ class _CallVisitor(ast.NodeVisitor):
                     n_args=len(node.args),
                     keywords=[kw.arg for kw in node.keywords if kw.arg],
                     outer_locals=list(self.outer_locals),
+                    kw_strings=kw_strings,
                 )
             )
             self._maybe_sql(parts, node, strings)
             self._maybe_env(parts, node, strings)
-        # Visit arguments but not the callee expression (already recorded).
-        if isinstance(node.func, ast.Call):
+        else:
+            chained = _extract_chained_call(node.func)
+            if chained is not None:
+                base_parts, tail_attrs = chained
+                self.facts.calls.append(
+                    CallFact(
+                        enclosing=self.enclosing,
+                        enclosing_class=self.enclosing_class,
+                        parts=tail_attrs,
+                        lineno=node.lineno,
+                        local_names=list(self.local_names),
+                        positional_strings=strings,
+                        n_args=len(node.args),
+                        keywords=[kw.arg for kw in node.keywords if kw.arg],
+                        outer_locals=list(self.outer_locals),
+                        receiver_call=base_parts,
+                        kw_strings=kw_strings,
+                    )
+                )
+            elif isinstance(node.func, ast.IfExp):
+                cand_rhs = _assignment_rhs_facts(node.func)
+                if cand_rhs:
+                    self.facts.calls.append(
+                        CallFact(
+                            enclosing=self.enclosing,
+                            enclosing_class=self.enclosing_class,
+                            parts=["<ifexp>"],
+                            lineno=node.lineno,
+                            local_names=list(self.local_names),
+                            positional_strings=strings,
+                            n_args=len(node.args),
+                            keywords=[kw.arg for kw in node.keywords if kw.arg],
+                            outer_locals=list(self.outer_locals),
+                            conditional_targets=cand_rhs,
+                            kw_strings=kw_strings,
+                        )
+                    )
+        # Visit arguments and inner calls (for chained constructors / conditional callees).
+        if isinstance(node.func, (ast.Call, ast.IfExp)):
             self.visit(node.func)
         elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Call):
             if not (parts and parts[0] in ("__super__", "__super_explicit__")):
@@ -703,18 +750,55 @@ def _is_none_type(expr: ast.expr) -> bool:
     )
 
 
-def _assignment_rhs_fact(expr: ast.expr | None) -> dict[str, Any]:
+def _extract_chained_call(expr: ast.expr) -> tuple[list[str], list[str]] | None:
+    """Extract ``(base_call_parts, tail_attrs)`` for ``Runner().execute()`` shapes."""
+    tail: list[str] = []
+    cur: ast.expr = expr
+    while isinstance(cur, ast.Attribute):
+        tail.append(cur.attr)
+        cur = cur.value
+    if not tail or not isinstance(cur, ast.Call):
+        return None
+    base_parts = _expr_parts(cur.func)
+    if not base_parts or base_parts[0] in ("__super__", "__super_explicit__"):
+        return None
+    return base_parts, list(reversed(tail))
+
+
+def _eval_static_condition(test: ast.expr) -> tuple[bool, bool]:
+    """Return ``(decidable, value)`` when ``test`` is statically constant."""
+    if isinstance(test, ast.Constant):
+        return True, bool(test.value)
+    if isinstance(test, ast.Name) and test.id in ("True", "False", "None"):
+        return True, (test.id == "True")
+    if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+        ok, val = _eval_static_condition(test.operand)
+        if ok:
+            return True, not val
+    return False, False
+
+
+def _assignment_rhs_facts(expr: ast.expr | None) -> list[dict[str, Any]]:
     if expr is None:
-        return {"kind": "unknown"}
+        return [{"kind": "unknown"}]
+    if isinstance(expr, ast.IfExp):
+        decidable, val = _eval_static_condition(expr.test)
+        if decidable:
+            return _assignment_rhs_facts(expr.body if val else expr.orelse)
+        return _assignment_rhs_facts(expr.body) + _assignment_rhs_facts(expr.orelse)
     if isinstance(expr, ast.Call):
         parts = _expr_parts(expr.func)
         if parts and parts[0] not in ("__super__", "__super_explicit__"):
-            return {"kind": "call", "parts": parts}
-        return {"kind": "unknown"}
+            return [{"kind": "call", "parts": parts}]
+        return [{"kind": "unknown"}]
     parts = _expr_parts(expr)
     if parts and parts[0] not in ("__super__", "__super_explicit__"):
-        return {"kind": "name", "parts": parts}
-    return {"kind": "unknown"}
+        return [{"kind": "name", "parts": parts}]
+    return [{"kind": "unknown"}]
+
+
+def _assignment_rhs_fact(expr: ast.expr | None) -> dict[str, Any]:
+    return _assignment_rhs_facts(expr)[0]
 
 
 def _collect_scope_details(func: ast.FunctionDef | ast.AsyncFunctionDef) -> tuple[list[str], dict[str, Any]]:
@@ -759,11 +843,11 @@ def _collect_scope_details(func: ast.FunctionDef | ast.AsyncFunctionDef) -> tupl
         if isinstance(node, (ast.Lambda, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
             return
         if isinstance(node, ast.Assign):
-            rhs = _assignment_rhs_fact(node.value)
+            rhs_list = _assignment_rhs_facts(node.value)
             for target in node.targets:
                 if isinstance(target, ast.Name):
                     names.add(target.id)
-                    assignments.setdefault(target.id, []).append(rhs)
+                    assignments.setdefault(target.id, []).extend(rhs_list)
                 else:
                     for name in _target_names(target):
                         record_unknown(name)
@@ -776,7 +860,7 @@ def _collect_scope_details(func: ast.FunctionDef | ast.AsyncFunctionDef) -> tupl
                 if ann:
                     annotations[tname] = ann
                 if node.value is not None:
-                    assignments.setdefault(tname, []).append(_assignment_rhs_fact(node.value))
+                    assignments.setdefault(tname, []).extend(_assignment_rhs_facts(node.value))
             return
         if isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name):
             record_unknown(node.target.id)
@@ -939,6 +1023,23 @@ def _extract_router_prefix(stmt: ast.Assign | ast.AnnAssign) -> tuple[str, str] 
     return None
 
 
+def _extract_event_namespace(stmt: ast.Assign | ast.AnnAssign) -> tuple[str, str] | None:
+    targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
+    if len(targets) != 1 or not isinstance(targets[0], ast.Name):
+        return None
+    val = stmt.value
+    if not isinstance(val, ast.Call):
+        return None
+    func_parts = _expr_parts(val.func)
+    if not func_parts or func_parts[-1] not in ("EventBus", "Bus", "EventEmitter"):
+        return None
+    for kw in val.keywords:
+        if kw.arg in ("namespace", "env", "service") and isinstance(kw.value, ast.Constant) \
+                and isinstance(kw.value.value, str) and kw.value.value.strip():
+            return targets[0].id, kw.value.value.strip()
+    return None
+
+
 def _walk_scope(body: list[ast.stmt], recorder: _Recorder, *, parent: str | None,
                 enclosing_class: str | None) -> None:
     """Walk module/if/try/with bodies, recording symbols and module-level code."""
@@ -960,11 +1061,14 @@ def _walk_scope(body: list[ast.stmt], recorder: _Recorder, *, parent: str | None
                 router_pref = _extract_router_prefix(stmt)
                 if router_pref is not None:
                     recorder.facts.router_prefixes[router_pref[0]] = router_pref[1]
+                event_ns = _extract_event_namespace(stmt)
+                if event_ns is not None:
+                    recorder.facts.event_namespaces[event_ns[0]] = event_ns[1]
                 targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
-                rhs = _assignment_rhs_fact(stmt.value)
+                rhs_list = _assignment_rhs_facts(stmt.value)
                 for target in targets:
                     if isinstance(target, ast.Name):
-                        mod_bucket["assignments"].setdefault(target.id, []).append(rhs)
+                        mod_bucket["assignments"].setdefault(target.id, []).extend(rhs_list)
                         if isinstance(stmt, ast.AnnAssign):
                             ann = _extract_annotation_name(stmt.annotation)
                             if ann:

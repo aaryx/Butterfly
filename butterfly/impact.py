@@ -95,7 +95,8 @@ RULES: dict[str, tuple[str, str, tuple[EdgeKind, ...]]] = {
     "contract_changed": (
         "new",
         "R9-CONTRACT-CONSUMERS",
-        (EdgeKind.CONSUMES_API, EdgeKind.EXPOSES_API, EdgeKind.TESTS, EdgeKind.DEPENDS_ON),
+        (EdgeKind.CONSUMES_API, EdgeKind.EXPOSES_API, EdgeKind.SUBSCRIBES,
+         EdgeKind.PUBLISHES, EdgeKind.TESTS, EdgeKind.DEPENDS_ON),
     ),
     "entity_added": ("new", "R10-ADDED-NO-DEPENDENTS", ()),
     "config_declaration_added": ("new", "R10-ADDED-NO-DEPENDENTS", ()),
@@ -122,6 +123,106 @@ CATEGORY_PRIORITY = [
 ]
 
 TEST_EDGE_KINDS = (EdgeKind.TESTS,)
+_EVENT_FORWARD_CATEGORIES = frozenset(
+    {
+        "signature_changed",
+        "body_changed",
+        "contract_changed",
+        "decorators_changed",
+        "entity_removed",
+        "edge_removed",
+    }
+)
+_EVENT_DOWNSTREAM_EDGES = frozenset(
+    {
+        EdgeKind.CALLS,
+        EdgeKind.REFERENCES,
+        EdgeKind.EXPOSES_API,
+        EdgeKind.CONSUMES_API,
+        EdgeKind.TESTS,
+        EdgeKind.DEPENDS_ON,
+    }
+)
+
+
+def _event_flow_findings(
+    graph: Graph,
+    publisher_id: str,
+    primary: EntityChange,
+    categories: list[str],
+    max_depth: int,
+    max_nodes: int,
+    changes: ChangeSet,
+) -> tuple[list[Finding], bool, list[str]]:
+    """Propagate 1 hop forward via PUBLISHES -> EVENT -> reverse SUBSCRIBES and downstream."""
+    out: list[Finding] = []
+    truncated = False
+    reasons: list[str] = []
+    pub_edges = [e for e in graph.out_edges(publisher_id) if e.kind is EdgeKind.PUBLISHES]
+    if not pub_edges or max_depth < 2:
+        return out, truncated, reasons
+    remaining_depth = max(0, max_depth - 2)
+    for pub_edge in pub_edges:
+        event_id = pub_edge.dst
+        sub_edges = [e for e in graph.in_edges(event_id) if e.kind is EdgeKind.SUBSCRIBES]
+        for sub_edge in sub_edges:
+            sub_id = sub_edge.src
+            sub_node = graph.nodes.get(sub_id)
+            if sub_node is None:
+                continue
+            base_path = [pub_edge, sub_edge]
+            out.append(
+                Finding(
+                    impact_id="",
+                    change=primary,
+                    affected=sub_node,
+                    depth=2,
+                    rule="R13-EVENT-FLOW",
+                    consequence=_consequence_kind(primary, base_path, sub_node),
+                    severity=_severity(primary, sub_node, 2, categories),
+                    confidence=_confidence(base_path),
+                    path=base_path,
+                    categories=categories,
+                    limitations=_limitations(primary, base_path, sub_node, changes),
+                )
+            )
+            if remaining_depth <= 0:
+                continue
+            rev = reverse_bfs(
+                graph,
+                [sub_id],
+                edge_filter=lambda e: e.kind in _EVENT_DOWNSTREAM_EDGES,
+                max_depth=remaining_depth,
+                max_nodes=max_nodes,
+            )
+            if rev.truncated:
+                truncated = True
+                reasons.extend(rev.reasons[:2])
+            for dep_id in rev.order:
+                dep_node = graph.nodes.get(dep_id)
+                if dep_node is None:
+                    continue
+                tail_path = shortest_path_edges(graph, rev.parent_edge, sub_id, dep_id)
+                if not tail_path:
+                    continue
+                full_path = base_path + tail_path
+                total_depth = 2 + rev.depth.get(dep_id, len(tail_path))
+                out.append(
+                    Finding(
+                        impact_id="",
+                        change=primary,
+                        affected=dep_node,
+                        depth=total_depth,
+                        rule="R13-EVENT-FLOW",
+                        consequence=_consequence_kind(primary, full_path, dep_node),
+                        severity=_severity(primary, dep_node, total_depth, categories),
+                        confidence=_confidence(full_path),
+                        path=full_path,
+                        categories=categories,
+                        limitations=_limitations(primary, full_path, dep_node, changes),
+                    )
+                )
+    return out, truncated, reasons
 
 
 @dataclass
@@ -260,6 +361,14 @@ def analyze(
                     limitations=merged_limitations,
                 )
             )
+        if primary.category in _EVENT_FORWARD_CATEGORIES:
+            ev_findings, ev_trunc, ev_reasons = _event_flow_findings(
+                graph, node_id, primary, categories, max_depth, max_nodes, changes
+            )
+            findings.extend(ev_findings)
+            if ev_trunc:
+                truncated = True
+                reasons.extend(ev_reasons)
 
     findings = _deduplicate(findings)
     findings = _prioritize(findings)
@@ -302,7 +411,8 @@ def _consequence_kind(change: EntityChange, path: list[Edge], affected: Node) ->
         return ConsequenceKind.CONFIRMED_DEPENDENCY
     if any(edge.resolution in (Resolution.INFERRED, Resolution.DECLARED) for edge in path):
         return ConsequenceKind.POTENTIAL
-    if any(edge.kind in (EdgeKind.CONSUMES_API, EdgeKind.EXPOSES_API) for edge in path):
+    if any(edge.kind in (EdgeKind.CONSUMES_API, EdgeKind.EXPOSES_API, EdgeKind.PUBLISHES, EdgeKind.SUBSCRIBES)
+           for edge in path):
         return ConsequenceKind.POTENTIAL
     if change.category in ("schema_object_removed", "config_declaration_removed",
                            "contract_changed"):

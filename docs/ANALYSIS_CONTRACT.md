@@ -39,6 +39,7 @@ Resolution order for a bare name inside a function:
 2. `global x` removes `x` from local shadowing so module-level symbols/bindings apply; `nonlocal x` preserves closure shadowing so `x` never leaks to module globals,
 3. local bindings of the enclosing function (parameters, assignments, `with ... as`, `except ... as`, imports inside the function):
    - unambiguous single alias (`f = mod.fn`) or single-constructor callable (`obj = MyCallable()`) resolves statically (`RESOLVED`),
+   - conditional expression assignments (`fn = a if cond else b`): constant literal conditions (`True`/`False`/`None`/`not <const>`) select the single reachable branch; non-constant or nested conditions resolve distinct reachable candidates or stay `ambiguous_receiver` if multiple/conflicting,
    - conflicting/conditional assignments stay unresolved (`ambiguous_receiver` with candidates),
    - unknown/factory assignments stay `local_binding` (informational),
    - comprehension loop variables are scoped to the comprehension expression only,
@@ -61,6 +62,8 @@ Local shadowing is flow-insensitive: if a parameter or dynamic assignment binds 
 | `self.attr.method()` | class/instance attribute annotation `attr: Class` | inferred (`HEURISTIC`) |
 | `self.attr.method()` | untracked attribute type | `instance_attribute`, no edge |
 | `obj = Cls(); obj.method()` | unambiguous single constructor assignment | resolved (`STATIC`) |
+| `Cls().method()` | chained constructor call (`__new__` classes marked `INFERRED` / `HEURISTIC`; factory functions follow return annotation as `INFERRED` / `HEURISTIC` or stay `local_binding`) | resolved (`STATIC`) or `INFERRED` |
+| `(a if cond else b)(...)` | inline conditional call: constant condition selects reachable branch; unknown condition resolves single shared target or records `ambiguous_receiver` | resolved (`STATIC`) or `ambiguous_receiver` |
 | `if c: obj = A() else: obj = B(); obj.m()` | conflicting constructor assignments | `ambiguous_receiver` with candidates, no edge |
 | `def f(obj: Cls): obj.method()` | single non-builtin class type annotation | inferred (`HEURISTIC`, `potential_consequence`) |
 | `self.method().other()` | chained call result | `chained_call_result`, no edge |
@@ -129,9 +132,11 @@ reviewer knows the declarations are absent.
 
 ## 9. Events
 
-Publisher: `<bus|publisher|producer>.publish("topic", ...)` with a literal topic.
-Subscriber: `@bus.subscribe("topic")` / `@subscriber("topic")` decorators with a
-literal topic. Dynamic topics (`publish(topic_var)`) are unresolved and blocking.
+Publisher: `<bus|publisher|producer>.publish("topic", ...)` (and `EventBus`/`Bus`/`EventEmitter` instances) with a literal topic.
+Subscriber: `@bus.subscribe("topic")` / `@subscriber("topic")` decorators with a literal topic.
+Scoped buses (`EventBus(namespace="orders")`, `env=`, or `service=`) scope published/subscribed topics as `<namespace>::<topic>` so distinct namespaces do not collide.
+Dynamic topics (`publish(topic_var)`) record `dynamic_event` (blocking) so unknown event edges never pass a strict gate silently.
+During impact analysis (`R13-EVENT-FLOW`), semantic changes to a publisher or `event:` node propagate 1 hop forward via `PUBLISHES -> EVENT` to `SUBSCRIBES` handlers and continue reverse-BFS along dependents as `potential` consequences.
 
 Declared subscriptions in `.butterfly/workflows.json` are `declared` evidence,
 never `resolved`.

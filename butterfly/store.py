@@ -296,6 +296,7 @@ def facts_from_dict(data: dict[str, Any]) -> FileFacts:
     facts.scope_bindings = dict(data.get("scope_bindings") or {})
     facts.class_attributes = dict(data.get("class_attributes") or {})
     facts.router_prefixes = dict(data.get("router_prefixes") or {})
+    facts.event_namespaces = dict(data.get("event_namespaces") or {})
     return facts
 
 

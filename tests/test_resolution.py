@@ -512,6 +512,106 @@ class AnnotationAndFrameworkTests(unittest.TestCase):
         ambig = [u for u in result.unresolved if u["category"] == "ambiguous_receiver"]
         self.assertTrue(any(u["enclosing"] == "method:app.Svc.go" or "Svc.go" in u["enclosing"] for u in ambig))
 
+    def test_del_in_outer_scope_kills_m03_module_leak(self):
+        result = build({
+            "app.py": (
+                "def helper():\n    return 1\n\n"
+                "def outer():\n"
+                "    if False:\n"
+                "        del helper\n"
+                "    def inner():\n"
+                "        return helper()\n"
+                "    return inner()\n"
+            ),
+        })
+        found = edges(result, EdgeKind.CALLS)
+        self.assertNotIn(("function:app.outer.inner", "calls", "function:app.helper"), found)
+
+
+class Phase2ConditionalAndChainedTests(unittest.TestCase):
+    def test_ifexp_constant_vs_unknown_nested_and_unsupported_branches(self):
+        result = build({
+            "app.py": (
+                "def primary(): return 1\n"
+                "def fallback(): return 2\n"
+                "def third(): return 3\n\n"
+                "def go(cond, c2):\n"
+                "    static_t = primary if True else fallback\n"
+                "    static_f = primary if (not True) else fallback\n"
+                "    dyn = primary if cond else fallback\n"
+                "    nested = primary if cond else (fallback if c2 else third)\n"
+                "    unsup = primary if cond else (lambda: 9)\n"
+                "    static_t()\n"
+                "    static_f()\n"
+                "    dyn()\n"
+                "    nested()\n"
+                "    unsup()\n"
+                "    (primary if cond else fallback)()\n"
+            ),
+        })
+        ambig = [u for u in result.unresolved if u["category"] == "ambiguous_receiver"]
+        # dyn, nested, and inline IfExp all emit ambiguous_receiver with exact candidate sets
+        cand_sets = [set(u["candidates"]) for u in ambig]
+        self.assertIn({"function:app.primary", "function:app.fallback"}, cand_sets)
+        self.assertIn({"function:app.primary", "function:app.fallback", "function:app.third"}, cand_sets)
+        # No arbitrary confirmed call edges for dyn / nested / unsup; yes wait: static_t & static_f both resolve on same line/func
+        call_pairs = edges(result, EdgeKind.CALLS)
+        self.assertIn(("function:app.go", "calls", "function:app.primary"), call_pairs)
+        self.assertIn(("function:app.go", "calls", "function:app.fallback"), call_pairs)
+        self.assertNotIn(("function:app.go", "calls", "function:app.third"), call_pairs)
+
+    def test_chained_constructor_calls_custom_new_and_factory_guards(self):
+        result = build({
+            "engine.py": (
+                "def deco(cls): return cls\n\n"
+                "class Base:\n"
+                "    def base_run(self): return 1\n\n"
+                "@deco\n"
+                "class Runner(Base):\n"
+                "    def execute(self): return 2\n\n"
+                "class CustomNew:\n"
+                "    def __new__(cls): return super().__new__(cls)\n"
+                "    def build(self): return 3\n\n"
+                "class Distractor:\n"
+                "    def execute(self): return 99\n"
+            ),
+            "app.py": (
+                "import engine\n"
+                "from engine import Runner, CustomNew\n\n"
+                "def unknown_factory():\n"
+                "    return object()\n\n"
+                "def typed_factory() -> Runner:\n"
+                "    return Runner()\n\n"
+                "def test_all():\n"
+                "    Alias = Runner\n"
+                "    Runner().execute()\n"
+                "    engine.Runner().base_run()\n"
+                "    Alias().execute()\n"
+                "    CustomNew().build()\n"
+                "    typed_factory().execute()\n"
+                "    unknown_factory().execute()\n"
+            ),
+        })
+        found = edges(result, EdgeKind.CALLS)
+        self.assertIn(("function:app.test_all", "calls", "method:engine.Runner.execute"), found)
+        self.assertIn(("function:app.test_all", "calls", "method:engine.Base.base_run"), found)
+        self.assertIn(("function:app.test_all", "calls", "method:engine.CustomNew.build"), found)
+        self.assertNotIn(("function:app.test_all", "calls", "method:engine.Distractor.execute"), found)
+        # CustomNew & typed_factory edges must stay INFERRED (heuristic), never confirmed RESOLVED
+        for edge in result.graph.edges.values():
+            if edge.src == "function:app.test_all" and edge.dst in (
+                "method:engine.CustomNew.build",
+                "method:engine.Runner.execute",
+            ):
+                if edge.method in ("custom_new_constructor", "factory_return_annotation"):
+                    self.assertEqual(edge.resolution, Resolution.INFERRED)
+                    self.assertEqual(edge.confidence, Confidence.HEURISTIC)
+        # unknown_factory().execute() stays unresolved without guessing Distractor.execute
+        self.assertTrue(any(
+            u["path"] == "app.py" and u["line"] == 17 and u["category"] == "local_binding"
+            for u in result.unresolved
+        ))
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

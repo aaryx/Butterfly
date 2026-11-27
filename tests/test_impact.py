@@ -160,6 +160,91 @@ class ContractRuleTests(unittest.TestCase):
         report = impact_mod.analyze(graph, graph, cs)
         self.assertEqual([f.affected.id for f in report.findings], ["function:caller_high", "function:caller_low"])
 
+    def test_forward_event_propagation_and_namespace_isolation(self):
+        from tests.test_resolution import build
+        from butterfly.semdiff import compute_changes
+
+        base = {
+            "app.py": (
+                "class EventBus:\n"
+                "    def __init__(self, namespace=''): pass\n"
+                "    def publish(self, t, **kw): pass\n"
+                "    def subscribe(self, t): return lambda f: f\n\n"
+                "bus_prod = EventBus(namespace='prod')\n"
+                "bus_stage = EventBus(namespace='staging')\n\n"
+                "def process_payment(amount):\n"
+                "    bus_prod.publish('payment.processed', amount=amount)\n\n"
+                "@bus_prod.subscribe('payment.processed')\n"
+                "def update_inventory(amount):\n"
+                "    return amount\n\n"
+                "def create_order():\n"
+                "    return update_inventory(10)\n\n"
+                "@bus_stage.subscribe('payment.processed')\n"
+                "def stage_only_worker(amount):\n"
+                "    return amount\n"
+            ),
+        }
+        updated = {
+            "app.py": base["app.py"].replace("def process_payment(amount):", "def process_payment(amount, currency='USD'):")
+        }
+        old_b = build(base)
+        new_b = build(updated)
+        cs = compute_changes(old_b.graph, new_b.graph)
+        report = impact_mod.analyze(old_b.graph, new_b.graph, cs)
+        affected_ids = {f.affected.id for f in report.findings}
+        self.assertIn("function:app.update_inventory", affected_ids)
+        self.assertIn("function:app.create_order", affected_ids)
+        self.assertNotIn("function:app.stage_only_worker", affected_ids)
+        ev_finding = next(f for f in report.findings if f.affected.id == "function:app.update_inventory")
+        self.assertEqual(ev_finding.rule, "R13-EVENT-FLOW")
+        self.assertEqual(ev_finding.consequence.value, "potential_consequence")
+
+    def test_dynamic_event_topic_records_blocking_dynamic_event(self):
+        from tests.test_resolution import build
+
+        res = build({
+            "app.py": (
+                "class EventBus:\n"
+                "    def publish(self, t, **kw): pass\n"
+                "bus = EventBus()\n"
+                "def send_dyn(topic):\n"
+                "    bus.publish(topic, x=1)\n"
+            ),
+        })
+        self.assertTrue(any(u["category"] == "dynamic_event" and u["blocking"] for u in res.unresolved))
+
+    def test_removed_event_topic_preserves_old_snapshot_subscribers(self):
+        from tests.test_resolution import build
+        from butterfly.semdiff import compute_changes
+
+        base = {
+            "app.py": (
+                "class EventBus:\n"
+                "    def publish(self, t, **kw): pass\n"
+                "    def subscribe(self, t): return lambda f: f\n"
+                "bus = EventBus()\n"
+                "def send(): bus.publish('legacy.event', x=1)\n"
+                "@bus.subscribe('legacy.event')\n"
+                "def on_legacy(x): return x\n"
+            ),
+        }
+        updated = {
+            "app.py": (
+                "class EventBus:\n"
+                "    def publish(self, t, **kw): pass\n"
+                "    def subscribe(self, t): return lambda f: f\n"
+                "bus = EventBus()\n"
+                "def send(): return 0\n"
+                "@bus.subscribe('new.event')\n"
+                "def on_legacy(x): return x\n"
+            ),
+        }
+        old_b = build(base)
+        new_b = build(updated)
+        cs = compute_changes(old_b.graph, new_b.graph)
+        report = impact_mod.analyze(old_b.graph, new_b.graph, cs)
+        self.assertIn("function:app.on_legacy", {f.affected.id for f in report.findings})
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

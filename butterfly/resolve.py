@@ -112,6 +112,7 @@ class ModuleInfo:
     bindings: dict[str, Binding] = field(default_factory=dict)
     all_exports: list[str] | None = None
     router_prefixes: dict[str, str] = field(default_factory=dict)
+    event_namespaces: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -363,6 +364,7 @@ class _Builder:
                 node_id=node_id,
                 all_exports=list(fact.all_exports) if fact.all_exports is not None else None,
                 router_prefixes=dict(fact.router_prefixes),
+                event_namespaces=dict(fact.event_namespaces),
             )
             self._by_qualname[fact.module] = node_id
             for scope_name, scope_info in fact.scope_bindings.items():
@@ -641,8 +643,12 @@ class _Builder:
         for module in self.modules.values():
             for decorator in module.facts.decorators:
                 if decorator.parts and decorator.parts[-1] in pyextract.SUBSCRIBE_NAMES \
-                        and decorator.parts[0] in pyextract.SUBSCRIBE_ROOTS and decorator.args:
-                    event_id = self._add_node(NodeKind.EVENT, decorator.args[0],
+                        and self._is_event_root(decorator.parts[0], module, pyextract.SUBSCRIBE_ROOTS) \
+                        and decorator.args:
+                    topic = self._scoped_event_name(
+                        decorator.args[0], module, decorator.parts[0], decorator.keywords
+                    )
+                    event_id = self._add_node(NodeKind.EVENT, topic,
                                               meta={"kind": "event"})
                     handler = self._by_qualname.get(decorator.enclosing)
                     self._add_edge(handler, event_id, EdgeKind.SUBSCRIBES, path=module.path,
@@ -725,14 +731,21 @@ class _Builder:
                 if fw_status == "unresolved":
                     blocking_unresolved += 1
                     continue
-                result = self._resolve(
-                    call.parts,
-                    fact.module,
-                    set(call.local_names),
-                    call.enclosing_class,
-                    enclosing=call.enclosing,
-                    outer_locals=set(call.outer_locals),
-                )
+                if call.conditional_targets:
+                    result = self._resolve_rhs_entries(
+                        call.conditional_targets, [], fact.module, call.enclosing
+                    ) or Candidate(None, "unresolved", "local_binding")
+                elif call.receiver_call:
+                    result = self._resolve_chained_constructor(call, fact.module)
+                else:
+                    result = self._resolve(
+                        call.parts,
+                        fact.module,
+                        set(call.local_names),
+                        call.enclosing_class,
+                        enclosing=call.enclosing,
+                        outer_locals=set(call.outer_locals),
+                    )
                 if result.kind == "ok" and result.node_id:
                     kind = EdgeKind.TESTS if self._is_test_symbol(call.enclosing) else EdgeKind.CALLS
                     self._add_edge(
@@ -798,6 +811,34 @@ class _Builder:
         fact = self._facts_by_qualname.get(qualname)
         return bool(fact and fact.kind == "test")
 
+    def _is_event_root(self, root: str, module: ModuleInfo, defaults: frozenset[str]) -> bool:
+        if root in defaults or root in module.event_namespaces:
+            return True
+        binding = module.bindings.get(root)
+        if binding and binding.kind == "symbol" and "." in binding.target:
+            src_mod_name, sym_name = binding.target.rsplit(".", 1)
+            src_mod = self.modules.get(src_mod_name)
+            if src_mod and sym_name in src_mod.event_namespaces:
+                return True
+        return False
+
+    def _scoped_event_name(self, topic: str, module: ModuleInfo, root: str,
+                           keywords: dict[str, Any] | None = None) -> str:
+        kw = keywords or {}
+        for key in ("namespace", "env", "service"):
+            val = kw.get(key)
+            if isinstance(val, str) and val.strip():
+                return f"{val.strip()}::{topic}"
+        ns = module.event_namespaces.get(root)
+        if not ns:
+            binding = module.bindings.get(root)
+            if binding and binding.kind == "symbol" and "." in binding.target:
+                src_mod_name, sym_name = binding.target.rsplit(".", 1)
+                src_mod = self.modules.get(src_mod_name)
+                if src_mod:
+                    ns = src_mod.event_namespaces.get(sym_name)
+        return f"{ns}::{topic}" if ns else topic
+
     def _handle_framework_call(self, call: CallFact, fact: FileFacts, module: ModuleInfo,
                                src: str | None, origin: str) -> str:
         parts = call.parts
@@ -807,14 +848,34 @@ class _Builder:
         last = parts[-1]
         strings = call.positional_strings
 
-        # Events: publisher / subscriber helpers on well-known roots.
-        if root in pyextract.PUBLISH_ROOTS and last in pyextract.PUBLISH_NAMES and strings:
-            event_id = self._add_node(NodeKind.EVENT, strings[0], meta={"kind": "event"})
+        # Events: publisher / subscriber helpers on well-known roots or declared EventBus names.
+        if self._is_event_root(root, module, pyextract.PUBLISH_ROOTS) and last in pyextract.PUBLISH_NAMES:
+            if not strings:
+                self._record_unresolved(
+                    path=fact.path, line=call.lineno, expression=".".join(parts) + "()",
+                    category="dynamic_event",
+                    reason="event topic is not a string literal",
+                    enclosing=call.enclosing,
+                    effect="event subscribers cannot be linked statically",
+                )
+                return "unresolved"
+            topic = self._scoped_event_name(strings[0], module, root, call.kw_strings)
+            event_id = self._add_node(NodeKind.EVENT, topic, meta={"kind": "event"})
             self._add_edge(src, event_id, EdgeKind.PUBLISHES, path=fact.path, line=call.lineno,
                            method="event_publish_call")
             return "resolved"
-        if root in pyextract.SUBSCRIBE_ROOTS and last in pyextract.SUBSCRIBE_NAMES and strings:
-            event_id = self._add_node(NodeKind.EVENT, strings[0], meta={"kind": "event"})
+        if self._is_event_root(root, module, pyextract.SUBSCRIBE_ROOTS) and last in pyextract.SUBSCRIBE_NAMES:
+            if not strings:
+                self._record_unresolved(
+                    path=fact.path, line=call.lineno, expression=".".join(parts) + "()",
+                    category="dynamic_event",
+                    reason="subscribed event topic is not a string literal",
+                    enclosing=call.enclosing,
+                    effect="event publisher relationship is unknown",
+                )
+                return "unresolved"
+            topic = self._scoped_event_name(strings[0], module, root, call.kw_strings)
+            event_id = self._add_node(NodeKind.EVENT, topic, meta={"kind": "event"})
             self._add_edge(src, event_id, EdgeKind.SUBSCRIBES, path=fact.path, line=call.lineno,
                            method="event_subscribe_call")
             return "resolved"
@@ -1284,6 +1345,10 @@ class _Builder:
         entries = scope_info.get("assignments", {}).get(root)
         if not entries:
             return None
+        return self._resolve_rhs_entries(entries, parts[1:], module_name, scope_name)
+
+    def _resolve_rhs_entries(self, entries: list[dict[str, Any]], tail: list[str],
+                             module_name: str, scope_name: str) -> Candidate | None:
         # Any unknown assignment (e.g. parameter or dynamic factory) prevents static confirmation.
         if any(entry.get("kind") == "unknown" for entry in entries):
             return None
@@ -1295,6 +1360,9 @@ class _Builder:
             target = self._resolve(rhs_parts, module_name, set(), None)
             resolved_targets.append((entry.get("kind", "name"), target))
         if any(t.kind == "unresolved" for _, t in resolved_targets):
+            cands = sorted({cid for _, t in resolved_targets for cid in t.candidates})
+            if cands:
+                return Candidate(None, "unresolved", "ambiguous_receiver", candidates=cands[:8])
             return None
         if all(t.kind == "external" for _, t in resolved_targets):
             return Candidate(None, "external")
@@ -1303,11 +1371,11 @@ class _Builder:
         distinct_nodes = sorted({(kind, t.node_id) for kind, t in resolved_targets if t.node_id})
         if len(distinct_nodes) == 1:
             assign_kind, target_id = distinct_nodes[0]
-            return self._apply_alias_target(assign_kind, target_id, parts[1:])
-        # Multiple distinct concrete targets (e.g. conditional branch assignment) -> ambiguous!
+            return self._apply_alias_target(assign_kind, target_id, tail)
+        # Multiple distinct concrete targets (e.g. conditional expression or branch) -> ambiguous!
         candidate_ids: list[str] = []
         for assign_kind, target_id in distinct_nodes:
-            applied = self._apply_alias_target(assign_kind, target_id, parts[1:])
+            applied = self._apply_alias_target(assign_kind, target_id, tail)
             if applied.kind == "ok" and applied.node_id:
                 candidate_ids.append(applied.node_id)
             elif applied.candidates:
@@ -1320,6 +1388,23 @@ class _Builder:
             "ambiguous_receiver",
             candidates=sorted(set(candidate_ids))[:8],
         )
+
+    def _resolve_chained_constructor(self, call: CallFact, module_name: str) -> Candidate:
+        base = self._resolve(
+            call.receiver_call,
+            module_name,
+            set(call.local_names),
+            call.enclosing_class,
+            enclosing=call.enclosing,
+            outer_locals=set(call.outer_locals),
+        )
+        if base.kind == "external":
+            return Candidate(None, "external")
+        if base.kind != "ok" or not base.node_id:
+            if base.kind == "unresolved" and base.reason == "ambiguous_receiver":
+                return base
+            return Candidate(None, "unresolved", "local_binding")
+        return self._apply_alias_target("call", base.node_id, call.parts)
 
     def _apply_alias_target(self, assign_kind: str, target_id: str,
                             tail: list[str]) -> Candidate:
@@ -1343,12 +1428,35 @@ class _Builder:
                 return Candidate(target_id, "ok", method="local_alias_resolution")
             res = self._resolve_instance_chain(node.qualname, tail)
             if res.kind == "ok":
-                res.method = (
-                    "constructor_receiver_resolution"
-                    if assign_kind == "call"
-                    else "local_alias_resolution"
-                )
+                cls_info = self.classes.get(node.qualname)
+                if assign_kind == "call" and cls_info and "__new__" in cls_info.methods:
+                    res.resolution = Resolution.INFERRED
+                    res.confidence = Confidence.HEURISTIC
+                    res.method = "custom_new_constructor"
+                    res.note = "class defines __new__; runtime instance type may differ"
+                else:
+                    res.method = (
+                        "constructor_receiver_resolution"
+                        if assign_kind == "call"
+                        else "local_alias_resolution"
+                    )
             return res
+        if assign_kind == "call" and node.kind in (NodeKind.FUNCTION, NodeKind.METHOD) and tail:
+            sym_fact = self._facts_by_qualname.get(node.qualname)
+            if sym_fact and sym_fact.returns:
+                ret_mod = self._scope_modules.get(node.qualname, node.qualname.rsplit(".", 1)[0])
+                type_cand = self._resolve_type_name(sym_fact.returns, ret_mod)
+                if type_cand and type_cand.kind == "ok" and type_cand.node_id:
+                    cls_node = self.graph.nodes.get(type_cand.node_id)
+                    if cls_node and cls_node.kind is NodeKind.CLASS:
+                        res = self._resolve_instance_chain(cls_node.qualname, tail)
+                        if res.kind == "ok":
+                            res.resolution = Resolution.INFERRED
+                            res.confidence = Confidence.HEURISTIC
+                            res.method = "factory_return_annotation"
+                            res.note = "factory return type derived from annotation; runtime type may differ"
+                        return res
+            return Candidate(None, "unresolved", "local_binding")
         if not tail and assign_kind == "name":
             return Candidate(target_id, "ok", method="local_alias_resolution")
         return Candidate(None, "unresolved", "local_binding")

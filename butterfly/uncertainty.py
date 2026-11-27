@@ -26,6 +26,7 @@ BLOCKING_CATEGORIES = frozenset(
         "dynamic_dispatch",
         "dynamic_code",
         "dynamic_api_consumer",
+        "dynamic_event",
         "dynamic_sql",
         "unknown_name",
         "unknown_base",
