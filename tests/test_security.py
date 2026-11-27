@@ -117,8 +117,11 @@ class HostileFileTests(TempRepoCase):
 
 class GitSafetyTests(TempRepoCase):
     def test_invalid_ref_rejected_before_git_sees_it(self):
-        with self.assertRaises(GitError):
-            gitutil.rev_parse(str(self.repo), "--upload-pack=evil")
+        for bad in ("--upload-pack=evil", "--all", "-n"):
+            with self.assertRaises(GitError):
+                gitutil.validate_ref(bad)
+            with self.assertRaises(GitError):
+                gitutil.rev_parse(str(self.repo), bad)
 
     def test_analysis_does_not_touch_git_state(self):
         before = run_git(self.repo, "status", "--porcelain=v1")

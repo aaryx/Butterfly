@@ -68,6 +68,14 @@ attaches evidence to every claim.
   documented exit codes.
 - Plans affected tests — without running them — and escalates to "full suite
   required" when the evidence is insufficient.
+- Imports bounded OpenTelemetry, coverage (`coverage-json`, `lcov`, `istanbul`), and
+  service dependency telemetry (`butterfly evidence`), fusing verified non-stale
+  evidence cleanly without inflating static confidence.
+- Federates multi-repository workspaces (`.butterfly-workspace.json`, `butterfly workspace`)
+  across Python and TypeScript services, OpenAPI endpoints, event topics, and SDK manifests.
+- Enforces declarative architectural layers, isolation, and cycle rules with baseline
+  diffing (`butterfly architecture`), plus bounded Git history trends (`butterfly history`,
+  `butterfly evolution`).
 - Simulates a patch or a symbol removal in memory, without touching the working
   tree, and can compare two candidate patches.
 - Emits human, JSON, Markdown and SARIF reports deterministically.

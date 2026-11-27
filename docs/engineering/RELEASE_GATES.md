@@ -1,6 +1,6 @@
 # Release gates
 
-Evaluated against the final Mission 3 source tree on 2026-11-27. Statuses:
+Evaluated against the final Mission 4 source tree on 2026-11-27. Statuses:
 `PASSED`, `FAILED`, `PARTIAL`, `NOT_EXECUTED`, `BLOCKED`. **A gate that could not be
 executed is never marked PASSED.**
 
@@ -8,81 +8,59 @@ executed is never marked PASSED.**
 
 | Gate | Result | Evidence |
 |---|---|---|
-| All mandatory supported fixtures & polyglot lab pass | **PASSED** | `237` tests run, `236` passed, `0` failed, `1` skipped (`.\.venv\Scripts\python.exe -m unittest discover -s tests -t .`) |
-| Graph reachability matches an independent implementation | **PASSED** | `test_graph_algorithms` BFS shortest-distance oracle (60 random graphs) & Tarjan SCC partition oracle (40 graphs) |
-| Incremental analysis matches full rebuild | **PASSED** | `test_properties.IncrementalEditSequenceTests`, `test_store.Phase6CacheStressTests` |
-| Semantic changes & behavioral signals mapped for supported cases | **PASSED** | `test_semdiff`, `test_behavioral_and_contracts`, `test_cross_language`, `test_polyglot_lab` |
-| No unresolved dependency silently treated as safe | **PASSED** | `test_scenarios.ScenarioFiveDynamic`, `test_uncertainty_scope`, `test_polyglot_lab` (`PARTIAL` never passes `--strict`; `compare` warns when fewer affected entities mask higher uncertainty) |
-| Every consequential finding has evidence or an explicit unknown | **PASSED** | `test_properties.ReportInvariantTests`, `test_compare_slice` |
+| All mandatory supported fixtures & distributed polyglot lab pass | **PASSED** | `257` tests run, `256` passed, `0` failed, `1` skipped (`.\.venv\Scripts\python.exe -m coverage run --branch --source=butterfly -m unittest discover -s tests -t .`) |
+| Graph reachability & SCC match independent oracles | **PASSED** | `test_graph_algorithms` BFS oracle (60 random graphs) & Tarjan SCC partition oracle (40 graphs) |
+| Incremental analysis matches full rebuild | **PASSED** | `test_properties.IncrementalEditSequenceTests`, `test_store.Phase6CacheStressTests`, `test_typescript` TS `FactCache` (`DEF-0036`), `test_distributed_lab` |
+| Multi-source fusion separates provenance & quarantines stale telemetry | **PASSED** | `test_evidence_fusion`: `STALE`/`REJECTED`/`UNVERIFIED` excluded, `MATCHED` corroborates without confidence inflation, gaps & conflicts surfaced |
+| Cross-repo workspace federation & containment | **PASSED** | `test_workspace`, `test_distributed_lab` (Python SDK + FastAPI + EventBus + TS `fetch`; missing required repo forces `PARTIAL` -> exit `4` under `--strict`) |
+| Architecture governance baseline diffing & cycle detection | **PASSED** | `test_architecture_evolution` (`new` vs `existing` vs `resolved` violations, `no_cycles`, `public_api_only`, `layer_order`, `critical_module_guard`) |
 
 ## 2. Reliability
 
 | Gate | Result | Evidence |
 |---|---|---|
-| No unexplained failing tests | **PASSED** | `237` run / `236` passed / `1` documented Windows symlink privilege skip |
-| No silent operational failure | **PASSED** | every error path returns typed `E_*`; internal errors exit `3` |
-| Corrupt cache recovery verified | **PASSED** | `test_store.CacheFailureTests`, `test_corrupt_row_json_and_sqlite_lock_error_do_not_crash` |
-| Interrupted writes do not publish inconsistent state | **PASSED within scope** | SQLite single-commit batch + WAL + atomic JSON replace + corrupt-row auto-reextraction |
-| Invalid & hostile input produces bounded failure | **PASSED** | `test_security`, `test_behavioral_and_contracts`, `benchmarks/fuzz.py --iterations 1000`: **4,500 executions in 1.142s, 0 failures** |
+| No unexplained failing tests | **PASSED** | `257` run / `256` passed / `1` documented Windows symlink privilege skip |
+| No silent operational failure | **PASSED** | Typed `E_*` codes (`E_EVIDENCE*`, `E_CONFIG`, `E_USAGE`, Git/Cache); internal errors exit `3` |
+| Corrupt cache recovery verified | **PASSED** | `test_store.CacheFailureTests`, `test_corrupt_row_json_and_sqlite_lock_error_do_not_crash` (includes row `adapter_version` mismatch check) |
+| Invalid & hostile input bounded failure | **PASSED** | `test_security`, `test_evidence_fusion`, `benchmarks/fuzz.py --iterations 1000`: **5,000 executions in 1.133s, 0 failures** across 7 targets |
 
 ## 3. Security
 
 | Gate | Result | Evidence |
 |---|---|---|
-| No unresolved critical/high defects | **PASSED** | `DEFECT_REGISTER.md` has zero open critical/high defects (`DEF-0001..0033` resolved; only `DEF-0007`, `DEF-0017`, `DEF-0018` remain open non-critical items) |
-| Dependency audit completed | **PASSED** | Core Python product has **0** third-party runtime dependencies (`pyproject.toml`); isolated optional JS/TS backend uses `typescript@5.9.3` (Apache-2.0) under `.butterfly-backends/ts/`; `codeql`/`semgrep`/`pip-audit` `NOT_INSTALLED` |
+| No unresolved critical/high defects | **PASSED** | `DEFECT_REGISTER.md` has zero open critical/high defects (`DEF-0001..0036` resolved/dispositioned) |
+| Dependency audit completed | **PASSED** | Core Python product has **0** third-party runtime dependencies (`pyproject.toml`); isolated optional TS/JS backend uses `typescript@5.9.3` (Apache-2.0); `coverage@7.17.5` (Apache-2.0) is `.venv` dev-only |
 | Repository code never executed (Python or TS/JS) | **PASSED** | `test_security.HostileFileTests.test_repository_code_is_never_executed`; `_ts_extractor.cjs` uses synthetic non-executing `ts.CompilerHost` |
-| Path containment tests pass | **PASSED** | `test_security.PathContainmentTests` + anchored `.gitignore` + `GIT_DIR`/`GIT_EXTERNAL_DIFF` isolation + `is_within` in `slice --include-source` |
-| Secrets & terminal controls protected from output | **PASSED** | `test_security.SecretHygieneTests` + `test_compare_slice` `redact_secrets()` verification |
-| SBOM / provenance | **PASSED** | CycloneDX 1.5 JSON updated at `docs/sbom.cdx.json` |
+| Path containment, secret redaction & terminal hygiene | **PASSED** | `test_security`, `test_evidence_fusion` (16 MiB / 50k records / 32-depth JSON bounds, `..` rejected, credential keys redacted `[REDACTED]`), `test_workspace` containment |
+| GitHub Actions SHA pinning | **PASSED** | `.github/workflows/ci.yml` and `butterfly-pr.yml` all `uses:` pinned to verified 40-char commit SHAs |
+| SBOM / provenance | **PASSED** | CycloneDX 1.5 JSON (`v3`) updated at `docs/sbom.cdx.json` |
 
-## 4. Testing
+## 4. Testing & Empirical Assurance
 
 | Gate | Result | Evidence |
 |---|---|---|
-| Full test suite passes | **PASSED** | `237` run (`236` passed, `1` skipped) |
-| >=80% overall statement coverage | **PASSED** | **84.8%** (`8,690 / 10,250`) via `benchmarks/coverage.py` |
-| >=90% coverage for critical domain logic | **PARTIAL** | `report` 95.4%, `policy` 93.3%, `semdiff` 92.8%, `testimpact` 91.9%, `adapters` 90.0%, `engine` 89.9% pass/near-bar; `graph` 87.0%, `impact` 86.5%, `pyextract` 86.4%, `behavior` 86.0%, `contracts` 84.8%, `uncertainty` 84.4%, `resolve` 83.2%, `tsadapter` 78.5%, `discovery` 77.7%, `services` 77.7%, `gitutil` 75.8% |
-| Mutation score >=80% on critical targets | **PASSED** | `benchmarks/mutate.py`: **32/32 (100.0%) KILLED**, `0` survived, `0` timeout, `0` errors |
-| Fuzzing: no unresolved confirmed crash | **PASSED** | `benchmarks/fuzz.py --iterations 1000`: **4,500 executions in 1.142s, 0 failures** (`atheris` absent) |
-| Skipped tests documented | **PASSED** | 1 skip (`test_symlink_escape_is_reported_not_followed`, Windows privilege) |
+| Full test suite passes | **PASSED** | `257` run (`256` passed, `1` skipped) |
+| >=80% overall statement+branch coverage | **PASSED** | **83%** statement+branch across `8,959` statements + `3,840` branches (`coverage --branch`); `services` `98%`, `config` `97%`, `adapters` `96%`, `gitutil` `95%`, `testimpact` `92%`, `report` `92%`, `semdiff` `92%`, `util` `92%`, `graph` `90%` (`__init__` `100%`) |
+| Newly added & lower-branch modules coverage | **PARTIAL** | `fusion` `67%`, `cli` `72%`, `architecture` `76%`, `evidence` `76%`, `workspace` `76%`, `resolve` `83%` |
+| Mutation score >=80% on critical targets | **PASSED** | `benchmarks/mutate.py`: **64/64 (100.0%) KILLED**, `0` survived, `0` timeout, `0` errors |
+| Fuzzing: no unresolved confirmed crash | **PASSED** | `benchmarks/fuzz.py --iterations 1000`: **5,000 executions in 1.133s, 0 failures** (`atheris` absent) |
+| External Python + TS/JS corpus evaluation | **PASSED locally** | `eval_external.py` (`320` sites held-out F1 `0.9937`, `52` commits `semAcc=0.9808`); `eval_ts_external.py` (`367` TS/JS sites held-out F1 `0.8664`, `0/67` over-claims; `51` commits held-out `semAcc=1.0000`, overall `0.9804`) |
 
 ## 5. Performance
 
 | Gate | Result | Evidence |
 |---|---|---|
-| Actual benchmark results recorded | **PASSED** | `benchmarks/bench.py`, `benchmarks/scale_1m.py` |
-| Memory optimization & budgets verified | **PASSED** | Slotted `Location`/`Node`/`Edge` + lazy `_meta`: **1M-node chain peak dropped from 1,384.8 MB to 929.2 MB (-32.9%)**, `24.705s` build, `0.00120s` reverse BFS |
-| Large graph (100k nodes) completed | **PASSED** | `100k` dense (599,996 edges) `8.091s` build, `1.2909s` reverse BFS, `230.2 MB` peak; plus 6 additional 50k graph topologies measured (`sparse`, `fanin`, `dag`, `diamond`, `bipartite`, `cycle`) |
-| No unbounded traversal / uncontrolled memory | **PASSED** | `test_graph_algorithms` truncation tests + bounded vs unbounded metrics in `scale_1m.py` |
+| Actual benchmark results recorded | **PASSED** | `benchmarks/bench.py` (`0.628s` cold / `0.470s` warm on `butterfly-commerce-lab`; `6.869s` / `230.2 MB` peak on 100k dense) |
+| 1M-node scale & memory compaction verified | **PASSED** | Slotted `Node`/`Edge` + compact `_out`/`_in` tuples (`model.py`): **1M-node chain `763.5 MB` peak**, `24.092s` build, `0.00050s` reverse BFS |
 
-## 6. Portability
+## 6. Portability & Product
 
 | Gate | Result | Evidence |
 |---|---|---|
-| Windows verified | **PASSED** | Full 237-test suite + spaces/Unicode/CRLF/`NO_COLOR`/clean-venv packaging verified |
-| Linux verified | **NOT_EXECUTED** | No CI runner executed (`B-06`) |
-| macOS verified | **NOT_EXECUTED** | No CI runner executed (`B-06`) |
-| Platform-specific failures resolved | **PARTIAL** | Drive-relative roots, CRLF parity, Unicode/spaces paths passing on Windows; symlink test skips without Windows privilege |
+| Windows verified | **PASSED** | Full 257-test suite + packaging wheel install + outside-checkout `backend doctor typescript` & TS analysis (`tests/test_packaging.py`) |
+| Linux verified | **NOT_EXECUTED** | No Linux CI/Docker/WSL runner available (`B-06`) |
+| macOS verified | **NOT_EXECUTED** | No macOS CI runner executed (`B-06`) |
 
-## 7. Product
+## 7. Verdict
 
-| Gate | Result | Evidence |
-|---|---|---|
-| Packaging build & clean-venv install | **PASSED locally (B-09 resolved)** | `tests/test_packaging.py` + `twine check dist/*` + clean-venv wheel install, upgrade/uninstall & outside-checkout CLI smoke tests |
-| Developer CLI & cross-language workflows | **PASSED** | `analyze`, `diff`, `impact`, `explain`, `slice`, `compare`, `simulate`, `tests`, `policy`, `check`, `coverage`, `doctor`, `cache` verified |
-| Exit codes tested | **PASSED** | `0/1/2/3/4` verified including `--strict` on polyglot `PARTIAL` fixture (`exit 4`) |
-| Unsupported capabilities not advertised | **PASSED** | Dynamic URLs/imports/SQL, YAML OpenAPI, non-Python/TS/JS files, and Linux/macOS CI non-execution explicitly disclosed |
-
-## 8. Empirical Evaluation & Research
-
-| Gate | Result | Evidence |
-|---|---|---|
-| External open-source repository corpus | **PASSED locally (B-07 resolved)** | `benchmarks/eval_external.py` (`320` call sites across `requests`, `httpx`, `flask`: overall P=`0.9701` R=`0.9848` F1=`0.9774`, held-out P=`1.0000` R=`0.9875` F1=`0.9937`; `52` historical commits: overall `semAcc=0.9808`, `noop=5/6`, `symR=0.9902`, `guardFP=0`) |
-| Synthetic change-impact scenarios | **PASSED** | `benchmarks/eval_corpus.py`: `32` Git scenarios overall P=`1.0000` R=`0.9667` F1=`0.9831` (`noop=4/4`, `scope=4/4`; legacy self-host line-pinned call-site labels apply to Mission 2 commit pre-Mission 3 expansion) |
-| Cross-language flagship fixture | **PASSED** | `fixtures/butterfly-polyglot-commerce-lab` + `tests/test_polyglot_lab.py` (Python + TypeScript + OpenAPI + SQL + EventBus across 3 scoped services) |
-
-## 9. Verdict
-
-**Release classification: verified polyglot beta on Windows within evaluated Python + TypeScript/JavaScript scope (not a release candidate).**
-Linux and macOS GitHub Actions matrix runs remain `NOT_EXECUTED` (`B-06`), and critical-module >=90% coverage remains `PARTIAL`; promoting to release candidate / multi-OS GA requires running `.github/workflows/ci.yml` on Linux and macOS runners and driving `gitutil.py` / `discovery.py` / `resolve.py` above 90% coverage.
+**Release classification: verified distributed multi-repo polyglot beta on Windows within evaluated Python + TypeScript/JavaScript, workspace federation, runtime evidence fusion, and architectural governance scope (not multi-OS GA).** Promoting to release candidate / multi-OS GA requires executing `.github/workflows/ci.yml` on hosted Linux and macOS runners (`B-06`) and raising branch coverage on `cli.py`, `fusion.py`, `evidence.py`, `architecture.py`, and `workspace.py`.

@@ -4,6 +4,24 @@ All notable changes to this project. Format loosely follows Keep a Changelog;
 versions follow Semantic Versioning once 1.0 is reached. Every entry describes
 behaviour that exists in the tagged tree.
 
+## [0.4.0-distributed-beta] — 2026-11-27
+
+Mission 4 distributed intelligence, runtime evidence fusion, architectural
+governance, and release hardening (Python 3.11+ stdlib core runtime, zero
+third-party Python runtime deps, Windows 11 verified; Linux/macOS CI remains `NOT_EXECUTED`).
+
+### Added & Changed
+- **Runtime Evidence & Multi-Source Fusion (`butterfly/evidence.py`, `butterfly/fusion.py`)**:
+  - `butterfly evidence import|validate|list|inspect|status|clear` supporting `native`, `otel`, `coverage-json` (with per-test contexts), `lcov`, `istanbul`, and `service-deps` under strict 16 MiB / 50k records / 32-depth bounds, path containment, secret attribute redaction, and `MATCHED`/`PARTIALLY_MAPPED`/`STALE`/`UNVERIFIED`/`REJECTED` snapshot classification.
+  - Non-inflated fusion provenance (`static_resolved`, `contract_derived`, `declared`, `runtime_observed`, `test_coverage_observed`, `historical_correlation`), `STALE` quarantine, runtime-only gap detection, and explicit conflict records.
+- **Multi-Repository Workspace Federation (`butterfly/workspace.py`)**:
+  - `.butterfly-workspace.json` federation + `butterfly workspace init|validate|status|index|analyze|graph`, namespace isolation (`<repo_id>::<qualname>`), cross-repo HTTP/OpenAPI, EventBus, and package manifest bridges, and missing-required-repo `PARTIAL` completeness gate.
+- **Architectural Governance & Evolution (`butterfly/architecture.py`, `butterfly/evolution.py`)**:
+  - `.butterfly/architecture.json` rules (`forbid_dependency`, `layer_order`, `service_isolation`, `no_cycles`, `public_api_only`, `critical_module_guard`) with baseline diffing (`new`/`existing`/`resolved`) and `butterfly architecture check|diff|explain|cycles|report`.
+  - Bounded `FactCache`-backed commit history & symbol timeline (`butterfly history`, `butterfly evolution`) with explicit `historical_correlation` labeling.
+- **Packaging & TS Hardening**:
+  - Isolated wheel/backend TS resolution + `butterfly backend doctor|status`, TS `FactCache` keyed with `(content_hash, tsconfig + file-tree digest)` (`DEF-0036`), `Object.create(null)` prototype-key safety (`DEF-0035`), SHA-pinned GitHub Actions (`DEF-0018`), container severity downgrade (`DEF-0007`, ADR 0006), compact tuple `_out`/`_in` graph storage (`model.py`), and external TS/JS evaluation (`docs/evaluation/EXTERNAL_TS_EVALUATION.md`, 367 call sites + 51 commits).
+
 ## [0.2.0-beta-candidate] — 2026-11-27
 
 Beta candidate hardening (Python 3.11+ stdlib only, Windows verified; Linux/macOS CI,

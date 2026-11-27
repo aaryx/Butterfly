@@ -193,6 +193,7 @@ class ExpandedContractTests(unittest.TestCase):
             },
         })
         old_ops = parse_openapi(old_spec)
+        self.assertEqual(old_ops["POST /orders"].response_properties.get("200", {}).get("next"), "Node")
         new_ops = parse_openapi(new_spec)
         changes = diff_openapi(old_ops, new_ops)
         kinds = {c.kind for c in changes}

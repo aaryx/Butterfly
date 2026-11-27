@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "rules": [
+    {"id": "NO-CYCLES", "type": "no_cycles", "severity": "error"},
+    {"id": "PUBLIC-WORKER", "type": "public_api_only", "severity": "warning", "to": {"module_prefix": ["worker"]}}
+  ]
+}
+

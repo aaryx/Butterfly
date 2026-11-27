@@ -848,7 +848,7 @@ def classify_bundle(
             return {
                 "evidence_id": bundle.evidence_id,
                 "compatibility": COMPAT_STALE,
-                "authoritative": False,
+                "authoritative": COMPAT_STALE in AUTHORITATIVE_COMPAT,
                 "reasons": [f"evidence git_sha {a[:12]} differs from HEAD {b[:12]}"],
                 "matched_files": [],
                 "mismatched_files": [],

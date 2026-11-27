@@ -100,45 +100,53 @@ clamps context lines (0–12), and scrubs credential/token patterns via `redact_
 
 ### Isolated TypeScript/JavaScript parser backend
 When `typescript` or `javascript` extraction is enabled and Node with
-`typescript@5` is installed in an isolated backend directory (`.butterfly-backends/ts/`),
+`typescript@5` is installed in an isolated backend directory (`.butterfly-backends/ts/`,
+`~/.butterfly/backends/ts/`, or `BUTTERFLY_TS_BACKEND`),
 `_ts_extractor.cjs` uses a synthetic `ts.CompilerHost` backed by JSON-transferred file
 contents from Butterfly's snapshot. Target JavaScript/TypeScript code is never
 executed, imported, or passed to `eval`/`require`; `tsconfig` plugins and compiler
-execution hooks are ignored.
+execution hooks are ignored. Prototype-key identifiers (`constructor`, `toString`) use
+null-prototype dictionaries (`Object.create(null)`), and batch targets are bounded per chunk.
+
+### Runtime evidence, multi-repo workspace, and architecture validation
+- `evidence.py` enforces a 16 MiB file limit, 50,000-record cap, and iterative 32-level
+  JSON depth cap; rejects path traversal (`..`) and out-of-root absolute paths; redacts
+  credential attributes (`[REDACTED]`); and quarantines `STALE`/`REJECTED`/`UNVERIFIED`
+  artifacts from authoritative fusion.
+- `workspace.py` validates `.butterfly-workspace.json` strictly, enforces relative path
+  containment (`is_within(workspace_root, repo_path)`), isolates symbols under
+  `<repo_id>::<qualname>`, and marks missing required repositories `PARTIAL` (`exit 4`
+  under `--strict`).
+- `architecture.py` evaluates declarative `.butterfly/architecture.json` selectors with
+  strict schema checks and prefix/component matching only (zero `eval`/`exec` or
+  backtracking regex execution).
 
 ### CI permissions
-The provided workflows use `permissions: contents: read` and never run untrusted
-pull-request code in a privileged context. Actions are referenced by major tag
-with a comment instructing pinning to a commit SHA for release use; no
-`pull_request_target`, no secrets exposed to fork builds.
+The provided workflows use `permissions: contents: read`, never run untrusted
+pull-request code in a privileged context, and pin all `uses:` action references to
+40-character commit SHAs (`actions/checkout`, `actions/setup-python`,
+`actions/upload-artifact`, `github/codeql-action/upload-sarif`).
 
 ## 4. Residual risks (known, not hidden)
 
 1. **Denial of service by legitimate size.** A 200 000-file repository at the
    configured caps will take a long time and a lot of memory. The caps bound it,
    but the defaults are generous.
-2. **Terminal escape sequences in identifiers.** `sanitize()` strips control
-   characters (< 0x20 and 0x7f); other Unicode control/format characters
-   (e.g. bidi overrides) are not normalised. A hostile filename could still
-   reorder text in a terminal that honours them.
-3. **SQLite cache poisoning by a local writer.** An attacker who can write
+2. **SQLite cache poisoning by a local writer.** An attacker who can write
    `.butterfly/cache.sqlite3` can influence *facts* for files whose hash matches.
-   Because resolution is recomputed and the row is keyed by content hash, the
-   impact is limited to lying about facts for bytes the attacker can already
-   write. There is no signature.
-4. **Git configuration reads.** `git` itself may read the repository's
+   Because resolution is recomputed and the row is keyed by content hash and
+   `ADAPTER_VERSION`, the impact is limited to lying about facts for bytes the attacker
+   can already write. There is no signature.
+3. **Git configuration reads.** `git` itself may read the repository's
    `.git/config`, which could include `include.path` directives pointing at other
    files. Butterfly disables hooks, fsmonitor and external diff, but does not
    sandbox Git entirely.
-5. **Unpinned GitHub Actions.** The workflows reference `actions/checkout@v4`
-   etc.; SHA pinning is recommended before a production release and is tracked in
-   `docs/engineering/DEFECT_REGISTER.md`.
-6. **No SBOM or build provenance yet.** Distribution is source-based; SBOM
-   generation is a documented roadmap item, not a delivered claim.
-7. **Dependency audit is trivial but real**: there are zero runtime dependencies,
-   so the audit surface is the Python standard library plus Git. That is a
-   statement about dependency count, not a claim of zero vulnerabilities in the
-   implementation.
+4. **Linux/macOS CI execution (`B-06`).** Workflows have SHA-pinned actions and
+   security permissions configured, but have not executed on hosted Linux/macOS
+   runners without a remote Git push.
+5. **Dependency audit surface**: core runtime dependencies = `0` third-party Python
+   packages; optional JS/TS parsing depends on Node + `typescript@5.9.3` (Apache-2.0)
+   inside an isolated directory.
 
 ## 5. Security-relevant test coverage
 

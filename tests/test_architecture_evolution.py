@@ -169,12 +169,18 @@ class EvolutionAndHistoryTests(unittest.TestCase):
             repo = _init_repo(tmp)
             (repo / "svc").mkdir()
             (repo / "svc" / "__init__.py").write_text("", encoding="utf-8")
-            (repo / "svc" / "a.py").write_text("def calc(x: int) -> int:\n    return x\n", encoding="utf-8")
+            (repo / "svc" / "a.py").write_text(
+                "def _id(x: int) -> int:\n    return x\n\ndef calc(x: int) -> int:\n    return _id(x)\n",
+                encoding="utf-8",
+            )
             (repo / "svc" / "b.py").write_text("def helper(x: int) -> int:\n    return x\n", encoding="utf-8")
             _git(repo, "add", ".")
             _git(repo, "commit", "-m", "c1 base")
 
-            (repo / "svc" / "a.py").write_text("def calc(x: int) -> int:\n    return x + 1\n", encoding="utf-8")
+            (repo / "svc" / "a.py").write_text(
+                "def _id(x: int) -> int:\n    return x\n\ndef calc(x: int) -> int:\n    return _id(x) + 1\n",
+                encoding="utf-8",
+            )
             (repo / "svc" / "b.py").write_text("def helper(x: int) -> int:\n    return x + 1\n", encoding="utf-8")
             _git(repo, "add", ".")
             _git(repo, "commit", "-m", "c2 co-change a and b")
@@ -193,6 +199,7 @@ class EvolutionAndHistoryTests(unittest.TestCase):
             self.assertEqual(rc_e, cli.EXIT_OK)
             edoc = json.loads(ebuf.getvalue())
             self.assertEqual(edoc["commits_analyzed"], 3)
+            self.assertEqual(edoc["timeline"][0]["cross_module_edges"], 0)
             self.assertGreater(edoc["trends"]["cross_module_edge_delta"], 0)
             self.assertTrue(edoc["co_change_correlations"])
             self.assertEqual(edoc["co_change_correlations"][0]["provenance"], "historical_correlation")

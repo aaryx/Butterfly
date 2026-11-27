@@ -370,7 +370,9 @@ class Graph:
         return True
 
     def add_edge(self, edge: Edge) -> bool:
-        if edge.src not in self.nodes or edge.dst not in self.nodes:
+        src_node = self.nodes.get(edge.src)
+        dst_node = self.nodes.get(edge.dst)
+        if src_node is None or dst_node is None:
             # Referential integrity is an invariant, not a suggestion.
             self._conflicts.append(
                 {
@@ -380,6 +382,8 @@ class Graph:
                 }
             )
             return False
+        edge.src = src_node.id
+        edge.dst = dst_node.id
         eid = edge.id
         existing = self.edges.get(eid)
         if existing is not None:
@@ -389,15 +393,31 @@ class Graph:
                 existing.meta["corroborated_by"].append(method)
             return False
         self.edges[eid] = edge
-        self._out.setdefault(edge.src, []).append(eid)
-        self._in.setdefault(edge.dst, []).append(eid)
+        out_b = self._out.get(edge.src)
+        if out_b is None:
+            self._out[edge.src] = [eid]
+        elif isinstance(out_b, tuple):
+            self._out[edge.src] = [*out_b, eid]
+        else:
+            out_b.append(eid)
+        in_b = self._in.get(edge.dst)
+        if in_b is None:
+            self._in[edge.dst] = [eid]
+        elif isinstance(in_b, tuple):
+            self._in[edge.dst] = [*in_b, eid]
+        else:
+            in_b.append(eid)
         return True
 
     def finalize(self) -> "Graph":
-        for bucket in self._out.values():
-            bucket.sort()
-        for bucket in self._in.values():
-            bucket.sort()
+        for k, bucket in self._out.items():
+            if isinstance(bucket, list):
+                bucket.sort()
+                self._out[k] = tuple(bucket)  # type: ignore[assignment]
+        for k, bucket in self._in.items():
+            if isinstance(bucket, list):
+                bucket.sort()
+                self._in[k] = tuple(bucket)  # type: ignore[assignment]
         self.diagnostics.extend(self._conflicts)
         return self
 

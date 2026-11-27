@@ -213,6 +213,14 @@ class EvidenceParsingAndSecurityTests(unittest.TestCase):
         )
         self.assertEqual(classify_bundle(b_empty)["compatibility"], COMPAT_UNVERIFIED)
 
+        b_stale = EvidenceBundle(
+            evidence_id="ev-stale", schema_version=1, format="native", source_kind="runtime_observed",
+            label="stale", source_path="s.json", git_sha="1111111",
+        )
+        cls_stale = classify_bundle(b_stale, head_sha="2222222")
+        self.assertEqual(cls_stale["compatibility"], COMPAT_STALE)
+        self.assertFalse(cls_stale["authoritative"])
+
 
 class EvidenceFusionIntegrationTests(unittest.TestCase):
     def test_corroboration_stale_exclusion_gap_conflict_and_cli_lifecycle(self) -> None:

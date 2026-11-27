@@ -30,15 +30,18 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from butterfly.architecture import parse_architecture_spec
 from butterfly.behavior import classify_python_behavior, classify_text_slice_behavior
 from butterfly.config import load_config
 from butterfly.contracts import diff_openapi, parse_config_keys, parse_migration, parse_openapi, parse_sql
 from butterfly.engine import redact_secrets
 from butterfly.errors import ConfigError, PatchError
+from butterfly.evidence import EvidenceError, parse_evidence_text
 from butterfly.policy import validate_policy
 from butterfly.pyextract import extract_python
 from butterfly.report import render
 from butterfly.simulate import apply_patches, parse_patch
+from butterfly.workspace import parse_workspace_manifest
 
 
 def _mutate_text(rng: random.Random, seeds: list[str]) -> str:
@@ -285,6 +288,51 @@ def fuzz_behavior_and_secrets(rng: random.Random, n: int) -> list[dict[str, Any]
     return failures
 
 
+def fuzz_evidence_and_governance(rng: random.Random, n: int) -> list[dict[str, Any]]:
+    ev_seeds = [
+        '{"schema_version":1,"records":[{"kind":"coverage","file":"a.py","lines":[1,2]}]}',
+        '{"resourceSpans":[{"scopeSpans":[{"spans":[{"spanId":"1","name":"s"}]}]}]}',
+        'SF:a.py\nFN:1,f\nFNDA:1,f\nDA:1,1\nend_of_record\n',
+        '{"files":{"a.py":{"executed_lines":[1]}}}',
+        '{"dependencies":[{"caller":"a","callee":"b"}]}',
+    ]
+    ws_seeds = [
+        '{"schema_version":1,"name":"w","repositories":[{"id":"a","path":"a"}]}',
+        '{"schema_version":1,"repositories":[{"id":"x","path":"../etc"}]}',
+    ]
+    arch_seeds = [
+        '{"schema_version":1,"layers":[{"name":"a","module_prefix":"app"}],"rules":[{"type":"no_cycles"}]}',
+        '{"schema_version":1,"rules":[{"type":"bad"}]}',
+    ]
+    failures: list[dict[str, Any]] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for i in range(n):
+            raw_ev = _mutate_text(rng, ev_seeds)
+            try:
+                parse_evidence_text(raw_ev, tmp)
+            except EvidenceError:
+                pass
+            except Exception as exc:
+                failures.append({"target": "evidence", "iter": i, "error": repr(exc)})
+
+            raw_ws = _mutate_text(rng, ws_seeds)
+            try:
+                parse_workspace_manifest(json.loads(raw_ws), tmp, os.path.join(tmp, ".butterfly-workspace.json"))
+            except (ConfigError, json.JSONDecodeError, ValueError, TypeError):
+                pass
+            except Exception as exc:
+                failures.append({"target": "workspace", "iter": i, "error": repr(exc)})
+
+            raw_arch = _mutate_text(rng, arch_seeds)
+            try:
+                parse_architecture_spec(json.loads(raw_arch))
+            except (ConfigError, json.JSONDecodeError, ValueError, TypeError):
+                pass
+            except Exception as exc:
+                failures.append({"target": "architecture", "iter": i, "error": repr(exc)})
+    return failures
+
+
 def run_fuzz(iterations: int = 400, seed: int = 20261127) -> dict[str, Any]:
     rng = random.Random(seed)
     t0 = time.perf_counter()
@@ -295,6 +343,7 @@ def run_fuzz(iterations: int = 400, seed: int = 20261127) -> dict[str, Any]:
         ("config_policy", fuzz_config_policy, iterations // 2),
         ("report", fuzz_report, iterations // 2),
         ("behavior_secrets", fuzz_behavior_and_secrets, iterations // 2),
+        ("evidence_workspace_arch", fuzz_evidence_and_governance, iterations // 2),
     ]
     all_failures: list[dict[str, Any]] = []
     exec_counts: dict[str, int] = {}

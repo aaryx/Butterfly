@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "name": "butterfly-distributed-commerce-lab",
+  "repositories": [
+    {
+      "id": "shared-contracts",
+      "path": "shared-contracts",
+      "role": "library",
+      "service": "shared",
+      "required": true
+    },
+    {
+      "id": "orders-service",
+      "path": "orders-service",
+      "role": "service",
+      "service": "orders",
+      "base_urls": ["http://orders"],
+      "depends_on": ["shared-contracts"],
+      "required": true
+    },
+    {
+      "id": "web-gateway",
+      "path": "web-gateway",
+      "role": "gateway",
+      "service": "gateway",
+      "depends_on": ["orders-service"],
+      "required": true
+    },
+    {
+      "id": "analytics-worker",
+      "path": "analytics-worker",
+      "role": "worker",
+      "service": "analytics",
+      "depends_on": ["orders-service"],
+      "required": false
+    }
+  ],
+  "contracts": [
+    {
+      "provider": "orders-service",
+      "consumer": "web-gateway",
+      "protocol": "http",
+      "target": "POST /orders"
+    },
+    {
+      "provider": "orders-service",
+      "consumer": "analytics-worker",
+      "protocol": "event",
+      "target": "order.paid"
+    }
+  ]
+}
+

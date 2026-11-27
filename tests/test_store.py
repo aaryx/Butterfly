@@ -157,7 +157,16 @@ class Phase6CacheStressTests(TempRepoCase):
         conn = sqlite3.connect(db)
         with conn:
             conn.execute("UPDATE file_facts SET facts='{broken json' WHERE path='app/api.py'")
+            conn.execute("UPDATE file_facts SET adapter_version='0.0.0-stale' WHERE path='app/services/orders.py'")
+            orders_hash = conn.execute("SELECT content_hash FROM file_facts WHERE path='app/services/orders.py'").fetchone()[0]
         conn.close()
+        from butterfly.config import load_config
+        from butterfly.store import FactCache
+        chk = FactCache(str(self.repo), config_fingerprint=load_config(str(self.repo)).fingerprint())
+        try:
+            self.assertIsNone(chk.get("app/services/orders.py", orders_hash))
+        finally:
+            chk.close()
         rebuilt = engine.index_repository(self.repo, use_cache=True)
         full = engine.index_repository(self.repo, use_cache=False)
         self.assertEqual(rebuilt.build.graph.digest(), full.build.graph.digest())

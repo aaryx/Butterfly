@@ -2,14 +2,14 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "serialNumber": "urn:uuid:7c42d9b8-4a12-4c7a-9b1c-bf0000000100",
-  "version": 2,
+  "version": 3,
   "metadata": {
     "timestamp": "2026-11-27T00:00:00Z",
     "tools": [
       {
         "vendor": "Butterfly",
         "name": "butterfly-sbom-generator",
-        "version": "1.1"
+        "version": "1.2"
       }
     ],
     "component": {
@@ -61,6 +61,22 @@
       "scope": "excluded",
       "description": "Dev/build-only PEP 517 backend installed inside isolated .venv for wheel and sdist builds (verified locally with build and twine).",
       "purl": "pkg:pypi/setuptools"
+    },
+    {
+      "type": "library",
+      "bom-ref": "coverage@7.17.5",
+      "name": "coverage",
+      "version": "7.17.5",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "description": "Dev-only statement + branch coverage measurement tool installed in isolated .venv; not a runtime or build dependency.",
+      "purl": "pkg:pypi/coverage@7.17.5"
     }
   ],
   "dependencies": [
