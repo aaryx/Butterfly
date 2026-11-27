@@ -1,0 +1,1308 @@
+[
+  {
+    "id": "click-34e513b4",
+    "repo": "click",
+    "split": "calibration",
+    "base_sha": "884772088134d701385458a99bb6da0a5bb80d42",
+    "head_sha": "34e513b402804d0ab489b586ab3d7eb90a261bda",
+    "subject": "Drop `Sentinel.__copy__` and `__deepcopy__`, test its `object()` values",
+    "changed_src_files": [
+      "src/click/_utils.py"
+    ],
+    "changed_test_files": [
+      "tests/test_utils/test_sentinel.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "click._utils.Sentinel.__copy__",
+      "click._utils.Sentinel.__deepcopy__"
+    ],
+    "negative_guard_modules": [
+      "click._compat",
+      "click._termui_impl"
+    ]
+  },
+  {
+    "id": "click-7996a89c",
+    "repo": "click",
+    "split": "calibration",
+    "base_sha": "8abb77a8432e03ed14a95f972b44f905279415a7",
+    "head_sha": "7996a89c5a4ce1c451e2e1c9c5a00eb0c844d4ce",
+    "subject": "Help pages no longer break a line within a hyphenated word",
+    "changed_src_files": [
+      "src/click/_textwrap.py",
+      "src/click/formatting.py"
+    ],
+    "changed_test_files": [
+      "tests/test_compat.py",
+      "tests/test_formatting.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "click._textwrap.TextWrapper._handle_long_word",
+      "click._textwrap.TextWrapper._wrap_chunks",
+      "click._textwrap._truncate_visible",
+      "click.formatting.wrap_text"
+    ],
+    "negative_guard_modules": [
+      "click._compat",
+      "click._termui_impl"
+    ]
+  },
+  {
+    "id": "click-90a2973f",
+    "repo": "click",
+    "split": "calibration",
+    "base_sha": "ac0e297ec2d7d78455a7d18ce306996e668c4a85",
+    "head_sha": "90a2973f85fffc4d8a20effb2bcdff3f394c5e62",
+    "subject": "Add `context_settings` parameter to `CliRunner.invoke`",
+    "changed_src_files": [
+      "src/click/testing.py"
+    ],
+    "changed_test_files": [
+      "tests/test_termui.py",
+      "tests/test_testing.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "click.testing.CliRunner.invoke"
+    ],
+    "negative_guard_modules": [
+      "click._compat",
+      "click._textwrap"
+    ]
+  },
+  {
+    "id": "click-df7fe0b9",
+    "repo": "click",
+    "split": "calibration",
+    "base_sha": "4fd4206320e521878c1a8b532a6e1abe03622e9f",
+    "head_sha": "df7fe0b97297d07748dc2f88008e2bd136e0cf43",
+    "subject": "Remove issue and PR references outside the changelog",
+    "changed_src_files": [
+      "src/click/_termui_impl.py",
+      "src/click/core.py",
+      "src/click/decorators.py",
+      "src/click/shell_completion.py",
+      "src/click/testing.py"
+    ],
+    "changed_test_files": [
+      "tests/test_abort_interrupt.py",
+      "tests/test_arguments.py",
+      "tests/test_basic.py",
+      "tests/test_commands.py",
+      "tests/test_context.py",
+      "tests/test_defaults.py",
+      "tests/test_formatting.py",
+      "tests/test_options.py",
+      "tests/test_stream_lifecycle.py",
+      "tests/test_termui.py",
+      "tests/test_testing.py",
+      "tests/test_types/test_File.py",
+      "tests/test_types/test_convert_type.py",
+      "tests/test_utils/test_echo.py",
+      "tests/test_utils/test_echo_via_pager.py",
+      "tests/test_utils/test_prompt.py",
+      "tests/test_utils/test_style.py"
+    ],
+    "expected_semantic_change": false,
+    "changed_symbols": [],
+    "negative_guard_modules": [
+      "click._textwrap",
+      "click._utils"
+    ]
+  },
+  {
+    "id": "click-c4dd0cd9",
+    "repo": "click",
+    "split": "calibration",
+    "base_sha": "5e7cf6b6db197de4259e91b299bd4313beb481b4",
+    "head_sha": "c4dd0cd968f61d0ee7a163af810bd695ed893ec3",
+    "subject": "Stop passing a deprecated command's help text through `gettext`",
+    "changed_src_files": [
+      "src/click/core.py"
+    ],
+    "changed_test_files": [
+      "tests/test_commands.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "click.core.Command.format_help_text",
+      "click.core.Command.get_short_help_str"
+    ],
+    "negative_guard_modules": [
+      "click._compat",
+      "click._termui_impl"
+    ]
+  },
+  {
+    "id": "click-c53d3732",
+    "repo": "click",
+    "split": "calibration",
+    "base_sha": "bb695aaecdef95832d167fc1d508921745aa824e",
+    "head_sha": "c53d3732b98c764932e146c007146ad402acb229",
+    "subject": "Fix `show_envvar` output for a sequence or an empty `envvar`",
+    "changed_src_files": [
+      "src/click/core.py"
+    ],
+    "changed_test_files": [
+      "tests/test_options.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "click.core.Option.get_error_hint",
+      "click.core.Option.get_help_extra"
+    ],
+    "negative_guard_modules": [
+      "click._compat",
+      "click._termui_impl"
+    ]
+  },
+  {
+    "id": "click-f8c5a8ef",
+    "repo": "click",
+    "split": "calibration",
+    "base_sha": "2247b35ea1c47c727d7a06e51fa280e12a863ff6",
+    "head_sha": "f8c5a8efc17d01a9fb10bba961def4c3215ce369",
+    "subject": "Print `\\x04` and `\\x1a` input bytes as `^D` and `^Z` in `CliRunner`",
+    "changed_src_files": [
+      "src/click/testing.py"
+    ],
+    "changed_test_files": [
+      "tests/test_testing.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "click.testing.EchoingStdin.__iter__",
+      "click.testing.EchoingStdin._echo",
+      "click.testing.EchoingStdin.readlines",
+      "click.testing._CONTROL_ECHO"
+    ],
+    "negative_guard_modules": [
+      "click._compat",
+      "click._textwrap"
+    ]
+  },
+  {
+    "id": "click-9f0bcdf0",
+    "repo": "click",
+    "split": "calibration",
+    "base_sha": "06b2a678741131fd577ce170e23e5ca0aeba0309",
+    "head_sha": "9f0bcdf0d868edfc71435cd0aac2dcc08cf94828",
+    "subject": "Add `Parameter.spec` and deprecate `human_readable_name`",
+    "changed_src_files": [
+      "src/click/core.py"
+    ],
+    "changed_test_files": [
+      "tests/test_arguments.py",
+      "tests/test_deprecations.py",
+      "tests/test_options.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "click.core.Argument.get_error_hint",
+      "click.core.Argument.get_help_record",
+      "click.core.Argument.get_help_spec",
+      "click.core.Argument.human_readable_name",
+      "click.core.Argument.spec",
+      "click.core.Parameter.__init__",
+      "click.core.Parameter.__init_subclass__",
+      "click.core.Parameter.get_error_hint",
+      "click.core.Parameter.get_help_spec",
+      "click.core.Parameter.handle_parse_result",
+      "click.core.Parameter.human_readable_name",
+      "click.core.Parameter.spec",
+      "click.core._outside_click_stacklevel"
+    ],
+    "negative_guard_modules": [
+      "click._textwrap",
+      "click._utils"
+    ]
+  },
+  {
+    "id": "click-f67c2bb6",
+    "repo": "click",
+    "split": "calibration",
+    "base_sha": "6d5bac5c712195cbfa9666ba0ecbf0573cdea356",
+    "head_sha": "f67c2bb6c2f055c1c7a57cd46c3697fc26a7742e",
+    "subject": "Fix short help abbreviation",
+    "changed_src_files": [
+      "src/click/utils.py"
+    ],
+    "changed_test_files": [
+      "tests/test_utils/test_make_default_short_help.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "click.utils._make_default_short_help"
+    ],
+    "negative_guard_modules": [
+      "click._compat",
+      "click._textwrap"
+    ]
+  },
+  {
+    "id": "click-05f6fd0d",
+    "repo": "click",
+    "split": "calibration",
+    "base_sha": "f25f697a439acc2b0d84aa8f5413330f4e2e75cf",
+    "head_sha": "05f6fd0df4ecbd104eb7a229f9f185c2484dee69",
+    "subject": "Always return a help record for an `Argument`",
+    "changed_src_files": [
+      "src/click/core.py"
+    ],
+    "changed_test_files": [
+      "tests/test_arguments.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "click.core.Argument.get_help_record",
+      "click.core.Command.format_arguments"
+    ],
+    "negative_guard_modules": [
+      "click._compat",
+      "click._termui_impl"
+    ]
+  },
+  {
+    "id": "click-271effb3",
+    "repo": "click",
+    "split": "calibration",
+    "base_sha": "be13b152cf5949a362926322c835fa76019cc6fe",
+    "head_sha": "271effb3d96da5575eb527216ce3552bd7628fab",
+    "subject": "Add `Option.get_help_spec` to return the option's help left part",
+    "changed_src_files": [
+      "src/click/core.py"
+    ],
+    "changed_test_files": [
+      "tests/test_options.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "click.core.Option.get_help_record._write_opts",
+      "click.core.Option.get_help_spec._write_opts"
+    ],
+    "negative_guard_modules": [
+      "click._compat",
+      "click._termui_impl"
+    ]
+  },
+  {
+    "id": "click-fc518e41",
+    "repo": "click",
+    "split": "calibration",
+    "base_sha": "08a7bc6d2a2af02268b09b3b5fd8079546c81c03",
+    "head_sha": "fc518e41218b447e875fe27244ae692c269bcb77",
+    "subject": "Fix race condition on `KeyboardInterrupt` arriving in `Command.main()`",
+    "changed_src_files": [
+      "src/click/core.py"
+    ],
+    "changed_test_files": [
+      "tests/test_abort_interrupt.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "click.core.Command.main",
+      "click.core._echo_aborted"
+    ],
+    "negative_guard_modules": [
+      "click._compat",
+      "click._utils"
+    ]
+  },
+  {
+    "id": "requests-6f66281a",
+    "repo": "requests",
+    "split": "calibration",
+    "base_sha": "6f205ff422bccd5e4c4fc0b64c5f3e7df5181db6",
+    "head_sha": "6f66281a1d6326b1b9c4ac09ca30de0fc4e6ef43",
+    "subject": "Add hasattr checks for remaining protocol isinstance checks (#7505)",
+    "changed_src_files": [
+      "src/requests/_types.py",
+      "src/requests/models.py"
+    ],
+    "changed_test_files": [
+      "tests/test_requests.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "requests._types.has_read",
+      "requests.models.PreparedRequest.prepare_body",
+      "requests.models.RequestEncodingMixin._encode_files",
+      "requests.models.RequestEncodingMixin._encode_params"
+    ],
+    "negative_guard_modules": [
+      "requests._internal_utils",
+      "requests.certs"
+    ]
+  },
+  {
+    "id": "requests-6f205ff4",
+    "repo": "requests",
+    "split": "calibration",
+    "base_sha": "661970d171d9c3e12e4c789c4768db647d8c4da0",
+    "head_sha": "6f205ff422bccd5e4c4fc0b64c5f3e7df5181db6",
+    "subject": "Fix `_encode_files` detection for `__getattr__`-based file wrappers (#7502)",
+    "changed_src_files": [
+      "src/requests/models.py"
+    ],
+    "changed_test_files": [
+      "tests/test_requests.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "requests.models.RequestEncodingMixin._encode_files"
+    ],
+    "negative_guard_modules": [
+      "requests._internal_utils",
+      "requests.certs"
+    ]
+  },
+  {
+    "id": "requests-cd90742e",
+    "repo": "requests",
+    "split": "calibration",
+    "base_sha": "6e83187b8feb273ed4c6cdab5efd8d54901dfab3",
+    "head_sha": "cd90742ed94d901759e26766197d0ce7c7bd9c8e",
+    "subject": "docs: indent continuation line in Session.get :param params: (#7460)",
+    "changed_src_files": [
+      "src/requests/sessions.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": false,
+    "changed_symbols": [],
+    "negative_guard_modules": [
+      "requests._internal_utils",
+      "requests._types"
+    ]
+  },
+  {
+    "id": "requests-6404f345",
+    "repo": "requests",
+    "split": "calibration",
+    "base_sha": "0b401c76b6e80a4eecf3c690085b2553f6e261ca",
+    "head_sha": "6404f345e562d962abe6700a1c357ec1e7e18232",
+    "subject": "Fix `prepare_body` stream detection for `__getattr__`-based file wrappers (#7433)",
+    "changed_src_files": [
+      "src/requests/models.py"
+    ],
+    "changed_test_files": [
+      "tests/test_requests.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "requests.models.PreparedRequest.prepare_body"
+    ],
+    "negative_guard_modules": [
+      "requests._internal_utils",
+      "requests.certs"
+    ]
+  },
+  {
+    "id": "requests-fd628095",
+    "repo": "requests",
+    "split": "calibration",
+    "base_sha": "e8d2c015eecda8273612dd4562425e00cd164ba5",
+    "head_sha": "fd628095d7b9ddbf3e987d8a4bf0e6062768916f",
+    "subject": "Preserve leading slashes in request path_url (#7315)",
+    "changed_src_files": [
+      "src/requests/adapters.py"
+    ],
+    "changed_test_files": [
+      "tests/test_adapters.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "requests.adapters.HTTPAdapter.request_url"
+    ],
+    "negative_guard_modules": [
+      "requests._internal_utils",
+      "requests._types"
+    ]
+  },
+  {
+    "id": "requests-a4f9a599",
+    "repo": "requests",
+    "split": "calibration",
+    "base_sha": "3816cfa1abd42dca21b9e837f26c59b246016aaf",
+    "head_sha": "a4f9a5999bdb9bf2d6e7c8aa973b28cacb17134f",
+    "subject": "Port bpo-39057 to Requests (#7427)",
+    "changed_src_files": [
+      "src/requests/utils.py"
+    ],
+    "changed_test_files": [
+      "tests/test_utils.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "requests.utils.should_bypass_proxies"
+    ],
+    "negative_guard_modules": [
+      "requests._types",
+      "requests.api"
+    ]
+  },
+  {
+    "id": "requests-a044b020",
+    "repo": "requests",
+    "split": "calibration",
+    "base_sha": "16df2a09173b17a82d607c31a6826b7c5dd0fc57",
+    "head_sha": "a044b020dea43230585126901684a0f30ec635a8",
+    "subject": "Move DigestAuth hash algorithms to use usedforsecurity=False (#7310)",
+    "changed_src_files": [
+      "src/requests/auth.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "requests.auth.HTTPDigestAuth.build_digest_header"
+    ],
+    "negative_guard_modules": [
+      "requests._internal_utils",
+      "requests.certs"
+    ]
+  },
+  {
+    "id": "requests-ef439eb7",
+    "repo": "requests",
+    "split": "calibration",
+    "base_sha": "cbce031327be4f1b4b5fd041ff4dcaa8efa2ce53",
+    "head_sha": "ef439eb779c1eba7cbdeeeb302b11e1e061b4b7d",
+    "subject": "Prevent Response self-reference in redirect history (#7328)",
+    "changed_src_files": [
+      "src/requests/sessions.py"
+    ],
+    "changed_test_files": [
+      "tests/test_requests.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "requests.sessions.SessionRedirectMixin.resolve_redirects"
+    ],
+    "negative_guard_modules": [
+      "requests._internal_utils",
+      "requests._types"
+    ]
+  },
+  {
+    "id": "httpx-ae1b9f66",
+    "repo": "httpx",
+    "split": "calibration",
+    "base_sha": "ca097c96f97d8d2a5da09b8ca736c7e78a2467f6",
+    "head_sha": "ae1b9f66238f75ced3ced5e4485408435de10768",
+    "subject": "Expose `FunctionAuth` in `__all__` (#3699)",
+    "changed_src_files": [
+      "httpx/__init__.py",
+      "httpx/_auth.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "httpx.__all__",
+      "httpx._auth.__all__"
+    ],
+    "negative_guard_modules": [
+      "httpx._decoders",
+      "httpx._multipart"
+    ]
+  },
+  {
+    "id": "httpx-336204f0",
+    "repo": "httpx",
+    "split": "calibration",
+    "base_sha": "6c7af967734bafd011164f2a1653abc87905a62b",
+    "head_sha": "336204f0121a9aefdebac5cacd81f912bafe8057",
+    "subject": "Display proxy protocol scheme on error (#3571)",
+    "changed_src_files": [
+      "httpx/_transports/default.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "httpx._transports.default.AsyncHTTPTransport.__init__"
+    ],
+    "negative_guard_modules": [
+      "httpx._status_codes",
+      "httpx._transports.base"
+    ]
+  },
+  {
+    "id": "httpx-4189b7f0",
+    "repo": "httpx",
+    "split": "calibration",
+    "base_sha": "e70d0b08c929e5140e38aa92a419de0c6d494148",
+    "head_sha": "4189b7f051c6c51ce74c3bee1a5f269f9c50c6b2",
+    "subject": "fix typo (#3519)",
+    "changed_src_files": [
+      "httpx/_client.py",
+      "httpx/_models.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "httpx._client.AsyncClient._send_single_request",
+      "httpx._models.Response.aclose",
+      "httpx._models.Response.aiter_raw",
+      "httpx._models.Response.close"
+    ],
+    "negative_guard_modules": [
+      "httpx._content",
+      "httpx._decoders"
+    ]
+  },
+  {
+    "id": "httpx-89599a95",
+    "repo": "httpx",
+    "split": "calibration",
+    "base_sha": "8ecb86f0d74ffc52d4663214fae9526bee89358d",
+    "head_sha": "89599a9541af14bcf906fc4ed58ccbdf403802ba",
+    "subject": "Fix `verify=False`, `cert=...` case. (#3442)",
+    "changed_src_files": [
+      "httpx/_config.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "httpx._config.create_ssl_context"
+    ],
+    "negative_guard_modules": [
+      "httpx._auth",
+      "httpx._content"
+    ]
+  },
+  {
+    "id": "httpx-15e21e9e",
+    "repo": "httpx",
+    "split": "held_out",
+    "base_sha": "80960fa31918d7663c3f4c3ad61661cf0e80628f",
+    "head_sha": "15e21e9ea3cad4f06e22a7e704aabefdf43d2e29",
+    "subject": "Updating deprecated docstring Client() class (#3426)",
+    "changed_src_files": [
+      "httpx/_client.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": false,
+    "changed_symbols": [],
+    "negative_guard_modules": [
+      "httpx._config",
+      "httpx._content"
+    ]
+  },
+  {
+    "id": "httpx-ce7e14da",
+    "repo": "httpx",
+    "split": "held_out",
+    "base_sha": "47f4a96ffaaaa07dca1614409549b5d7a6e7af49",
+    "head_sha": "ce7e14da27abba6574be9b3ea7cd5990556a9343",
+    "subject": "Error on verify as str. (#3418)",
+    "changed_src_files": [
+      "httpx/_config.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "httpx._config.create_ssl_context"
+    ],
+    "negative_guard_modules": [
+      "httpx._auth",
+      "httpx._content"
+    ]
+  },
+  {
+    "id": "httpx-47f4a96f",
+    "repo": "httpx",
+    "split": "held_out",
+    "base_sha": "189fc4bcbe5f314128775dec66a616ac9a31ad48",
+    "head_sha": "47f4a96ffaaaa07dca1614409549b5d7a6e7af49",
+    "subject": "Handle empty zstd responses (#3412)",
+    "changed_src_files": [
+      "httpx/__version__.py",
+      "httpx/_decoders.py"
+    ],
+    "changed_test_files": [
+      "tests/test_decoders.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "httpx.__version__.__version__",
+      "httpx._decoders.ZStandardDecoder.__init__",
+      "httpx._decoders.ZStandardDecoder.decode",
+      "httpx._decoders.ZStandardDecoder.flush"
+    ],
+    "negative_guard_modules": [
+      "httpx._api",
+      "httpx._status_codes"
+    ]
+  },
+  {
+    "id": "httpx-7b19cd5f",
+    "repo": "httpx",
+    "split": "held_out",
+    "base_sha": "b47d94c90445921dc74f42c8390a474892c3f097",
+    "head_sha": "7b19cd5f4b749064c6452892a5e58a3758da1d1b",
+    "subject": "Move utility functions from _utils.py to _client.py (#3389)",
+    "changed_src_files": [
+      "httpx/_client.py",
+      "httpx/_utils.py"
+    ],
+    "changed_test_files": [
+      "tests/client/test_headers.py",
+      "tests/test_utils.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "httpx._client.BaseClient._redirect_headers",
+      "httpx._client._is_https_redirect",
+      "httpx._client._port_or_default",
+      "httpx._client._same_origin",
+      "httpx._utils.is_https_redirect",
+      "httpx._utils.port_or_default",
+      "httpx._utils.same_origin"
+    ],
+    "negative_guard_modules": [
+      "httpx._config",
+      "httpx._decoders"
+    ]
+  },
+  {
+    "id": "httpx-5dda2aa3",
+    "repo": "httpx",
+    "split": "held_out",
+    "base_sha": "544038155382473ce87b17ef2238c96e48dee700",
+    "head_sha": "5dda2aa30692e8529555f57efa7bcd203a7d5ac1",
+    "subject": "Just use default `safe=...` characters for `urlescape` (#3376)",
+    "changed_src_files": [
+      "httpx/_urls.py"
+    ],
+    "changed_test_files": [
+      "tests/models/test_url.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "httpx._urls.QueryParams.__str__",
+      "httpx._urls.URLENCODE_SAFE"
+    ],
+    "negative_guard_modules": [
+      "httpx._auth",
+      "httpx._content"
+    ]
+  },
+  {
+    "id": "httpx-37593c19",
+    "repo": "httpx",
+    "split": "held_out",
+    "base_sha": "88a81c5d31a4a8b4bd0a860dedd3bb12dc09ff86",
+    "head_sha": "37593c1952f4972040f6163da67e3777fd3d2e94",
+    "subject": "Fast path returns for normalize_path cases (#3189)",
+    "changed_src_files": [
+      "httpx/_urlparse.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "httpx._urlparse.normalize_path"
+    ],
+    "negative_guard_modules": [
+      "httpx._api",
+      "httpx._auth"
+    ]
+  },
+  {
+    "id": "flask-bfc8f983",
+    "repo": "flask",
+    "split": "held_out",
+    "base_sha": "d04a0c15a83c78186cf31dc5d226b3110321b9e5",
+    "head_sha": "bfc8f983871dcadf0492578d9ab72d951b34c19c",
+    "subject": "add `versionchanged` for ctx signature change",
+    "changed_src_files": [
+      "src/flask/app.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "flask.app.Flask.__init_subclass__"
+    ],
+    "negative_guard_modules": [
+      "flask.__main__"
+    ]
+  },
+  {
+    "id": "flask-f2ef7a55",
+    "repo": "flask",
+    "split": "held_out",
+    "base_sha": "d086db856be187255b8ec61ef409357393020f32",
+    "head_sha": "f2ef7a553e800989f5e7c4ed4487dfd011c6dd40",
+    "subject": "werkzeug 3.2 compat",
+    "changed_src_files": [
+      "src/flask/app.py",
+      "src/flask/wrappers.py"
+    ],
+    "changed_test_files": [
+      "tests/test_basic.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "flask.app.Flask.create_url_adapter",
+      "flask.wrappers.Response"
+    ],
+    "negative_guard_modules": [
+      "flask.__main__"
+    ]
+  },
+  {
+    "id": "flask-329c32b9",
+    "repo": "flask",
+    "split": "held_out",
+    "base_sha": "41cb747cd5a9b43da43bf809ad974722542603db",
+    "head_sha": "329c32b916938d33fec41f40eb7ed854bf0b3e2b",
+    "subject": "fix dev",
+    "changed_src_files": [
+      "src/flask/app.py"
+    ],
+    "changed_test_files": [
+      "tests/test_testing.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "flask.app.Flask"
+    ],
+    "negative_guard_modules": [
+      "flask.__main__"
+    ]
+  },
+  {
+    "id": "flask-d73fa1cd",
+    "repo": "flask",
+    "split": "held_out",
+    "base_sha": "d318b683471101618febed18996405ad26462110",
+    "head_sha": "d73fa1cdcbd8b1465c151db8924ba58b1dd14e35",
+    "subject": "fix docs ref",
+    "changed_src_files": [
+      "src/flask/app.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": false,
+    "changed_symbols": [],
+    "negative_guard_modules": [
+      "flask.__main__"
+    ]
+  },
+  {
+    "id": "flask-d318b683",
+    "repo": "flask",
+    "split": "held_out",
+    "base_sha": "2a8a38b051fc248865730bf3511bf2e2ea325e81",
+    "head_sha": "d318b683471101618febed18996405ad26462110",
+    "subject": "explain seek",
+    "changed_src_files": [
+      "src/flask/helpers.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": false,
+    "changed_symbols": [],
+    "negative_guard_modules": [
+      "flask.__main__",
+      "flask.config"
+    ]
+  },
+  {
+    "id": "flask-2a8a38b0",
+    "repo": "flask",
+    "split": "held_out",
+    "base_sha": "d8eaaba824655046958d1a97f11780de460c3271",
+    "head_sha": "2a8a38b051fc248865730bf3511bf2e2ea325e81",
+    "subject": "support query in methodview",
+    "changed_src_files": [
+      "src/flask/views.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "flask.views.http_method_funcs"
+    ],
+    "negative_guard_modules": [
+      "flask.__main__",
+      "flask.blueprints"
+    ]
+  },
+  {
+    "id": "flask-89992954",
+    "repo": "flask",
+    "split": "held_out",
+    "base_sha": "3596b1ab61cea85edb8970e83ff61daa073facf8",
+    "head_sha": "89992954ec71b594b1b911f98977cdc8ad46a057",
+    "subject": "add app.query route decorator",
+    "changed_src_files": [
+      "src/flask/sansio/scaffold.py"
+    ],
+    "changed_test_files": [
+      "tests/test_basic.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "flask.sansio.scaffold.Scaffold.query"
+    ],
+    "negative_guard_modules": [
+      "flask.__main__",
+      "flask.cli"
+    ]
+  },
+  {
+    "id": "flask-7203feab",
+    "repo": "flask",
+    "split": "held_out",
+    "base_sha": "de8429ffda8cfb54db175529e2bae72a24e1fa7e",
+    "head_sha": "7203feabf723edae0286ae5dc64fec8ac4c91735",
+    "subject": "Fix IPv6 server name parsing",
+    "changed_src_files": [
+      "src/flask/app.py"
+    ],
+    "changed_test_files": [
+      "tests/test_basic.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "flask.app.Flask.run"
+    ],
+    "negative_guard_modules": [
+      "flask.__main__"
+    ]
+  },
+  {
+    "id": "flask-de8429ff",
+    "repo": "flask",
+    "split": "held_out",
+    "base_sha": "514fc6b3e8402e4c646d5284e97a4f0ab50a7c4b",
+    "head_sha": "de8429ffda8cfb54db175529e2bae72a24e1fa7e",
+    "subject": "Fix IPv6 session transactions",
+    "changed_src_files": [
+      "src/flask/testing.py"
+    ],
+    "changed_test_files": [
+      "tests/test_testing.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "flask.testing.FlaskClient.session_transaction"
+    ],
+    "negative_guard_modules": [
+      "flask.__main__",
+      "flask.blueprints"
+    ]
+  },
+  {
+    "id": "flask-81798b40",
+    "repo": "flask",
+    "split": "held_out",
+    "base_sha": "30d1c5d6fcbd62d9e902209d7a207f7510e9f5dc",
+    "head_sha": "81798b406f97ffe4795d2c9fc18db7db744a96dc",
+    "subject": "fix typos",
+    "changed_src_files": [
+      "src/flask/app.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": false,
+    "changed_symbols": [],
+    "negative_guard_modules": [
+      "flask.__main__"
+    ]
+  },
+  {
+    "id": "flask-06ea505c",
+    "repo": "flask",
+    "split": "held_out",
+    "base_sha": "2ac89889f4cc330eabd50f295dcef02828522c69",
+    "head_sha": "06ea505ce2b2042af26e96d35ebf159af7c0869d",
+    "subject": "separate copy per call",
+    "changed_src_files": [
+      "src/flask/ctx.py"
+    ],
+    "changed_test_files": [
+      "tests/test_reqctx.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "flask.ctx.copy_current_request_context.wrapper"
+    ],
+    "negative_guard_modules": [
+      "flask.__main__",
+      "flask.config"
+    ]
+  },
+  {
+    "id": "flask-fbb6f0bc",
+    "repo": "flask",
+    "split": "held_out",
+    "base_sha": "7b0088693ece1bd3a9238a6fdf56ed8df7a4d43b",
+    "head_sha": "fbb6f0bc4c60a0bada0e03c3480d0ccf30a3c1df",
+    "subject": "all teardown callbacks are called despite errors",
+    "changed_src_files": [
+      "src/flask/app.py",
+      "src/flask/ctx.py",
+      "src/flask/helpers.py"
+    ],
+    "changed_test_files": [
+      "tests/test_appctx.py",
+      "tests/test_basic.py",
+      "tests/test_blueprints.py",
+      "tests/test_helpers.py",
+      "tests/test_testing.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "flask.app.Flask.do_teardown_appcontext",
+      "flask.app.Flask.do_teardown_request",
+      "flask.ctx.AppContext.pop",
+      "flask.helpers._CollectErrors.__enter__",
+      "flask.helpers._CollectErrors.__exit__",
+      "flask.helpers._CollectErrors.__init__",
+      "flask.helpers._CollectErrors.raise_any"
+    ],
+    "negative_guard_modules": [
+      "flask.__main__"
+    ]
+  },
+  {
+    "id": "fastapi-b0a616d9",
+    "repo": "fastapi",
+    "split": "held_out",
+    "base_sha": "821d37eec1b8ef4cd00d8fac73ecdb54aa94c847",
+    "head_sha": "b0a616d9fa301a50bf5809c64f97e5f2d6ae941d",
+    "subject": "\u2728 Add configurable form parsing limits (#16784)",
+    "changed_src_files": [
+      "fastapi/_form_limits.py",
+      "fastapi/applications.py",
+      "fastapi/routing.py"
+    ],
+    "changed_test_files": [
+      "tests/test_form_limits.py",
+      "tests/test_request_body_limits.py",
+      "tests/test_tutorial/test_request_body_limits.py",
+      "tests/test_tutorial/test_request_body_limits/__init__.py",
+      "tests/test_tutorial/test_request_body_limits/test_tutorial001.py",
+      "tests/test_tutorial/test_request_body_limits/test_tutorial002.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "fastapi._form_limits._FormLimits",
+      "fastapi._form_limits._form_limits_adapter",
+      "fastapi._form_limits._validate_form_limits",
+      "fastapi.applications.FastAPI.__init__",
+      "fastapi.applications.FastAPI.add_api_route",
+      "fastapi.applications.FastAPI.api_route.decorator",
+      "fastapi.applications.FastAPI.delete",
+      "fastapi.applications.FastAPI.get",
+      "fastapi.applications.FastAPI.head",
+      "fastapi.applications.FastAPI.include_router",
+      "fastapi.applications.FastAPI.options",
+      "fastapi.applications.FastAPI.patch",
+      "fastapi.applications.FastAPI.post",
+      "fastapi.applications.FastAPI.put",
+      "fastapi.applications.FastAPI.trace",
+      "fastapi.routing.APIRoute.__init__",
+      "fastapi.routing.APIRoute.get_route_handler",
+      "fastapi.routing.APIRouter.__init__",
+      "fastapi.routing.APIRouter.add_api_route",
+      "fastapi.routing.APIRouter.api_route.decorator",
+      "fastapi.routing.APIRouter.app",
+      "fastapi.routing.APIRouter.delete",
+      "fastapi.routing.APIRouter.get",
+      "fastapi.routing.APIRouter.head",
+      "fastapi.routing.APIRouter.include_router",
+      "fastapi.routing.APIRouter.options",
+      "fastapi.routing.APIRouter.patch",
+      "fastapi.routing.APIRouter.post",
+      "fastapi.routing.APIRouter.put",
+      "fastapi.routing.APIRouter.trace",
+      "fastapi.routing._FASTAPI_FORM_LIMITS_KEY",
+      "fastapi.routing._IncludedRouter._handle_selected",
+      "fastapi.routing._IncludedRouter.handle",
+      "fastapi.routing._RouterIncludeContext.combine",
+      "fastapi.routing._RouterIncludeContext.for_include",
+      "fastapi.routing._apply_router_form_limits",
+      "fastapi.routing._resolve_form_limits",
+      "fastapi.routing._update_scope",
+      "fastapi.routing.get_request_handler.app"
+    ],
+    "negative_guard_modules": [
+      "fastapi.__main__",
+      "fastapi.cli"
+    ]
+  },
+  {
+    "id": "fastapi-55ee14be",
+    "repo": "fastapi",
+    "split": "held_out",
+    "base_sha": "b2831196bfee3eb9ce303a3c6440f2a104832954",
+    "head_sha": "55ee14be5e915409a2150366a64f8b26c9ae7c83",
+    "subject": "\u2728 Add configurable request body size limits (#16781)",
+    "changed_src_files": [
+      "fastapi/_body_limit.py",
+      "fastapi/applications.py",
+      "fastapi/routing.py"
+    ],
+    "changed_test_files": [
+      "tests/test_request_body_limits.py",
+      "tests/test_tutorial/test_request_body_limits.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "fastapi._body_limit.AppBodyLimitMiddleware.__call__.send_response",
+      "fastapi._body_limit.AppBodyLimitMiddleware.__init__",
+      "fastapi._body_limit._BodyLimitExceptionMiddleware.__call__",
+      "fastapi._body_limit._BodyLimitExceptionMiddleware.__init__",
+      "fastapi._body_limit._body_limit_errors",
+      "fastapi._body_limit._response_sent",
+      "fastapi._body_limit.get_body_limit_error",
+      "fastapi._body_limit.get_body_size_limit",
+      "fastapi._body_limit.validate_max_body_size",
+      "fastapi._body_limit.wrap_app_with_body_limit",
+      "fastapi.applications.FastAPI.__init__",
+      "fastapi.applications.FastAPI.add_api_route",
+      "fastapi.applications.FastAPI.api_route.decorator",
+      "fastapi.applications.FastAPI.build_middleware_stack",
+      "fastapi.applications.FastAPI.delete",
+      "fastapi.applications.FastAPI.get",
+      "fastapi.applications.FastAPI.head",
+      "fastapi.applications.FastAPI.include_router",
+      "fastapi.applications.FastAPI.options",
+      "fastapi.applications.FastAPI.patch",
+      "fastapi.applications.FastAPI.post",
+      "fastapi.applications.FastAPI.put",
+      "fastapi.applications.FastAPI.trace",
+      "fastapi.routing.APIRoute.__init__",
+      "fastapi.routing.APIRouter.__init__",
+      "fastapi.routing.APIRouter.add_api_route",
+      "fastapi.routing.APIRouter.api_route.decorator",
+      "fastapi.routing.APIRouter.app",
+      "fastapi.routing.APIRouter.delete",
+      "fastapi.routing.APIRouter.get",
+      "fastapi.routing.APIRouter.head",
+      "fastapi.routing.APIRouter.include_router",
+      "fastapi.routing.APIRouter.options",
+      "fastapi.routing.APIRouter.patch",
+      "fastapi.routing.APIRouter.post",
+      "fastapi.routing.APIRouter.put",
+      "fastapi.routing.APIRouter.trace",
+      "fastapi.routing._APIRouteLike",
+      "fastapi.routing._EffectiveRouteContext.from_api_route",
+      "fastapi.routing._IncludedRouter._handle_selected",
+      "fastapi.routing._IncludedRouter.effective_low_priority_routes",
+      "fastapi.routing._RouterIncludeContext.combine",
+      "fastapi.routing._RouterIncludeContext.for_include",
+      "fastapi.routing._populate_api_route_state",
+      "fastapi.routing.get_request_handler.app"
+    ],
+    "negative_guard_modules": [
+      "fastapi.__main__",
+      "fastapi._compat.shared"
+    ]
+  },
+  {
+    "id": "fastapi-2d64371a",
+    "repo": "fastapi",
+    "split": "held_out",
+    "base_sha": "a1b3be01aadc61c67edc09eed4f6cc1fcc3d3b8f",
+    "head_sha": "2d64371a2b1a57dc70bcb52b720a313de900b243",
+    "subject": "\u267b\ufe0f Refactor query, header, and form parameter extraction (#16779)",
+    "changed_src_files": [
+      "fastapi/dependencies/utils.py"
+    ],
+    "changed_test_files": [
+      "tests/test_parameter_extraction.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "fastapi.dependencies.utils._extract_form_items",
+      "fastapi.dependencies.utils._get_multidict_extras",
+      "fastapi.dependencies.utils._request_param_model_to_args",
+      "fastapi.dependencies.utils.request_body_to_args"
+    ],
+    "negative_guard_modules": [
+      "fastapi.__main__",
+      "fastapi._body_limit"
+    ]
+  },
+  {
+    "id": "fastapi-a1a05b75",
+    "repo": "fastapi",
+    "split": "held_out",
+    "base_sha": "913c68062c8990ea2c00d856d81b7e2383485155",
+    "head_sha": "a1a05b75d3e60f6ced5f3bb067232ebc6b47e201",
+    "subject": "\ud83d\udc1b Fix OpenAPI for response model with nested computed field (#14490)",
+    "changed_src_files": [
+      "fastapi/_compat/v2.py"
+    ],
+    "changed_test_files": [
+      "tests/test_computed_fields.py",
+      "tests/test_openapi_separate_input_output_schemas.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "fastapi._compat.v2._annotation_has_computed_fields",
+      "fastapi._compat.v2._has_computed_fields",
+      "fastapi._compat.v2.get_schema_from_model_field"
+    ],
+    "negative_guard_modules": [
+      "fastapi.__main__",
+      "fastapi._body_limit"
+    ]
+  },
+  {
+    "id": "fastapi-fc07dde8",
+    "repo": "fastapi",
+    "split": "held_out",
+    "base_sha": "5758a9c8347d911444dca97a55b708cc4a8de4f8",
+    "head_sha": "fc07dde8803e36431be12224c12940ee9fb489b3",
+    "subject": "\u2728 Add dependency concurrency limits with `Depends(max_concurrency=...)` (#16746)",
+    "changed_src_files": [
+      "fastapi/concurrency.py",
+      "fastapi/dependencies/models.py",
+      "fastapi/dependencies/utils.py",
+      "fastapi/param_functions.py",
+      "fastapi/params.py"
+    ],
+    "changed_test_files": [
+      "tests/test_dependency_concurrency.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "fastapi.concurrency._DependencyConcurrency.__init__",
+      "fastapi.concurrency._DependencyConcurrency.get_semaphore",
+      "fastapi.concurrency._contextmanager_with_concurrency_limit",
+      "fastapi.concurrency._dependency_semaphores",
+      "fastapi.dependencies.models.Dependant",
+      "fastapi.dependencies.utils._solve_generator",
+      "fastapi.dependencies.utils.get_dependant",
+      "fastapi.dependencies.utils.get_parameterless_sub_dependant",
+      "fastapi.dependencies.utils.solve_dependencies",
+      "fastapi.param_functions.Depends",
+      "fastapi.params.Depends.__post_init__"
+    ],
+    "negative_guard_modules": [
+      "fastapi.__main__",
+      "fastapi._form_limits"
+    ]
+  },
+  {
+    "id": "fastapi-5f4f9c19",
+    "repo": "fastapi",
+    "split": "held_out",
+    "base_sha": "7030191986461b9e5192d29489a05f15f7f79707",
+    "head_sha": "5f4f9c197654e22c39456bd9c3928069d54c0c41",
+    "subject": "\ud83d\udc1b Fix async yield dependency cleanup on cancellation (#16739)",
+    "changed_src_files": [
+      "fastapi/concurrency.py",
+      "fastapi/dependencies/utils.py"
+    ],
+    "changed_test_files": [
+      "tests/test_async_dependency_cleanup.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "fastapi.concurrency._asynccontextmanager_with_shielded_exit",
+      "fastapi.dependencies.utils._solve_generator",
+      "fastapi.dependencies.utils.solve_dependencies"
+    ],
+    "negative_guard_modules": [
+      "fastapi.__main__",
+      "fastapi._body_limit"
+    ]
+  },
+  {
+    "id": "fastapi-eb2f4926",
+    "repo": "fastapi",
+    "split": "held_out",
+    "base_sha": "e1144f6954eb8dd8c306f8dd2f5f0a14bbeb2cfd",
+    "head_sha": "eb2f4926de7c9f79f5d2f8a7823742737ca2a978",
+    "subject": "\ud83d\udc1b Fix synchronous dependency cleanup on cancellation (#16734)",
+    "changed_src_files": [
+      "fastapi/concurrency.py"
+    ],
+    "changed_test_files": [
+      "tests/test_concurrency.py"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "fastapi.concurrency.contextmanager_in_threadpool"
+    ],
+    "negative_guard_modules": [
+      "fastapi.__main__",
+      "fastapi._body_limit"
+    ]
+  },
+  {
+    "id": "fastapi-60acfa1b",
+    "repo": "fastapi",
+    "split": "held_out",
+    "base_sha": "ba5d72bae32807f0af203c45cff695f80fd0f26c",
+    "head_sha": "60acfa1b73dab918aeec21ca49815c42dbf53bc7",
+    "subject": "\u2b06\ufe0f Update locked Pydantic to 2.14.3 (#16728)",
+    "changed_src_files": [
+      "fastapi/_compat/shared.py",
+      "fastapi/_compat/v2.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "fastapi._compat.shared._annotation_is_complex",
+      "fastapi._compat.shared._annotation_is_sequence",
+      "fastapi._compat.shared.field_annotation_is_complex",
+      "fastapi._compat.shared.field_annotation_is_scalar_sequence",
+      "fastapi._compat.shared.field_annotation_is_sequence",
+      "fastapi._compat.v2.ModelField.__post_init__"
+    ],
+    "negative_guard_modules": [
+      "fastapi.__main__",
+      "fastapi._body_limit"
+    ]
+  },
+  {
+    "id": "fastapi-3c6036d5",
+    "repo": "fastapi",
+    "split": "held_out",
+    "base_sha": "d004cad7e162a76af6e93874dd5bf19e0953c941",
+    "head_sha": "3c6036d57fc97575403c0cd99c030c49c8fdf18f",
+    "subject": "\ud83d\udc1b Preserve snippet variants when cleaning up docs sources (#16722)",
+    "changed_src_files": [
+      "scripts/docs.py",
+      "scripts/tests/test_remove_unused_docs_src.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "scripts.docs.remove_unused_docs_src.variant_key",
+      "scripts.tests.test_remove_unused_docs_src.create_files",
+      "scripts.tests.test_remove_unused_docs_src.include_file",
+      "scripts.tests.test_remove_unused_docs_src.test_keep_entire_variant_packages",
+      "scripts.tests.test_remove_unused_docs_src.test_keep_file_variants"
+    ],
+    "negative_guard_modules": [
+      "fastapi.__main__",
+      "fastapi._body_limit"
+    ]
+  },
+  {
+    "id": "fastapi-e059ace8",
+    "repo": "fastapi",
+    "split": "held_out",
+    "base_sha": "534961812bef29ad80d2f7c399e52c688e8a0d57",
+    "head_sha": "e059ace8994aef7b8e90d7d0091acaf6ffc1d7bc",
+    "subject": "\ud83d\udd25 Remove obsolete docs snippet commands (#16724)",
+    "changed_src_files": [
+      "scripts/docs.py"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [
+      "scripts.docs.copy_py39_to_py310",
+      "scripts.docs.generate_docs_src_versions",
+      "scripts.docs.generate_docs_src_versions_for_file",
+      "scripts.docs.update_docs_includes_py39_to_py310"
+    ],
+    "negative_guard_modules": [
+      "fastapi.__main__",
+      "fastapi._body_limit"
+    ]
+  }
+]

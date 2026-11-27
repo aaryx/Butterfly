@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "note": "Local shallow clones in .eval-corpus/ (read-only, never executed)",
+  "repositories": {
+    "requests": {
+      "url": "https://github.com/psf/requests",
+      "license": "Apache-2.0",
+      "pinned_head_sha": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
+      "split": "calibration",
+      "python_file_count": 37
+    },
+    "click": {
+      "url": "https://github.com/pallets/click",
+      "license": "BSD-3-Clause",
+      "pinned_head_sha": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+      "split": "calibration",
+      "python_file_count": 91
+    },
+    "httpx": {
+      "url": "https://github.com/encode/httpx",
+      "license": "BSD-3-Clause",
+      "pinned_head_sha": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "split": "mixed",
+      "python_file_count": 60
+    },
+    "flask": {
+      "url": "https://github.com/pallets/flask",
+      "license": "BSD-3-Clause",
+      "pinned_head_sha": "49943b5a94413a530761350f04e896f76e8d620e",
+      "split": "held_out",
+      "python_file_count": 83
+    },
+    "fastapi": {
+      "url": "https://github.com/fastapi/fastapi",
+      "license": "MIT",
+      "pinned_head_sha": "05e6df7e906c3decba377c37548019973f40bf15",
+      "split": "held_out",
+      "python_file_count": 1233
+    }
+  }
+}
