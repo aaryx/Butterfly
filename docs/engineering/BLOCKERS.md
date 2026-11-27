@@ -13,7 +13,7 @@ A blocker is not a failure; claiming a blocked gate passed would be.
 | B-06 | **CI runners never executed** | Linux/macOS verification and the cross-platform GitHub Actions matrix remain `NOT_EXECUTED`; only Windows 11 executed locally | a Git remote + CI runner access (push not authorised) |
 | B-07 | **External public open-source GitHub repositories** | cloning `flask`/`click`/`requests`/`httpx`/`fastapi` is `BLOCKED` on network download authorization; empirical evaluation ran over an independently AST-labeled 247-call-site + 32-scenario local & self-hosting corpus | authorization to clone public repositories offline/online |
 | B-08 | **No network in analysis** (by design) | SCIP import, advisory databases and remote baselines are unavailable at runtime | an explicitly authorised extension |
-| B-09 | **`setuptools` / `build` absent offline** | `pip install --no-build-isolation --no-deps -e .` fails (`BackendUnavailable: Cannot import 'setuptools.build_meta'`); editable install and wheel build remain `BLOCKED` | `pip install setuptools build` inside authorized `.venv` |
+| B-09 | **`setuptools` / `build` absent offline** — **RESOLVED locally** | verified `python -m build --no-isolation`, `twine check dist/*`, editable install, clean venv wheel install & uninstall/reinstall, and outside-checkout `butterfly` execution via `.venv` + `tests/test_packaging.py` | resolved |
 
 ## Blocked-but-not-fatal
 
