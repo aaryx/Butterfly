@@ -15,7 +15,7 @@ test that now guards it. `OPEN` items are known and disclosed; they are not
 | DEF-0004 | high | discovery | exclude rules matched path prefixes, silently excluding siblings (`app/services_extra` excluded by `app/services`) | prefix `startswith` instead of component comparison | `test_store.test_cache_clear_is_scoped`, `test_security.PathContainmentTests` | FIXED |
 | DEF-0005 | medium | contracts | the same endpoint declared twice became two nodes, so contract impact missed one consumer | endpoint identity included the source path | `test_contracts.test_endpoint_removed_is_breaking` | FIXED |
 | DEF-0006 | medium | contracts | `INSERT` column order was not preserved, mis-attributing writes | columns stored in a set | `test_contracts.test_insert_writes_and_lists_columns` | FIXED |
-| DEF-0007 | low (precision) | impact | module/file entities reported as affected consequences | they are reachable through real import/declaration edges | none yet (see mitigation) | OPEN |
+| DEF-0007 | low (precision) | impact | module/file container entities interleaved with callable findings in headline list | equal severity/sort rank with callables | `test_impact.test_container_findings_deprioritized_without_losing_evidence` + ADR `0006` (containers downgraded to `INFO` unless removed & sorted last while preserving evidence) | FIXED |
 | DEF-0008 | high (usability) | policy | on a repository with any dynamic construct, `--strict` exits 4 for every change, including comment-only ones | blocking limitations were repository-wide, not change-scoped | `test_uncertainty_scope.py` (Cases A–F); `--scope change` evaluates change-relevant limitations while keeping global `status=PARTIAL` | FIXED (scoped mode) |
 | DEF-0009 | medium | store | `cache clear` guard could be bypassed by a crafted path | guard relied on prefix comparison | `test_store.test_clear_refuses_outside_path` | FIXED |
 | DEF-0010 | low | cli | `cache status` created the cache file it was reporting on | handler constructed the cache to read status | `test_cli.CacheCommands.test_cache_lifecycle` | FIXED |
@@ -40,28 +40,20 @@ test that now guards it. `OPEN` items are known and disclosed; they are not
 | DEF-0031 | high | cross-language | OpenAPI diffs under `.butterfly/services.json` produced unscoped `entity_removed` instead of `contract_changed` on `svc::METHOD /path` | `contract_changes()` ignored service boundary prefix and `services` was omitted in `index_repository` / `simulate_*` | `test_polyglot_lab.test_cross_language_signature_auth_sql_openapi_and_slice` | FIXED |
 | DEF-0032 | medium | ts-adapter | exported `test*` functions in `.test.ts` files stayed `kind="function"`, omitting them from `butterfly tests` selection | `tsadapter` only tagged callback `test(...)` calls, not `is_test_file` `test*` function decls | `test_polyglot_lab.test_cross_language_signature_auth_sql_openapi_and_slice` | FIXED |
 | DEF-0033 | high | behavior | hostile deeply nested Python expressions (`(` * 220) triggered uncaught `MemoryError` from `ast.parse` during fuzzing (`iter=275`) | `classify_python_behavior` only caught `SyntaxError`, not `(RecursionError, MemoryError, ValueError)` | `test_behavioral_and_contracts.test_hostile_deep_python_and_ts_text_slice_classifier` + `benchmarks/fuzz.py` | FIXED |
+| DEF-0034 | high | packaging / ts-adapter | wheel-installed CLI outside checkout failed to load `typescript` inside `_ts_extractor.cjs` even when `BUTTERFLY_TS_BACKEND` was configured | `_ts_extractor.cjs` `loadTs()` only checked relative `..` / local `node_modules` and `tsadapter.py` did not forward `BUTTERFLY_TS_PACKAGE_DIR` | `test_packaging.test_wheel_build_and_isolated_outside_checkout_execution` (`backend doctor typescript` + outside-checkout TS analysis) | FIXED |
+| DEF-0035 | high | ts-adapter | TypeScript/JS files binding local identifiers named `constructor`, `toString`, or `valueOf` crashed `_ts_extractor.cjs` (`assignments[name].push is not a function`) discovered on `colinhacks/zod` | plain `{}` object lookup in `collectScopeBindings` collided with `Object.prototype` properties | `test_typescript.test_prototype_key_identifiers_do_not_crash_ts_extractor` (`Object.create(null)` + `hasOwnProperty`) | FIXED |
+| DEF-0036 | high | ts-adapter / store | `_extract_ts_js()` bypassed `FactCache`, forcing full Node subprocess re-extraction of every unchanged TS/JS file on cached or multi-commit runs | `_Builder._extract_ts_js` did not consult `fact_provider.cache`, whereas `_extract_python` cached per-file facts | `test_typescript.test_cross_file_ts_impact_and_test_selection` (verifies cache population, identical cached output, and file-tree digest invalidation) | FIXED |
 
-## Open items
+## Resolved infrastructure items (formerly OPEN)
 
-### DEF-0007 — module-level consequences (precision)
-Affected: `impact.py`. A module or file node can be reached through an import or a
-declaration edge and is then reported like any other consequence. The path is real,
-so this is not a false positive, but it dilutes the headline list.
-Mitigation options: filter container kinds from the headline (keep in the
-explanation), or downgrade their severity to `info`. Not implemented because it
-needs a product decision about what a "module is affected" means.
+### DEF-0007 — module-level consequences (resolved per ADR 0006)
+Container kinds (`NodeKind.MODULE`, `NodeKind.REPOSITORY`) now receive `Severity.INFO` unless removed directly and sort strictly behind concrete callable/contract/schema/workflow findings while preserving all `IMPORTS` provenance.
 
-### DEF-0017 — `util.py` statement coverage measured as 0%
-Affected: `benchmarks/coverage.py`. The harness reports 0% for `util.py` and
-`__main__.py` even though their functions are exercised; `trace` does not attribute
-module-level code of already-imported modules, and `__main__` runs in a subprocess.
-Reported as measured rather than adjusted; the overall figure is therefore a
-lower bound.
+### DEF-0017 — stdlib trace measurement & branch coverage (`coverage 7.17.5`)
+`benchmarks/coverage.py` reloads `butterfly` inside `trace` so `__init__.py` top-levels are attributed, while `.venv` dev-only `coverage --branch` provides true statement + branch measurement across all modules (`__main__.py` stays omitted as subprocess wrapper).
 
-### DEF-0018 — GitHub Actions are tag-pinned, not SHA-pinned
-Affected: `.github/workflows/*.yml`. SHA pinning is the recommended hardening;
-tags are used here with an explicit comment and a tracked item. A compromised tag
-would affect CI only (read-only permissions, no secrets).
+### DEF-0018 — GitHub Actions SHA pinning
+All `uses:` references in `.github/workflows/ci.yml` and `.github/workflows/butterfly-pr.yml` are now pinned to verified 40-character commit SHAs (`actions/checkout@11d5960a326750d5838078e36cf38b85af677262`, `actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065`, `actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02`).
 
 ## How defects are recorded
 

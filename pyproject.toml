@@ -54,3 +54,12 @@ target-version = "py311"
 
 [tool.black]
 line-length = 100
+
+[tool.coverage.run]
+branch = true
+source = ["butterfly"]
+omit = ["butterfly/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false

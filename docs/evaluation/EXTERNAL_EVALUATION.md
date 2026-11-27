@@ -71,5 +71,6 @@ Evaluated across `base_sha..head_sha` using `engine.analyze_repository`:
 Key empirical takeaways:
 1. Transitive consequence propagation finds `4.1x` more affected entities on average (`69.44` vs `16.88` direct-only depth<=1) while maintaining `0` negative-guard false positives across all `52` commits (`104` leaf guard checks) and `100.0%` non-root evidence path attachment.
 2. Static test selection directly matches `31.34%` of touched pytest files because pytest test suites heavily invoke frameworks via fixtures, decorators, and test clients (`runner.invoke`, `client.get`) rather than direct symbol imports; Butterfly's uncertainty engine conservatively triggers `full_suite_required = True` (`100.0%`) whenever blocking dynamic constructs exist, preventing unsafe test skipping.
-3. All measurements were run via `python benchmarks/eval_external.py`.
+3. Forensic root cause of `noop=1/2` (`click-df7fe0b9`): although committed as a documentation/issue-reference cleanup (`expected_semantic_change: false`), `click-df7fe0b9` altered string literals inside `@pytest.mark.parametrize(..., pytest.param(..., id=...))` decorators in `tests/test_termui.py` and `tests/test_options.py`, modifying AST decorator constants (`decorators_changed` / `signature_changed`). Butterfly did not misfire on comments/docstrings (`requests-cd90742e` clean 0 changes); the frozen label is intentionally preserved untouched.
+4. All measurements were run via `python benchmarks/eval_external.py`.
 

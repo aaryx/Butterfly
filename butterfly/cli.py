@@ -180,6 +180,14 @@ def build_parser() -> argparse.ArgumentParser:
     cache_clear = cache_sub.add_parser("clear")
     _add_output_options(cache_clear, ("human", "json"))
 
+    backend = subparsers.add_parser("backend", help="inspect optional language backend availability")
+    backend_sub = backend.add_subparsers(dest="backend_command")
+    backend_doc = backend_sub.add_parser("doctor", help="check optional backend readiness")
+    backend_doc.add_argument("language", nargs="?", default=None, help="optional language name (e.g. typescript)")
+    _add_output_options(backend_doc, ("human", "json"))
+    backend_stat = backend_sub.add_parser("status", help="list registered adapters and backend readiness")
+    _add_output_options(backend_stat, ("human", "json"))
+
     subparsers.add_parser("version", help="print the version")
     return parser
 
@@ -864,6 +872,51 @@ def cmd_version(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_backend(args: argparse.Namespace) -> int:
+    from .adapters import DEFAULT_ADAPTER_REGISTRY
+
+    sub = getattr(args, "backend_command", None) or "status"
+    lang = getattr(args, "language", None)
+    summary = DEFAULT_ADAPTER_REGISTRY.summary()
+    adapters = summary.get("adapters", {})
+    if lang:
+        if lang not in adapters:
+            raise UsageError(
+                f"unknown adapter language {lang!r}",
+                hint="registered: " + ", ".join(sorted(adapters)),
+            )
+        selected = {lang: adapters[lang]}
+    else:
+        selected = adapters
+    payload = {
+        "command": f"backend {sub}",
+        "ir_schema_version": summary.get("ir_schema_version", 1),
+        "adapters": selected,
+        "setup_notes": {
+            "typescript": (
+                "Optional non-executing backend requires Node and npm typescript@4/5 installed under "
+                ".butterfly-backends/ts, ~/.butterfly/backends/ts, or BUTTERFLY_TS_BACKEND."
+            )
+        },
+        "ok": all(v["availability"]["available"] or not v["capability"].get("optional_backend")
+                  for v in selected.values()) if not lang else bool(selected[lang]["availability"]["available"]),
+    }
+    if getattr(args, "format", "human") == "json":
+        _emit(json.dumps(payload, indent=2, sort_keys=True) + "\n", args)
+        return EXIT_OK if payload["ok"] else EXIT_INTERNAL
+    print(f"BUTTERFLY backend {sub}")
+    for name, info in sorted(selected.items()):
+        av = info["availability"]
+        cap = info["capability"]
+        print(
+            f"  {name:<14} {av['status']:<12} version={av.get('backend_version', '') or '-':<10} "
+            f"{sanitize(av.get('reason', ''), 120)}"
+        )
+        if cap.get("optional_backend"):
+            print(f"    limits:      {sanitize('; '.join(cap.get('limitations', [])), 140)}")
+    return EXIT_OK if payload["ok"] else EXIT_INTERNAL
+
+
 def _read_text(path: str) -> str:
     try:
         with open(path, "r", encoding="utf-8-sig") as handle:
@@ -891,6 +944,7 @@ COMMANDS = {
     "check": cmd_check,
     "report": cmd_report,
     "cache": cmd_cache,
+    "backend": cmd_backend,
     "version": cmd_version,
 }
 

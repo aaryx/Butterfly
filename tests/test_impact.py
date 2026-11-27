@@ -245,6 +245,34 @@ class ContractRuleTests(unittest.TestCase):
         report = impact_mod.analyze(old_b.graph, new_b.graph, cs)
         self.assertIn("function:app.on_legacy", {f.affected.id for f in report.findings})
 
+    def test_container_findings_deprioritized_without_losing_evidence(self):
+        from tests.test_resolution import build
+        from butterfly.semdiff import compute_changes
+
+        base = {
+            "a.py": "def helper(x):\n    return x\n",
+            "b.py": "from a import helper\n\ndef caller():\n    return helper(1)\n",
+        }
+        updated = {
+            "a.py": "def helper(x, y=0):\n    return x + y\n",
+            "b.py": base["b.py"],
+        }
+        old_b = build(base)
+        new_b = build(updated)
+        # Ensure module:b imports module:a or function:a.helper directly if recorded
+        cs = compute_changes(old_b.graph, new_b.graph)
+        report = impact_mod.analyze(old_b.graph, new_b.graph, cs)
+        # Verify concrete caller appears before any container module findings and containers are INFO
+        caller_idx = next(
+            (i for i, f in enumerate(report.findings) if f.affected.id == "function:b.caller"), None
+        )
+        self.assertIsNotNone(caller_idx)
+        for i, f in enumerate(report.findings):
+            if f.affected.kind in (NodeKind.MODULE, NodeKind.REPOSITORY):
+                self.assertEqual(f.severity.value, "info")
+                self.assertGreater(i, caller_idx)
+        self.assertIn("container_findings", report.summary)
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

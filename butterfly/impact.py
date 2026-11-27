@@ -618,6 +618,8 @@ def _severity(change: EntityChange, affected: Node, depth: int,
     """
     if affected.kind is NodeKind.TEST:
         return Severity.INFO
+    if affected.kind in (NodeKind.MODULE, NodeKind.REPOSITORY) and change.category != "entity_removed":
+        return Severity.INFO
     critical_categories = {
         "signature_changed",
         "contract_changed",
@@ -679,6 +681,7 @@ def _prioritize(findings: list[Finding]) -> list[Finding]:
     return sorted(
         findings,
         key=lambda f: (
+            1 if f.affected.kind in (NodeKind.MODULE, NodeKind.REPOSITORY) else 0,
             -SEVERITY_RANK.get(f.severity.value, 0),
             f.change.qualname,
             f.depth,
@@ -691,6 +694,7 @@ def _prioritize(findings: list[Finding]) -> list[Finding]:
 def _summary(findings: list[Finding], changes: ChangeSet, truncated: bool) -> dict[str, Any]:
     direct = [f for f in findings if f.depth == 1]
     tests = [f for f in findings if f.affected.kind is NodeKind.TEST]
+    containers = [f for f in findings if f.affected.kind in (NodeKind.MODULE, NodeKind.REPOSITORY)]
     non_test = [f for f in findings if f.affected.kind is not NodeKind.TEST]
     high = [f for f in non_test if f.severity is Severity.HIGH]
     medium = [f for f in non_test if f.severity is Severity.MEDIUM]
@@ -706,6 +710,7 @@ def _summary(findings: list[Finding], changes: ChangeSet, truncated: bool) -> di
         "high_severity": len(high),
         "medium_severity": len(medium),
         "relevant_tests": len(tests),
+        "container_findings": len(containers),
         "affected_workflows": workflows,
         "truncated": truncated,
     }

@@ -21,13 +21,27 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 
+const os = require("os");
+
 function loadTs() {
-  const candidates = [
+  const envPkg = (process.env.BUTTERFLY_TS_PACKAGE_DIR || "").trim();
+  const envRoot = (process.env.BUTTERFLY_TS_BACKEND || "").trim();
+  const candidates = [];
+  if (envPkg) {
+    candidates.push(envPkg);
+  }
+  if (envRoot) {
+    candidates.push(path.join(envRoot, "node_modules", "typescript"));
+    candidates.push(envRoot);
+  }
+  candidates.push(
+    path.join(process.cwd(), ".butterfly-backends", "ts", "node_modules", "typescript"),
+    path.join(os.homedir(), ".butterfly", "backends", "ts", "node_modules", "typescript"),
     path.resolve(__dirname, "..", ".butterfly-backends", "ts", "node_modules", "typescript"),
-    path.resolve(__dirname, "node_modules", "typescript"),
-  ];
+    path.resolve(__dirname, "node_modules", "typescript")
+  );
   for (const modPath of candidates) {
-    if (fs.existsSync(modPath)) {
+    if (modPath && fs.existsSync(modPath)) {
       return require(modPath);
     }
   }
@@ -234,11 +248,11 @@ function collectParamSignatures(ts, params) {
 
 function collectScopeBindings(ts, bodyNode, initialLocals) {
   const locals = new Set(initialLocals || []);
-  const assignments = {};
-  const attrBindings = {};
+  const assignments = Object.create(null);
+  const attrBindings = Object.create(null);
 
   function addAssign(name, entry) {
-    if (!assignments[name]) assignments[name] = [];
+    if (!Object.prototype.hasOwnProperty.call(assignments, name)) assignments[name] = [];
     assignments[name].push(entry);
   }
 
@@ -291,8 +305,9 @@ function collectScopeBindings(ts, bodyNode, initialLocals) {
       ) {
         const rhs = extractRhs(node.right);
         if (rhs.kind === "ctor" || rhs.kind === "name") {
-          if (!attrBindings[node.left.name.text]) attrBindings[node.left.name.text] = [];
-          attrBindings[node.left.name.text].push(rhs);
+          const propName = node.left.name.text;
+          if (!Object.prototype.hasOwnProperty.call(attrBindings, propName)) attrBindings[propName] = [];
+          attrBindings[propName].push(rhs);
         }
       }
     }
@@ -334,10 +349,10 @@ function processSourceFile(ts, sf, targetInfo, checker, program) {
     module_hash: sha16(stripCommentsAndWs(ts, fullText)),
     diagnostics: [],
     all_exports: [],
-    scope_bindings: {},
-    class_attributes: {},
-    router_prefixes: {},
-    event_namespaces: {},
+    scope_bindings: Object.create(null),
+    class_attributes: Object.create(null),
+    router_prefixes: Object.create(null),
+    event_namespaces: Object.create(null),
   };
 
   function resolveModuleSpecifier(spec) {

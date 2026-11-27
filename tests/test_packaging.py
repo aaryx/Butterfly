@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -48,7 +49,8 @@ class PackagingMetadataTests(unittest.TestCase):
             with zipfile.ZipFile(whls[0]) as zf:
                 names = zf.namelist()
                 self.assertTrue(any(n == "butterfly/__init__.py" for n in names))
-                for forbidden in ("skills/", ".venv/", ".butterfly/", ".eval-corpus/"):
+                self.assertTrue(any(n == "butterfly/_ts_extractor.cjs" for n in names))
+                for forbidden in ("skills/", ".venv/", ".butterfly/", ".eval-corpus/", ".butterfly-backends/"):
                     self.assertFalse(any(forbidden in n for n in names), f"leaked {forbidden}")
 
             # Install built wheel into clean venv and test from an external cwd
@@ -104,6 +106,62 @@ class PackagingMetadataTests(unittest.TestCase):
             self.assertTrue(vbf.exists())
             re_ver = subprocess.run([str(vbf), "--version"], cwd=str(outside), capture_output=True, text=True, check=True)
             self.assertIn("butterfly", re_ver.stdout)
+
+            # Verify installed CLI outside checkout handles unavailable vs configured TS backend honestly
+            no_ts_env = dict(os.environ)
+            no_ts_env.pop("BUTTERFLY_TS_BACKEND", None)
+            unavail = subprocess.run(
+                [str(vbf), "backend", "doctor", "typescript", "--format", "json"],
+                cwd=str(outside),
+                env=no_ts_env,
+                capture_output=True,
+                text=True,
+            )
+            if not (Path.home() / ".butterfly" / "backends" / "ts" / "node_modules" / "typescript").exists():
+                self.assertEqual(unavail.returncode, 3)
+                self.assertFalse(json.loads(unavail.stdout)["adapters"]["typescript"]["availability"]["available"])
+
+            ts_backend_dir = ROOT / ".butterfly-backends" / "ts"
+            if ts_backend_dir.exists():
+                ts_env = dict(no_ts_env, BUTTERFLY_TS_BACKEND=str(ts_backend_dir))
+                ready = subprocess.run(
+                    [str(vbf), "backend", "doctor", "typescript", "--format", "json"],
+                    cwd=str(outside),
+                    env=ts_env,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                self.assertTrue(json.loads(ready.stdout)["adapters"]["typescript"]["availability"]["available"])
+                ts_repo = tmp / "ts_pkg_repo"
+                ts_repo.mkdir()
+                (ts_repo / ".butterfly").mkdir()
+                (ts_repo / ".butterfly" / "config.json").write_text(
+                    json.dumps({"schema_version": 1, "languages": ["typescript"]}), encoding="utf-8"
+                )
+                (ts_repo / "app.ts").write_text(
+                    "export function greet(name: string) { return name; }\n"
+                    "export function caller() { return greet('hi'); }\n",
+                    encoding="utf-8",
+                )
+                run_git(ts_repo, "init", "-q")
+                commit_all(ts_repo, "base")
+                (ts_repo / "app.ts").write_text(
+                    "export function greet(name: string, title: string) { return title + name; }\n"
+                    "export function caller() { return greet('hi', 'Dr'); }\n",
+                    encoding="utf-8",
+                )
+                commit_all(ts_repo, "sig change")
+                ts_an = subprocess.run(
+                    [str(vbf), "--path", str(ts_repo), "analyze", "--base", "HEAD~1", "--head", "HEAD", "--format", "json"],
+                    cwd=str(outside),
+                    env=ts_env,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                ts_doc = json.loads(ts_an.stdout)
+                self.assertIn("app.caller", {f["affected"]["qualname"] for f in ts_doc["impact"]["findings"]})
 
 
 if __name__ == "__main__":  # pragma: no cover

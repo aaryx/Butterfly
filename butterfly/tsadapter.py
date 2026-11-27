@@ -44,6 +44,7 @@ DEFAULT_BUDGETS = {
     "max_file_bytes": 1_048_576,
     "timeout_ms": 15_000,
     "max_output_bytes": 8_388_608,
+    "max_batch_targets": 35,
 }
 
 
@@ -149,6 +150,8 @@ def _worker_path() -> Path:
 def _find_typescript_package() -> Path | None:
     root = Path(__file__).resolve().parent.parent
     candidates = [
+        Path.cwd() / ".butterfly-backends" / "ts" / "node_modules" / "typescript" / "package.json",
+        Path.home() / ".butterfly" / "backends" / "ts" / "node_modules" / "typescript" / "package.json",
         root / ".butterfly-backends" / "ts" / "node_modules" / "typescript" / "package.json",
         Path(__file__).resolve().parent / "node_modules" / "typescript" / "package.json",
     ]
@@ -363,6 +366,21 @@ def extract_ts_js_batch(
         return out
 
     files_map = dict(context_files or {})
+    batch_limit = DEFAULT_BUDGETS["max_batch_targets"]
+    if len(targets) > batch_limit:
+        combined: list[IRModule] = []
+        for start in range(0, len(targets), batch_limit):
+            combined.extend(
+                extract_ts_js_batch(
+                    targets[start : start + batch_limit],
+                    context_files=files_map,
+                    tsconfig=tsconfig,
+                    timeout_s=timeout_s,
+                    max_output_bytes=max_output_bytes,
+                )
+            )
+        return combined
+
     target_specs = []
     for rel_path, module, lang, text, chash, _is_pkg in targets:
         files_map.setdefault(rel_path, text)
@@ -381,6 +399,10 @@ def extract_ts_js_batch(
         "maxOutputBytes": max_output_bytes,
     }
     node_bin = shutil.which("node") or "node"
+    ts_pkg = _find_typescript_package()
+    env = dict(os.environ)
+    if ts_pkg is not None:
+        env["BUTTERFLY_TS_PACKAGE_DIR"] = str(ts_pkg)
     try:
         proc = subprocess.run(
             [node_bin, str(_worker_path())],
@@ -389,6 +411,7 @@ def extract_ts_js_batch(
             encoding="utf-8",
             capture_output=True,
             timeout=timeout_s,
+            env=env,
             shell=False,
         )
     except (subprocess.TimeoutExpired, OSError) as exc:

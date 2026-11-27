@@ -669,5 +669,20 @@ def build_default_registry() -> AdapterRegistry:
     return reg
 
 
-DEFAULT_ADAPTER_REGISTRY = build_default_registry()
+class _LazyAdapterRegistry:
+    """Lazy registry proxy so importing adapters/tsadapter in any order never cycles."""
+
+    def __init__(self) -> None:
+        self._inner: AdapterRegistry | None = None
+
+    def _get(self) -> AdapterRegistry:
+        if self._inner is None:
+            self._inner = build_default_registry()
+        return self._inner
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._get(), name)
+
+
+DEFAULT_ADAPTER_REGISTRY: Any = _LazyAdapterRegistry()
 

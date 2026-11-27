@@ -1,0 +1,1238 @@
+[
+  {
+    "id": "zod-d40c3299",
+    "repo": "zod",
+    "split": "calibration",
+    "analysis_subdir": "packages/zod",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "43f0ef43ff7ce8042f02ed92f21a6420ebe47aaa",
+    "head_sha": "d40c329910436e528d3c26cb1b9179e05abebf05",
+    "subject": "fix(v4): unwind the memoizer's stack when a parse throws (#6765)",
+    "changed_src_files": [
+      "packages/zod/src/v4/core/memoizer.ts"
+    ],
+    "changed_test_files": [
+      "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "zod-43f0ef43",
+    "repo": "zod",
+    "split": "calibration",
+    "analysis_subdir": "packages/zod",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "5c2b41f2d6f0f5b1fed1bfd66165b74580d60b82",
+    "head_sha": "43f0ef43ff7ce8042f02ed92f21a6420ebe47aaa",
+    "subject": "fix(v4): report an issue every union option shares once, beside the union (#6772)",
+    "changed_src_files": [
+      "packages/zod/src/v4/core/schemas.ts"
+    ],
+    "changed_test_files": [
+      "packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+      "packages/zod/src/v4/classic/tests/union.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "zod-5c2b41f2",
+    "repo": "zod",
+    "split": "calibration",
+    "analysis_subdir": "packages/zod",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "2a343ed2a4ffbea73fb83862ee1e317662292481",
+    "head_sha": "5c2b41f2d6f0f5b1fed1bfd66165b74580d60b82",
+    "subject": "fix(v4): parse a cyclic node again once a node it skipped fails (#6768)",
+    "changed_src_files": [
+      "packages/zod/src/v4/core/memoizer.ts"
+    ],
+    "changed_test_files": [
+      "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "zod-2a343ed2",
+    "repo": "zod",
+    "split": "calibration",
+    "analysis_subdir": "packages/zod",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "41e286c2a1233a3b088d2d2608f2209536b73aea",
+    "head_sha": "2a343ed2a4ffbea73fb83862ee1e317662292481",
+    "subject": "fix(v4): let z.intersection merge cyclic outputs instead of overflowing (#6764)",
+    "changed_src_files": [
+      "packages/zod/src/v4/core/schemas.ts"
+    ],
+    "changed_test_files": [
+      "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "zod-41e286c2",
+    "repo": "zod",
+    "split": "calibration",
+    "analysis_subdir": "packages/zod",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "e32e08836e451e26f53f5ff6efe4fb92b07a47ad",
+    "head_sha": "41e286c2a1233a3b088d2d2608f2209536b73aea",
+    "subject": "fix(v4): stop shared nodes from doubling the issue count per level (#6763)",
+    "changed_src_files": [
+      "packages/zod/src/v4/core/memoizer.ts"
+    ],
+    "changed_test_files": [
+      "packages/zod/src/v4/classic/tests/cyclic-data.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "zod-e32e0883",
+    "repo": "zod",
+    "split": "calibration",
+    "analysis_subdir": "packages/zod",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "90bf57b8e96a3729d766fff3185d39b2ab3ba016",
+    "head_sha": "e32e08836e451e26f53f5ff6efe4fb92b07a47ad",
+    "subject": "docs: generate sitemap.xml from the docs and blog sources, and point robots.txt at it",
+    "changed_src_files": [],
+    "changed_test_files": [],
+    "expected_semantic_change": false,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "zod-90bf57b8",
+    "repo": "zod",
+    "split": "calibration",
+    "analysis_subdir": "packages/zod",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "c5ce5f60c1313d685ad20a2d86ef5db25aafd6fb",
+    "head_sha": "90bf57b8e96a3729d766fff3185d39b2ab3ba016",
+    "subject": "fix(v4): skip a record key that converts to __proto__ at the write (#6760)",
+    "changed_src_files": [
+      "packages/zod/src/v3/helpers/parseUtil.ts",
+      "packages/zod/src/v4/core/compile.ts",
+      "packages/zod/src/v4/core/schemas.ts",
+      "packages/zod/src/v4/core/util.ts"
+    ],
+    "changed_test_files": [
+      "packages/zod/src/v3/tests/record.test.ts",
+      "packages/zod/src/v4/classic/tests/record.test.ts",
+      "packages/zod/src/v4/core/tests/compile-differential.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "zod-c5ce5f60",
+    "repo": "zod",
+    "split": "calibration",
+    "analysis_subdir": "packages/zod",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "00f532f1c59f534168eb13154f91a09e2721a8d1",
+    "head_sha": "c5ce5f60c1313d685ad20a2d86ef5db25aafd6fb",
+    "subject": "fix(v4): hand an intersection's rejection back to the runtime in compiled code (#6762)",
+    "changed_src_files": [
+      "packages/zod/src/v4/core/compile.ts"
+    ],
+    "changed_test_files": [
+      "packages/zod/src/v4/core/tests/compile-differential.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "zod-00f532f1",
+    "repo": "zod",
+    "split": "calibration",
+    "analysis_subdir": "packages/zod",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "1e099241d9fa2dd2f029dd43a8488ba5ceae1f4e",
+    "head_sha": "00f532f1c59f534168eb13154f91a09e2721a8d1",
+    "subject": "fix(v4): resolve the whole JSON Pointer in a fromJSONSchema $ref (#6761)",
+    "changed_src_files": [
+      "packages/zod/src/v4/classic/from-json-schema.ts"
+    ],
+    "changed_test_files": [
+      "packages/zod/src/v4/classic/tests/from-json-schema.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "zod-1e099241",
+    "repo": "zod",
+    "split": "calibration",
+    "analysis_subdir": "packages/zod",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "fef16cba0cf6668eb25ecc32fdfe2ce0a46f6f80",
+    "head_sha": "1e099241d9fa2dd2f029dd43a8488ba5ceae1f4e",
+    "subject": "fix(v4): list null in nullable enums in openapi-3.0 output (#6759)",
+    "changed_src_files": [
+      "packages/zod/src/v4/core/json-schema-processors.ts",
+      "packages/zod/src/v4/core/to-json-schema.ts"
+    ],
+    "changed_test_files": [
+      "packages/zod/src/v4/classic/tests/to-json-schema.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "zod-fef16cba",
+    "repo": "zod",
+    "split": "calibration",
+    "analysis_subdir": "packages/zod",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "4fb18a3eef81c50d77194607bcbc1e76a9a48487",
+    "head_sha": "fef16cba0cf6668eb25ecc32fdfe2ce0a46f6f80",
+    "subject": "fix(v4): omit internal format names for includes/startsWith/endsWith in toJSONSchema (#6756)",
+    "changed_src_files": [
+      "packages/zod/src/v4/core/json-schema-processors.ts"
+    ],
+    "changed_test_files": [
+      "packages/zod/src/v4/classic/tests/to-json-schema.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "zod-4fb18a3e",
+    "repo": "zod",
+    "split": "calibration",
+    "analysis_subdir": "packages/zod",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "b539e16671e0aa7aa1739a2b1102cc26ed5267ee",
+    "head_sha": "4fb18a3eef81c50d77194607bcbc1e76a9a48487",
+    "subject": "fix(locales): remove literal \"undefined\" from lt and hy messages (#6755)",
+    "changed_src_files": [
+      "packages/zod/src/v4/locales/hy.ts",
+      "packages/zod/src/v4/locales/lt.ts"
+    ],
+    "changed_test_files": [
+      "packages/zod/src/v4/core/tests/locales/hy.test.ts",
+      "packages/zod/src/v4/core/tests/locales/parity.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "commander-a5a7dc08",
+    "repo": "commander",
+    "split": "calibration",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "lib"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "base_sha": "3431f071fa6f829c6c233a130096653ff86f11dc",
+    "head_sha": "a5a7dc084d4d2b7932e85ca049c5204e50a2c721",
+    "subject": "15.1.0",
+    "changed_src_files": [],
+    "changed_test_files": [],
+    "expected_semantic_change": false,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "commander-3431f071",
+    "repo": "commander",
+    "split": "calibration",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "lib"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "base_sha": "85190885b455eb3e427ddbe8126e7f811d73c0c0",
+    "head_sha": "3431f071fa6f829c6c233a130096653ff86f11dc",
+    "subject": "Fix compare links in CHANGELOG (#2678)",
+    "changed_src_files": [],
+    "changed_test_files": [],
+    "expected_semantic_change": false,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "commander-1536d5bb",
+    "repo": "commander",
+    "split": "calibration",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "lib"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "base_sha": "c807ce933836d0d99719bac82ee477f3d7eb4268",
+    "head_sha": "1536d5bb9da38d1d94926aedfa31c8ece1f7dce5",
+    "subject": "Fix option source masking when source is unknown (aka undefined) (#2653)",
+    "changed_src_files": [
+      "lib/command.js"
+    ],
+    "changed_test_files": [
+      "tests/options.optsWithGlobals.test.js"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "commander-46c6f6b1",
+    "repo": "commander",
+    "split": "calibration",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "lib"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "base_sha": "3b4365777fe3df372c67226054b1021279b629cb",
+    "head_sha": "46c6f6b12829496c1bab71ab11fe00f140d4b3ff",
+    "subject": "Preserve help option groups when flags conflict (#2637)",
+    "changed_src_files": [
+      "lib/help.js"
+    ],
+    "changed_test_files": [
+      "tests/helpGroup.test.js"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "commander-6320660f",
+    "repo": "commander",
+    "split": "calibration",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "lib"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "base_sha": "b2be0c76ceb565c0833aaeba8baed1d546f61bae",
+    "head_sha": "6320660fcbced18d458eac165f992440d45a1ae2",
+    "subject": "fix: increment inspector port for IPv6 hosts (#2636)",
+    "changed_src_files": [
+      "lib/command.js"
+    ],
+    "changed_test_files": [
+      "tests/incrementNodeInspectorPort.test.cjs"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "commander-130cf3a9",
+    "repo": "commander",
+    "split": "calibration",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "lib"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "base_sha": "fca3bb7da891a88fc7ca8239253930be512a664f",
+    "head_sha": "130cf3a9d0dab501f295674166994b41982546a7",
+    "subject": "fix: increment inspector port for --inspect-wait (#2630)",
+    "changed_src_files": [
+      "lib/command.js"
+    ],
+    "changed_test_files": [
+      "tests/incrementNodeInspectorPort.test.cjs"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "commander-a9f06ddf",
+    "repo": "commander",
+    "split": "calibration",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "lib"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "base_sha": "ae60352af7d216595055ef744111788b97f7416b",
+    "head_sha": "a9f06ddfe1a97c932579370a1b4e727f7fa511a7",
+    "subject": "Recognise Unicode variadic option placeholders (#2615)",
+    "changed_src_files": [
+      "lib/option.js"
+    ],
+    "changed_test_files": [
+      "tests/options.variadic.test.js"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "commander-a6bcd2ec",
+    "repo": "commander",
+    "split": "calibration",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "lib"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "base_sha": "c3ffcfcdac9237cb446ae0acc5b228380e6ba52a",
+    "head_sha": "a6bcd2ec188dd684c11076ea74747b46eb32f44c",
+    "subject": "fix: accept uppercase E exponent in negative number args (#2544)",
+    "changed_src_files": [
+      "lib/command.js"
+    ],
+    "changed_test_files": [
+      "tests/negatives.test.js"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "commander-225abe37",
+    "repo": "commander",
+    "split": "calibration",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "lib"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "base_sha": "e1428d41fdd32c5ca09213f10fd1292eefe79278",
+    "head_sha": "225abe37ca4503de4dc9a04e9bef8d536121d169",
+    "subject": "docs: fix two syntax errors in JSDoc @example blocks (#2536)",
+    "changed_src_files": [
+      "lib/command.js"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "commander-373f660f",
+    "repo": "commander",
+    "split": "calibration",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "lib"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "base_sha": "987f28966c71baecb0ef4a36780e727bcd575b31",
+    "head_sha": "373f660f6febb720b82635220eea72dd9b7e0cba",
+    "subject": "Use node:util stripVTControlCharacters instead of own code (#2486)",
+    "changed_src_files": [
+      "lib/command.js",
+      "lib/help.js"
+    ],
+    "changed_test_files": [
+      "tests/help.stripAnsi.test.js"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "commander-0ea3bb3e",
+    "repo": "commander",
+    "split": "calibration",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "lib"
+    ],
+    "languages": [
+      "javascript",
+      "typescript"
+    ],
+    "base_sha": "7c6fd250543b6c46bcceb8b065feefc8a42402e2",
+    "head_sha": "0ea3bb3e883eaa909f1056d0d13a06cc31ec2c3c",
+    "subject": "Update dependecies and lint (#2489)",
+    "changed_src_files": [
+      "lib/command.js",
+      "lib/suggestSimilar.js"
+    ],
+    "changed_test_files": [
+      "tests/command.parse.test.js"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "got-c196ad00",
+    "repo": "got",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "b17e1abb89d087a0d2e38551920ecf6e86c3c0c7",
+    "head_sha": "c196ad006b5c5c21717bafb93a384e68d2f33998",
+    "subject": "Fix CI",
+    "changed_src_files": [
+      "source/create.ts"
+    ],
+    "changed_test_files": [
+      "test/arguments.ts",
+      "test/benchmark-server.ts",
+      "test/create.ts",
+      "test/error.ts",
+      "test/fixtures/expired-certificate-key.pem",
+      "test/fixtures/expired-certificate.pem",
+      "test/helpers/create-https-test-server.ts",
+      "test/hooks.ts",
+      "test/https.ts",
+      "test/normalize-arguments.ts",
+      "test/pagination.ts",
+      "test/progress-listener-errors.ts",
+      "test/redirects.ts",
+      "test/unix-socket.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "got-6b5aafc1",
+    "repo": "got",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "d6fb3bda78137b03a57d4ab85be144b9f54f9944",
+    "head_sha": "6b5aafc1cd538998728be6f45c65b0f80bae01b2",
+    "subject": "16.2.0",
+    "changed_src_files": [],
+    "changed_test_files": [],
+    "expected_semantic_change": false,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "got-05b44769",
+    "repo": "got",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "50c4ac614070d65b935f1533a6ca1d58e8328813",
+    "head_sha": "05b4476913da39a47dd8e20d29e250f28b0a6dca",
+    "subject": "16.1.0",
+    "changed_src_files": [],
+    "changed_test_files": [],
+    "expected_semantic_change": false,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "got-11621cd0",
+    "repo": "got",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "33b3ab44577d9a80be957ae1bb8b1c5b98ae8f31",
+    "head_sha": "11621cd044979459056fc0dbb81f2db4b895a3c0",
+    "subject": "Settle an HTTP/2 request when the user destroys the response",
+    "changed_src_files": [
+      "source/core/utils/http2-client.ts"
+    ],
+    "changed_test_files": [
+      "test/https.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "got-33b3ab44",
+    "repo": "got",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "5ccac588af43b20102cf26685b33caba78309518",
+    "head_sha": "33b3ab44577d9a80be957ae1bb8b1c5b98ae8f31",
+    "subject": "Sync the option doc comments with the documentation",
+    "changed_src_files": [
+      "source/core/options.ts"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "got-5ccac588",
+    "repo": "got",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "91dc4865a853f96deb14bdf8a5596e141e9b3c98",
+    "head_sha": "5ccac588af43b20102cf26685b33caba78309518",
+    "subject": "Keep the cause frames intact when its message is not in its stack",
+    "changed_src_files": [
+      "source/core/errors.ts"
+    ],
+    "changed_test_files": [
+      "test/error.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "got-91dc4865",
+    "repo": "got",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "3bbc37bfaafc9176ef4f3d82ea6ae641887f03d7",
+    "head_sha": "91dc4865a853f96deb14bdf8a5596e141e9b3c98",
+    "subject": "Keep an HTTP/2 response complete once END_STREAM arrived",
+    "changed_src_files": [
+      "source/core/utils/http2-client.ts"
+    ],
+    "changed_test_files": [
+      "test/https.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "got-3bbc37bf",
+    "repo": "got",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "494279ba4dcdad04705fe486be36be72e39fc5f9",
+    "head_sha": "3bbc37bfaafc9176ef4f3d82ea6ae641887f03d7",
+    "subject": "Settle a destroyed in-progress http2 request",
+    "changed_src_files": [
+      "source/core/utils/http2-client.ts"
+    ],
+    "changed_test_files": [
+      "test/https.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "got-494279ba",
+    "repo": "got",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "e7f0d8e2bf7803faf379b9b0ad2c641eb008c045",
+    "head_sha": "494279ba4dcdad04705fe486be36be72e39fc5f9",
+    "subject": "Name null in the beforeError return validation",
+    "changed_src_files": [
+      "source/core/index.ts"
+    ],
+    "changed_test_files": [
+      "test/error.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "got-e7f0d8e2",
+    "repo": "got",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "8d320d6c7250037ecbe2e17ee8afabdfa658bbf7",
+    "head_sha": "e7f0d8e2bf7803faf379b9b0ad2c641eb008c045",
+    "subject": "Guard read-only stream writes at the call site",
+    "changed_src_files": [
+      "source/core/index.ts"
+    ],
+    "changed_test_files": [
+      "test/stream.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "got-8d320d6c",
+    "repo": "got",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "4bca9b23f799baa36ad11d04e6d21e6b2418c2f0",
+    "head_sha": "8d320d6c7250037ecbe2e17ee8afabdfa658bbf7",
+    "subject": "More tests",
+    "changed_src_files": [
+      "source/core/options.ts",
+      "source/types.ts"
+    ],
+    "changed_test_files": [
+      "test/dns-cache.ts",
+      "test/gzip.ts",
+      "test/headers.ts",
+      "test/normalize-arguments.ts",
+      "test/redirects.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "got-4bca9b23",
+    "repo": "got",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "6fffc9e4abed2426c6b8e2ac321b5b30fcbeddfc",
+    "head_sha": "4bca9b23f799baa36ad11d04e6d21e6b2418c2f0",
+    "subject": "Reject writes to a read-only stream",
+    "changed_src_files": [
+      "source/core/index.ts"
+    ],
+    "changed_test_files": [
+      "test/stream.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "got-6fffc9e4",
+    "repo": "got",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "eccaaca8233f721c23a11b54611cd703f9dd47dd",
+    "head_sha": "6fffc9e4abed2426c6b8e2ac321b5b30fcbeddfc",
+    "subject": "Accept number header values and store them as strings",
+    "changed_src_files": [
+      "source/core/options.ts"
+    ],
+    "changed_test_files": [
+      "test/headers.ts",
+      "test/types/headers.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "got-eccaaca8",
+    "repo": "got",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "source"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "c686386c1b7f983b7425b90d71fb95956e94b962",
+    "head_sha": "eccaaca8233f721c23a11b54611cd703f9dd47dd",
+    "subject": "Export the DNS cache contract types from the package root",
+    "changed_src_files": [
+      "source/index.ts"
+    ],
+    "changed_test_files": [
+      "test/types/exports.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "hono-717dc17c",
+    "repo": "hono",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "19069e711d0411a36595526234ad1c57a3f9b00d",
+    "head_sha": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+    "subject": "4.13.23",
+    "changed_src_files": [],
+    "changed_test_files": [],
+    "expected_semantic_change": false,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "hono-19069e71",
+    "repo": "hono",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "0c91d4e72099e5698a04a105b790c6250f23acd9",
+    "head_sha": "19069e711d0411a36595526234ad1c57a3f9b00d",
+    "subject": "Merge commit from fork",
+    "changed_src_files": [
+      "src/utils/url.ts"
+    ],
+    "changed_test_files": [
+      "src/utils/url.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "hono-0c91d4e7",
+    "repo": "hono",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "d6e480481384a04ae2404a40243caebb5b2344ab",
+    "head_sha": "0c91d4e72099e5698a04a105b790c6250f23acd9",
+    "subject": "Merge commit from fork",
+    "changed_src_files": [
+      "src/utils/url.ts"
+    ],
+    "changed_test_files": [
+      "src/middleware/combine/index.test.ts",
+      "src/router/trie-router/router.test.ts",
+      "src/utils/url.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "hono-d6e48048",
+    "repo": "hono",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "9c2f2948498434506f9ebc77a213bf67a2da5603",
+    "head_sha": "d6e480481384a04ae2404a40243caebb5b2344ab",
+    "subject": "Merge commit from fork",
+    "changed_src_files": [
+      "src/router/trie-router/node.ts"
+    ],
+    "changed_test_files": [
+      "src/router/trie-router/router.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "hono-9c2f2948",
+    "repo": "hono",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "a325a49160682f5ada172f9f02a96627eef3987c",
+    "head_sha": "9c2f2948498434506f9ebc77a213bf67a2da5603",
+    "subject": "4.13.22",
+    "changed_src_files": [],
+    "changed_test_files": [],
+    "expected_semantic_change": false,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "hono-a325a491",
+    "repo": "hono",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "d867b9deb6a75907e57651fe8d615a8789355ce5",
+    "head_sha": "a325a49160682f5ada172f9f02a96627eef3987c",
+    "subject": "fix(utils/body): skip keys with `constructor.prototype` in `parseBody()` (#5681)",
+    "changed_src_files": [
+      "src/utils/body.ts"
+    ],
+    "changed_test_files": [
+      "src/utils/body.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "hono-d867b9de",
+    "repo": "hono",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "79f23af6080ad49f35f9e4fd1a4d9becb63c552f",
+    "head_sha": "d867b9deb6a75907e57651fe8d615a8789355ce5",
+    "subject": "fix(streaming): accept a sync onError callback (#5680)",
+    "changed_src_files": [
+      "src/helper/streaming/sse.ts",
+      "src/helper/streaming/stream.ts",
+      "src/helper/streaming/text.ts"
+    ],
+    "changed_test_files": [
+      "src/helper/streaming/sse.test.tsx",
+      "src/helper/streaming/stream.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "hono-79f23af6",
+    "repo": "hono",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "a4b4e9344f54afec23e9b653807485d4418e0731",
+    "head_sha": "79f23af6080ad49f35f9e4fd1a4d9becb63c552f",
+    "subject": "fix(sse): reject line breaks in `retry` (#5679)",
+    "changed_src_files": [
+      "src/helper/streaming/sse.ts"
+    ],
+    "changed_test_files": [
+      "src/helper/streaming/sse.test.tsx"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "hono-a4b4e934",
+    "repo": "hono",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "979ebdfd7a62000fabfdd7aafd5e1901a700d2aa",
+    "head_sha": "a4b4e9344f54afec23e9b653807485d4418e0731",
+    "subject": "fix(jsx): do not treat a plain object child as an array (#5678)",
+    "changed_src_files": [
+      "src/jsx/base.ts"
+    ],
+    "changed_test_files": [
+      "src/jsx/index.test.tsx"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "hono-979ebdfd",
+    "repo": "hono",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "dd30c11ee00db2c4712735de9f31287a92d4b852",
+    "head_sha": "979ebdfd7a62000fabfdd7aafd5e1901a700d2aa",
+    "subject": "fix(utils/mime): return undefined for an extension that is an inherited property name (#5677)",
+    "changed_src_files": [
+      "src/utils/mime.ts"
+    ],
+    "changed_test_files": [
+      "src/utils/mime.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "hono-dd30c11e",
+    "repo": "hono",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "5704c751370ebbdbb7d34587db0696277982274e",
+    "head_sha": "dd30c11ee00db2c4712735de9f31287a92d4b852",
+    "subject": "fix(basic-auth): throw an error if the username or the password is not a string (#5676)",
+    "changed_src_files": [
+      "src/middleware/basic-auth/index.ts"
+    ],
+    "changed_test_files": [
+      "src/middleware/basic-auth/index.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "hono-5704c751",
+    "repo": "hono",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "9075031ea46533ae3b6e5b6c11f8333d67a7d6c2",
+    "head_sha": "5704c751370ebbdbb7d34587db0696277982274e",
+    "subject": "fix(mount): keep the malformed path guard in the built output (#5675)",
+    "changed_src_files": [
+      "src/utils/mount.ts"
+    ],
+    "changed_test_files": [],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "hono-c59d3dda",
+    "repo": "hono",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "7d3fc31045e95ed01b4aa02bd0514175436f5d02",
+    "head_sha": "c59d3ddad4dc07ac16e3fb796d511ee29be0c98b",
+    "subject": "fix(jwt): accept only the canonical encoding of a signature (#5673)",
+    "changed_src_files": [
+      "src/utils/jwt/jwt.ts"
+    ],
+    "changed_test_files": [
+      "src/utils/jwt/jwt.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  },
+  {
+    "id": "hono-7d3fc310",
+    "repo": "hono",
+    "split": "held_out",
+    "analysis_subdir": ".",
+    "analysis_roots": [
+      "src"
+    ],
+    "languages": [
+      "typescript"
+    ],
+    "base_sha": "2bd851c8489d80f6f03412217793cbcfd9450c86",
+    "head_sha": "7d3fc31045e95ed01b4aa02bd0514175436f5d02",
+    "subject": "fix(client): remove trailing slashes of the base URL without a regular expression (#5672)",
+    "changed_src_files": [
+      "src/client/utils.ts"
+    ],
+    "changed_test_files": [
+      "src/client/utils.test.ts"
+    ],
+    "expected_semantic_change": true,
+    "changed_symbols": [],
+    "negative_guard_modules": []
+  }
+]

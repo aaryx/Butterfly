@@ -107,6 +107,7 @@ def _fact_provider(cache: FactCache | None) -> Callable[[Any, str, str], FileFac
             cache.put(facts)
         return facts
 
+    provider.cache = cache  # type: ignore[attr-defined]
     return provider
 
 

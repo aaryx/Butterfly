@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "repositories": {
+    "zod": {
+      "url": "https://github.com/colinhacks/zod",
+      "license": "MIT",
+      "split": "calibration",
+      "pinned_head_sha": "d40c329910436e528d3c26cb1b9179e05abebf05",
+      "analysis_subdir": "packages/zod",
+      "analysis_roots": [
+        "src"
+      ],
+      "languages": [
+        "typescript"
+      ],
+      "target_file_count": 333
+    },
+    "commander": {
+      "url": "https://github.com/tj/commander.js",
+      "license": "MIT",
+      "split": "calibration",
+      "pinned_head_sha": "a5a7dc084d4d2b7932e85ca049c5204e50a2c721",
+      "analysis_subdir": ".",
+      "analysis_roots": [
+        "lib"
+      ],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "target_file_count": 6
+    },
+    "got": {
+      "url": "https://github.com/sindresorhus/got",
+      "license": "MIT",
+      "split": "held_out",
+      "pinned_head_sha": "c196ad006b5c5c21717bafb93a384e68d2f33998",
+      "analysis_subdir": ".",
+      "analysis_roots": [
+        "source"
+      ],
+      "languages": [
+        "typescript"
+      ],
+      "target_file_count": 26
+    },
+    "hono": {
+      "url": "https://github.com/honojs/hono",
+      "license": "MIT",
+      "split": "held_out",
+      "pinned_head_sha": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+      "analysis_subdir": ".",
+      "analysis_roots": [
+        "src"
+      ],
+      "languages": [
+        "typescript"
+      ],
+      "target_file_count": 314
+    }
+  },
+  "dataset_hashes": {
+    "external_ts_call_site_labels.json": "cc1838dd5c427791f288441262774cc4d75bac6f7c97fbf5cd33e48b8438d78e",
+    "external_ts_change_scenarios.json": "483e45e92f38568cc7a4ab4b3b13e8a844fd454f0c6932bbc763251a8caf4a62"
+  },
+  "counts": {
+    "total_sites": 367,
+    "calibration_sites": 177,
+    "held_out_sites": 190,
+    "total_scenarios": 51,
+    "calibration_scenarios": 23,
+    "held_out_scenarios": 28
+  }
+}

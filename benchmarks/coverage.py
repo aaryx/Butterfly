@@ -136,6 +136,10 @@ def measure() -> dict:
     tracer = trace.Trace(count=1, trace=0, ignoredirs=[sys.prefix, sys.exec_prefix])
 
     def measured() -> tuple[unittest.result.TestResult, dict]:
+        import importlib
+        import butterfly as bf_pkg
+
+        importlib.reload(bf_pkg)
         return run_suite(), run_cli_in_process()
 
     start = time.perf_counter()

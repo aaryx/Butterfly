@@ -105,7 +105,7 @@ class Config:
                 hint=f"allowed keys: {', '.join(sorted(ALLOWED_KEYS))}",
             )
         roots = data.get("roots", ["."])
-        if not isinstance(roots, list) or not all(isinstance(r, str) and r for r in roots):
+        if not isinstance(roots, list) or not roots or not all(isinstance(r, str) and r for r in roots):
             raise ConfigError("roots must be a non-empty list of strings")
         exclude = data.get("exclude", [])
         if not isinstance(exclude, list) or not all(isinstance(e, str) for e in exclude):

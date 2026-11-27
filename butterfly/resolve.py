@@ -21,6 +21,7 @@ Documented resolution rules (see docs/LANGUAGE_SUPPORT.md):
 from __future__ import annotations
 
 import builtins
+import json
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
@@ -390,12 +391,41 @@ class _Builder:
             ))
 
         tsconfig = _parse_tsconfig_from_snapshot(self.snapshot)
-        ir_modules = extract_ts_js_batch(targets, context_files=context_files, tsconfig=tsconfig)
-        facts: list[FileFacts] = []
+        ts_env_digest = short_hash(
+            json.dumps({"tsconfig": tsconfig, "files": sorted(context_files)}, sort_keys=True),
+            16,
+        )
+        cache = getattr(self.fact_provider, "cache", None) if self.fact_provider is not None else None
+        ordered_facts: list[FileFacts | None] = [None] * len(targets)
+        misses: list[tuple[int, str, str, tuple[str, str, str, str, str, bool]]] = []
+        for idx, target in enumerate(targets):
+            rel_path, _mod_name, _lang, _text, orig_hash, _is_pkg = target
+            eff_hash = f"{orig_hash}:{ts_env_digest}" if orig_hash else ""
+            if cache is not None and eff_hash:
+                cached = cache.get(rel_path, eff_hash)
+                if cached is not None:
+                    cached.content_hash = orig_hash
+                    ordered_facts[idx] = cached
+                    continue
+            misses.append((idx, orig_hash, eff_hash, target))
+
+        if misses:
+            ir_modules = extract_ts_js_batch(
+                [item[3] for item in misses],
+                context_files=context_files,
+                tsconfig=tsconfig,
+            )
+            for (idx, orig_hash, eff_hash, _target), ir in zip(misses, ir_modules):
+                fact = ir_to_file_facts(ir)
+                if cache is not None and fact.status == "ok" and eff_hash:
+                    fact.content_hash = eff_hash
+                    cache.put(fact)
+                    fact.content_hash = orig_hash
+                ordered_facts[idx] = fact
+
+        facts: list[FileFacts] = [fact for fact in ordered_facts if fact is not None]
         backend_warned = False
-        for ir in ir_modules:
-            fact = ir_to_file_facts(ir)
-            facts.append(fact)
+        for fact in facts:
             if fact.status == "unsupported_backend" and not backend_warned:
                 backend_warned = True
                 self.diagnostics.append(

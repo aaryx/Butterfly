@@ -215,6 +215,54 @@ class TypeScriptBackendTests(unittest.TestCase):
                 cached.document["impact"]["findings"],
                 analysis.document["impact"]["findings"],
             )
+            # Second cached run must actually hit TS FactCache entries and stay identical
+            from butterfly.store import cache_status
+            from butterfly.config import load_config
+
+            cfg = load_config(str(repo))
+            status_before = cache_status(str(repo), config_fingerprint=cfg.fingerprint())
+            self.assertGreater(status_before["entries"], 0)
+            cached2 = engine.analyze_repository(
+                str(repo), mode="base-head", base="HEAD~1", head="HEAD", use_cache=True
+            )
+            self.assertEqual(
+                cached2.document["impact"]["findings"],
+                analysis.document["impact"]["findings"],
+            )
+            # Adding a new sibling TS file invalidates ts_env_digest so imports re-resolve
+            (repo / "src" / "extra.ts").write_text("export function extra(): number { return 1; }\n", encoding="utf-8")
+            (repo / "src" / "checkout.ts").write_text(
+                (repo / "src" / "checkout.ts").read_text(encoding="utf-8")
+                + "\nimport { extra } from './extra';\nexport function withExtra(): number { return extra(); }\n",
+                encoding="utf-8",
+            )
+            wt = engine.analyze_repository(str(repo), mode="working-tree", use_cache=True)
+            self.assertEqual(wt.build_new.parse_errors, [])
+            edge_targets = {wt.build_new.graph.nodes[e.dst].qualname for e in wt.build_new.graph.edges.values()}
+            self.assertIn("src.extra.extra", edge_targets)
+
+    def test_prototype_key_identifiers_do_not_crash_ts_extractor(self):
+        irs = extract_ts_js_batch(
+            [
+                (
+                    "src/proto.ts",
+                    "src.proto",
+                    "typescript",
+                    (
+                        "export function example(x: any) {\n"
+                        "  const constructor = x.constructor;\n"
+                        "  const toString = () => 'ok';\n"
+                        "  return toString();\n"
+                        "}\n"
+                        "export class Weird { valueOf = 1; toString = 2; }\n"
+                    ),
+                    "hproto",
+                    False,
+                )
+            ]
+        )
+        self.assertEqual(irs[0].status, "ok")
+        self.assertEqual(irs[0].error, None)
 
 
 if __name__ == "__main__":  # pragma: no cover
