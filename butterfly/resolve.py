@@ -169,6 +169,7 @@ class _Builder:
         self._facts_by_qualname: dict[str, SymbolFact] = {}
         self._scope_bindings: dict[str, dict[str, Any]] = {}
         self._scope_modules: dict[str, str] = {}
+        self._active_aliases: set[tuple[str, str]] = set()
         self.unresolved: list[dict[str, Any]] = []
         self.diagnostics: list[dict[str, Any]] = []
         self.parse_errors: list[dict[str, Any]] = []
@@ -1342,10 +1343,17 @@ class _Builder:
         if not scope_info:
             return None
         root = parts[0]
+        key = (scope_name, root)
+        if key in self._active_aliases:
+            return None
         entries = scope_info.get("assignments", {}).get(root)
         if not entries:
             return None
-        return self._resolve_rhs_entries(entries, parts[1:], module_name, scope_name)
+        self._active_aliases.add(key)
+        try:
+            return self._resolve_rhs_entries(entries, parts[1:], module_name, scope_name)
+        finally:
+            self._active_aliases.discard(key)
 
     def _resolve_rhs_entries(self, entries: list[dict[str, Any]], tail: list[str],
                              module_name: str, scope_name: str) -> Candidate | None:

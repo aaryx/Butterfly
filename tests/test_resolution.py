@@ -612,6 +612,21 @@ class Phase2ConditionalAndChainedTests(unittest.TestCase):
             for u in result.unresolved
         ))
 
+    def test_self_referential_module_and_local_aliases_do_not_recurse(self):
+        result = build({
+            "app.py": (
+                "mod = 'x'\n"
+                "mod = mod.replace('x', 'y')\n"
+                "a = b\n"
+                "b = a\n\n"
+                "def helper():\n"
+                "    x = x.strip()\n"
+                "    return x\n"
+            ),
+        })
+        self.assertIn("module:app", result.graph.nodes)
+        self.assertIn("function:app.helper", result.graph.nodes)
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()
