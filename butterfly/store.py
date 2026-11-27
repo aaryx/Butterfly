@@ -49,6 +49,7 @@ class FactCache:
         self.diagnostics: list[dict[str, Any]] = []
         self.hits = 0
         self.misses = 0
+        self._in_batch = False
         self._connection: sqlite3.Connection | None = None
         self._open()
 
@@ -184,17 +185,34 @@ class FactCache:
         self.hits += 1
         return facts
 
+    def begin_batch(self) -> None:
+        self._in_batch = True
+
+    def commit_batch(self) -> None:
+        self._in_batch = False
+        if self._connection is not None:
+            try:
+                self._connection.commit()
+            except sqlite3.DatabaseError as exc:
+                self.diagnostics.append(
+                    {"code": "W_CACHE_WRITE_FAILED", "message": "could not commit batch", "detail": str(exc)}
+                )
+
     def put(self, facts: FileFacts) -> None:
         if self._connection is None:
             return
         payload = json.dumps(asdict(facts), sort_keys=True)
+        params = (facts.path, facts.content_hash, ADAPTER_VERSION, payload)
+        stmt = (
+            "INSERT OR REPLACE INTO file_facts(path, content_hash, adapter_version, facts) "
+            "VALUES(?, ?, ?, ?)"
+        )
         try:
-            with self._connection:
-                self._connection.execute(
-                    "INSERT OR REPLACE INTO file_facts(path, content_hash, adapter_version, facts) "
-                    "VALUES(?, ?, ?, ?)",
-                    (facts.path, facts.content_hash, ADAPTER_VERSION, payload),
-                )
+            if self._in_batch:
+                self._connection.execute(stmt, params)
+            else:
+                with self._connection:
+                    self._connection.execute(stmt, params)
         except sqlite3.DatabaseError as exc:
             self.diagnostics.append(
                 {"code": "W_CACHE_WRITE_FAILED", "message": "could not persist facts", "detail": str(exc)}
@@ -273,6 +291,11 @@ def facts_from_dict(data: dict[str, Any]) -> FileFacts:
     facts.sql = [SqlFact(**item) for item in data.get("sql", [])]
     facts.env_reads = [EnvReadFact(**item) for item in data.get("env_reads", [])]
     facts.config_declarations = [list(item) for item in data.get("config_declarations", [])]
+    raw_exports = data.get("all_exports")
+    facts.all_exports = list(raw_exports) if raw_exports is not None else None
+    facts.scope_bindings = dict(data.get("scope_bindings") or {})
+    facts.class_attributes = dict(data.get("class_attributes") or {})
+    facts.router_prefixes = dict(data.get("router_prefixes") or {})
     return facts
 
 

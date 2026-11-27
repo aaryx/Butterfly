@@ -109,7 +109,13 @@ def _fact_provider(cache: FactCache | None) -> Callable[[Any, str, str], FileFac
 
 def _build(snapshot: Snapshot, workflows: list[WorkflowDeclaration],
            cache: FactCache | None) -> BuildResult:
-    return build_graph(snapshot, workflows=workflows, fact_provider=_fact_provider(cache))
+    if cache is None:
+        return build_graph(snapshot, workflows=workflows, fact_provider=_fact_provider(None))
+    cache.begin_batch()
+    try:
+        return build_graph(snapshot, workflows=workflows, fact_provider=_fact_provider(cache))
+    finally:
+        cache.commit_batch()
 
 
 # ---------------------------------------------------------------------------

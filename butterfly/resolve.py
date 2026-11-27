@@ -164,6 +164,7 @@ class _Builder:
         self.modules: dict[str, ModuleInfo] = {}
         self.classes: dict[str, ClassInfo] = {}
         self._by_qualname: dict[str, str] = {}
+        self._by_short_name: dict[str, list[str]] = {}
         self._facts_by_qualname: dict[str, SymbolFact] = {}
         self._scope_bindings: dict[str, dict[str, Any]] = {}
         self._scope_modules: dict[str, str] = {}
@@ -386,6 +387,7 @@ class _Builder:
                 node_id = self._add_node(kind, fact.qualname, module.path, fact.lineno,
                                          fact.end_lineno, meta)
                 self._by_qualname[fact.qualname] = node_id
+                self._by_short_name.setdefault(fact.qualname.split(".")[-1], []).append(node_id)
                 self._facts_by_qualname[fact.qualname] = fact
                 self._scope_modules.setdefault(fact.qualname, module.name)
                 if fact.kind == "class":
@@ -1562,11 +1564,7 @@ class _Builder:
         return None, sorted(set(candidates))
 
     def _candidates(self, name: str) -> list[str]:
-        matches = [
-            node_id for qualname, node_id in self._by_qualname.items()
-            if qualname.split(".")[-1] == name
-        ]
-        return sorted(set(matches))[:8]
+        return sorted(set(self._by_short_name.get(name, ())))[:8]
 
     # ------------------------------------------------------------------
     # Coverage

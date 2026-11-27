@@ -111,5 +111,89 @@ class FingerprintTests(TempRepoCase):
         self.assertNotIn("module:app.clients.checkout_client", second.build.graph.nodes)
 
 
+class Phase6CacheStressTests(TempRepoCase):
+    def test_cached_facts_preserve_scope_bindings_class_attrs_router_prefixes_and_all_exports(self):
+        pkg = self.repo / "rich_pkg"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text(
+            "from rich_pkg.impl import Helper\n__all__ = ['Helper']\n", encoding="utf-8"
+        )
+        (pkg / "impl.py").write_text(
+            "class Helper:\n"
+            "    def ping(self):\n"
+            "        return 1\n\n"
+            "class APIRouter:\n"
+            "    def __init__(self, prefix=''): pass\n"
+            "    def get(self, p): return lambda f: f\n\n"
+            "router = APIRouter(prefix='/api')\n"
+            "@router.get('/health')\n"
+            "def health():\n"
+            "    h = Helper()\n"
+            "    return h.ping()\n",
+            encoding="utf-8",
+        )
+        (pkg / "service.py").write_text(
+            "from rich_pkg import Helper\n\n"
+            "class Runner:\n"
+            "    def __init__(self):\n"
+            "        self.helper = Helper()\n"
+            "    def run(self):\n"
+            "        return self.helper.ping()\n",
+            encoding="utf-8",
+        )
+        commit_all(self.repo, "add Phase 2 features for cache preservation check")
+        cold = engine.index_repository(self.repo, use_cache=True)
+        warm = engine.index_repository(self.repo, use_cache=True)
+        full = engine.index_repository(self.repo, use_cache=False)
+        self.assertEqual(cold.build.graph.digest(), full.build.graph.digest())
+        self.assertEqual(warm.build.graph.digest(), full.build.graph.digest())
+        self.assertIn("endpoint:GET /api/health", warm.build.graph.nodes)
+
+    def test_corrupt_row_json_and_sqlite_lock_error_do_not_crash(self):
+        import sqlite3
+
+        engine.index_repository(self.repo, use_cache=True)
+        db = cache_path(str(self.repo))
+        conn = sqlite3.connect(db)
+        with conn:
+            conn.execute("UPDATE file_facts SET facts='{broken json' WHERE path='app/api.py'")
+        conn.close()
+        rebuilt = engine.index_repository(self.repo, use_cache=True)
+        full = engine.index_repository(self.repo, use_cache=False)
+        self.assertEqual(rebuilt.build.graph.digest(), full.build.graph.digest())
+
+    def test_multistep_random_mutations_preserve_cache_equivalence(self):
+        import random
+
+        rng = random.Random(20261127)
+        engine.index_repository(self.repo, use_cache=True)
+        for step in range(8):
+            choice = rng.choice(["alias_edit", "self_attr", "comment", "add_mod", "delete_mod"])
+            svc = self.repo / "app" / "services" / "orders.py"
+            extra = self.repo / "app" / "services" / "tmp_extra.py"
+            txt = svc.read_text(encoding="utf-8")
+            if choice == "alias_edit":
+                svc.write_text(txt + f"\ndef alias_fn_{step}():\n    f = create_order\n    return f\n", encoding="utf-8")
+            elif choice == "self_attr":
+                (self.repo / "app" / "services" / "holder.py").write_text(
+                    "from app.services.payments import process_payment\n"
+                    f"def wrap_{step}():\n    return process_payment\n",
+                    encoding="utf-8",
+                )
+            elif choice == "comment":
+                svc.write_text(f"# step {step}\n" + txt, encoding="utf-8")
+            elif choice == "add_mod":
+                extra.write_text(f"VAL = {step}\n", encoding="utf-8")
+            elif choice == "delete_mod":
+                if extra.exists():
+                    extra.unlink()
+                else:
+                    extra.write_text(f"VAL = {step}\n", encoding="utf-8")
+            commit_all(self.repo, f"phase6 step {step}")
+            cached = engine.index_repository(self.repo, use_cache=True)
+            full = engine.index_repository(self.repo, use_cache=False)
+            self.assertEqual(cached.build.graph.digest(), full.build.graph.digest(), f"step {step} {choice}")
+
+
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

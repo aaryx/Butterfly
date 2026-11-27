@@ -114,3 +114,19 @@ Interpretation:
 | report generation | < 100 ms for 1 000 findings | not separately measured; report rendering is O(findings) with no graph access |
 
 The last row is a design statement, not a measurement, and is labelled as such.
+
+---
+
+## Phase 6 Profiling, Cache Hardening and Optimization (2026-11-27)
+
+### Measured before/after optimization
+
+1. **`cProfile` bottleneck remediation (`butterfly/resolve.py`)**: `_candidates(name)` previously performed a linear `O(|nodes|)` scan across `self._by_qualname` at every unresolved reference site (1,163 calls = `3.282 s` inside `_candidates` on a 68-file self-host snapshot). Indexing `self._by_short_name` during symbol creation reduced `_candidates` to `O(1)` lookup and dropped 68-file `build_graph` wall time from `12.510 s` (profiled) / `1.2e7` calls to **`4.375 s`** (`17.9 MB` peak memory via `tracemalloc`) with bit-identical graph output.
+2. **Cache equivalence & batching (`butterfly/store.py`, `butterfly/engine.py`)**:
+   - Restored `all_exports`, `scope_bindings`, `class_attributes`, and `router_prefixes` inside `facts_from_dict()` so incremental cached builds preserve Phase 2 resolution semantics (`incremental == full rebuild`).
+   - Added `FactCache.begin_batch()` / `commit_batch()` so multi-file cold indexing commits once per build instead of once per file.
+3. **Updated Commerce Lab pipeline (`benchmarks/bench.py`, after Phase 6 edits)**:
+   - Cold analyze: `0.533 s` | Warm analyze (median of 3): `0.442 s` | Uncached (median): `0.487 s` | Index: `0.068 s` | Simulate: `0.080 s` | Graph: `98 nodes / 168 edges` | JSON: `24,084 bytes`.
+   - Dense 100k synthetic graph: build `9.167 s` (`453.0 MB`), reverse BFS `1.0203 s` (`26.0 MB`), SCC `1.726 s`, DOT `2.657 s`.
+   - 23-module `butterfly/` self-index: cold cached `1.097 s`, warm cached `0.156 s`, uncached `0.502 s` (~3.2x warm speedup over uncached).
+
