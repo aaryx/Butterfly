@@ -4,7 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| 0.1.x | yes (current alpha) |
+| `0.5.0b1` (`0.5.x`) | yes (public beta candidate; bug fixes & security fixes) |
+| `< 0.5` | no (superseded alpha/beta series) |
 
 ## Reporting a vulnerability
 
@@ -45,8 +46,7 @@ Not guaranteed (see `docs/THREAT_MODEL.md` §4):
 - protection against terminal escape sequences beyond control-character stripping
   (bidi/format characters are not normalised);
 - a complete Git sandbox (`git` still reads the repository's own config);
-- SHA-pinned CI actions (currently tag-pinned — DEF-0018);
-- an SBOM or signed artefacts (not yet produced — DEF-0019).
+- cryptographic artifact signatures (Sigstore/GPG signing is not yet enabled; SHA-256 checksums, build provenance manifests, SHA-pinned CI actions, and CycloneDX 1.5 SBOM `docs/sbom.cdx.json` are produced).
 
 **No claim of "zero vulnerabilities" is made.** The dependency surface is zero
 runtime packages plus CPython and Git, which is a statement about the surface, not

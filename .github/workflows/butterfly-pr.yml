@@ -33,9 +33,9 @@ jobs:
         with:
           python-version: "3.13"
 
-      # Replace with a pinned reference to your Butterfly checkout or wheel.
+      # Pin the exact beta version or internal wheel you have audited.
       - name: Install Butterfly
-        run: python -m pip install "butterfly @ git+https://example.invalid/butterfly@v0.1.0"
+        run: python -m pip install "butterfly-change-intelligence==0.5.0b1"
 
       - name: Analyse the pull request
         id: impact

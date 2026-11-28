@@ -1,6 +1,6 @@
 # Skill inventory
 
-Measured at `D:/Project/Butterfly` on 2026-11-27 by scanning the two installed
+Measured in the repository workspace on 2026-11-27 by scanning the two installed
 directories and `skills-lock.json`.
 
 ## 1. What is installed
@@ -32,7 +32,7 @@ directories and `skills-lock.json`.
 | `vercel-labs/skills` | 1 |
 
 The mission's headline number (140 local, 31 global, 171 unique) could not be
-verified for the global library (`D:/Project/Skills` was not inspected: it is
+verified for the external global library (the external path was not inspected: it is
 outside this workspace and no path was authorised). The local inventory is 140 and
 is what this document measures.
 

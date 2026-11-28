@@ -15,6 +15,12 @@ proposed change:
 It is a Python analysis engine with **zero runtime dependencies**, no network
 access, and no code execution. It reports what it cannot see instead of guessing.
 
+> [!IMPORTANT]
+> **Scope & Safety Notice (`0.5.0b1` Public Beta)**
+> - **Butterfly identifies *potential* consequences; it does not prove the absence of bugs, regressions, or runtime failures.**
+> - A `PASS` verdict or an empty test list never guarantees a change is safe. Unanalyzed languages, dynamic dispatch, and missing repositories always report `PARTIAL` rather than guessing.
+> - **Recommended rollout:** Run Butterfly in **report-only CI mode first** (`butterfly check` without `--strict`, `continue-on-error: true` or artifact-only PR summaries) to calibrate limitations before enforcing blocking `--strict` gates.
+
 ```
 BUTTERFLY
 Software Change Intelligence
@@ -94,29 +100,36 @@ attaches evidence to every claim.
   SQL, OpenAPI JSON, and supported config formats are counted as `unsupported` and force `PARTIAL`.
 - It does not prove that unselected tests cannot fail.
 
-## Installation
+## Installation (2-Minute Setup)
 
-Requires Python 3.11+ (verified on 3.14) and Git on `PATH`. Zero third-party Python
-runtime dependencies (`dependencies = []` in `pyproject.toml`). Optional TypeScript/JavaScript
-Compiler API extraction uses isolated Node + `typescript@5.9.3` under `.butterfly-backends/ts/`
-(verified with `butterfly backend doctor typescript`; never required for Python analysis).
-
-**Verified methods:**
+Requires **Python 3.11+** and **Git** on `PATH`. Zero third-party Python runtime dependencies (`dependencies = []` in `pyproject.toml`).
 
 ```bash
-# Option A: Build and install wheel / editable package
-python -m pip install -e .        # verified inside isolated .venv
-butterfly --version               # console entry point
-butterfly backend doctor          # inspect optional TS/JS Compiler API availability
+# Option A: Install release package (or local wheel / editable checkout)
+pip install "butterfly-change-intelligence==0.5.0b1"   # or: pip install -e .
+butterfly --version
+butterfly init
 
-# Option B: Run directly from checkout without install
+# Option B: Optional TypeScript / JavaScript backend (isolated Node host, non-executing)
+npm --prefix .butterfly-backends/ts install --ignore-scripts --no-save --no-audit --no-fund typescript@5.9.3
+butterfly backend doctor typescript
+
+# Option C: Run directly from checkout without install
 cd /path/to/butterfly
 python -m butterfly --version
 python -m butterfly --path /path/to/your/repo status
 ```
 
-Build and distribution artifacts (wheel + sdist) are validated via `python -m build --no-isolation`
-and `twine check dist/*`.
+### Compatibility Matrix
+
+| Component | Supported / Minimum | Verified Environments | Notes |
+|---|---|---|---|
+| **Python** | `>= 3.11` | `3.11`, `3.13` (Ubuntu, Windows, macOS CI); `3.14.3` (Windows 11 local) | Pure Python stdlib core; `0` third-party PyPI runtime dependencies |
+| **OS** | Linux, Windows, macOS | GitHub Actions `ubuntu-latest`, `windows-latest`, `macos-latest` | Tested with `core.autocrlf` variations; Windows symlink test skips cleanly |
+| **Node / TS (Optional)** | Node LTS + `typescript@5.9.3` | Node `v24.14.1` + `typescript@5.9.3` (local); `typescript@5.9.3` across all CI OSes | Only needed for `.ts`/`.tsx`/`.js`/`.jsx` analysis; degrades explicitly to `PARTIAL` if absent |
+| **Git** | Modern Git CLI (`cat-file --batch`) | Standard Ubuntu/macOS/Windows Git | Strictly read-only plumbing; hooks, fsmonitor, and diff drivers disabled |
+
+Build and distribution artifacts (wheel + sdist) are validated via `python -m build --no-isolation` and `twine check dist/*`.
 
 ## Quick start
 
@@ -136,7 +149,7 @@ cd /tmp/butterfly-lab
 git init -q && git add -A && git -c user.email=dev@example.com -c user.name=dev commit -qm base
 sed -i 's/def process_payment(order_id, amount/def process_payment(order_id/' app/services/payments.py
 git add -A && git -c user.email=dev@example.com -c user.name=dev commit -qm 'drop amount parameter'
-cd /d/Project/Butterfly   # back to the Butterfly checkout
+cd -   # back to the Butterfly checkout
 
 python -m butterfly --path /tmp/butterfly-lab init
 python -m butterfly --path /tmp/butterfly-lab analyze --base HEAD~1 --head HEAD
@@ -247,34 +260,40 @@ Full capability matrix, including what is *not* supported and why:
 
 ## Architecture
 
-```
-snapshots (fs | index | Git tree | overlay)
-   → extraction (Python ast → facts)
-   → resolution (namespaces, imports, calls, SQL, config, events, workflows)
-   → graph (typed nodes/edges, snapshot-scoped, invariants enforced)
-   → semantic diff (typed change set)
-   → impact (per-category propagation + evidence paths)
-   → uncertainty (limitations, status)  → policy (verdicts)  → report
+```mermaid
+flowchart LR
+    S["Read-Only Snapshots (fs | Git index | git cat-file | overlay)"] --> E["Non-Executing Extractors (Python AST | Isolated TS CompilerHost | SQL/OpenAPI/Config)"]
+    E --> R["Deterministic Resolver & Unresolved Ledger"]
+    R --> G["Typed Consequence Graph (16 node kinds, 15 edge kinds)"]
+    G --> SD["Semantic Git Diff"]
+    SD --> IP["Per-Rule Consequence Propagation + Evidence Paths"]
+    E --> U["Uncertainty Tracker (COMPLETE / PARTIAL)"]
+    G --> IP
+    U --> P["Policy Engine & Test Selection Plan"]
+    IP --> P
+    P --> OUT["Human / JSON / Markdown / SARIF + Bounded Evidence Slices"]
 ```
 
-Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
-[docs/GRAPH_MODEL.md](docs/GRAPH_MODEL.md),
-[docs/DOMAIN_MODEL.md](docs/DOMAIN_MODEL.md).
+Butterfly separates **graph/evidence truth**, **analysis completeness (`COMPLETE` / `PARTIAL`)**, and **policy verdicts (`PASS` / `WARN` / `FAIL` / `UNKNOWN`)**. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
+[docs/GRAPH_MODEL.md](docs/GRAPH_MODEL.md), and [docs/DOMAIN_MODEL.md](docs/DOMAIN_MODEL.md).
 
 ## CI integration
 
+Start with **report-only CI integration** (non-blocking PR artifacts / SARIF) so teams can inspect `PARTIAL` limitation codes and unresolved dynamic sites before enabling `--strict`:
+
 ```yaml
-- uses: actions/checkout@v4
+- uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
   with: {fetch-depth: 0}          # merge-base comparison needs history
-- run: pip install -e .
-- run: butterfly check --base origin/${{ github.base_ref }} --head HEAD --strict --format sarif --output butterfly.sarif
-- uses: github/codeql-action/upload-sarif@v3
-  with: {sarif_file: butterfly.sarif}
+- run: pip install "butterfly-change-intelligence==0.5.0b1"
+- name: Report-only consequence check (recommended starting point)
+  continue-on-error: true
+  run: butterfly check --base origin/${{ github.base_ref }} --head HEAD --format sarif --output butterfly.sarif
 ```
 
+Once your codebase boundaries are clean, add `--strict` to fail builds (exit `4`) when `status == PARTIAL`.
 Shallow clones: pass `--base` with a fetched ref, or run `git fetch --deepen`.
 Missing base commits produce exit 2 with a message, never a silent empty analysis.
-A sample workflow is in `.github/workflows/butterfly-pr.yml`.
+A ready-to-copy sample workflow is in `.github/workflows/butterfly-pr.yml`.
 
 ## Security and privacy
 
@@ -311,14 +330,15 @@ Empirical call-site & commit evaluation across three frozen SHA-256 corpora
 
 - **External Python (`requests`, `click`, `httpx`, `flask`, `fastapi` — 320 sites, 52 commits):** overall F1 `0.9774` (`held_out P=1.0000, R=0.9875, F1=0.9937`, `0/34` unknown FPs), commit `semAcc=0.9808`.
 - **External TypeScript/JS (`zod`, `commander`, `got`, `hono` — 367 sites, 51 commits):** overall `P=0.9664, R=0.9600, F1=0.9632`, `held_out F1=0.9600` (`0/67` unknown FPs), commit `semAcc=0.9804` (`held_out=1.0000`, `0` parse errors across 1,217 files).
-- **Fresh Unseen Holdout (`jinja`, `anyio`, `ky`, `ufo`, `immer`, `ofetch`, `marked` — 555 sites, 116 commits):** overall `P=0.9661, R=0.9415, F1=0.9536`, **`0/89` unknown FPs** (`immer`/`ky`/`marked` `1.0000` F1), commit `semAcc=0.8534`, `evPath=1.0000`, `0` parse errors.
+- **Fresh Unseen Holdout (`jinja`, `anyio`, `ky`, `ufo`, `immer`, `ofetch`, `marked` — 555 sites, 116 commits):** overall `P=0.9661, R=0.9415, F1=0.9536`, **`0/89` unknown FPs** (`immer`/`ky`/`marked` `1.0000` F1); untouched baseline commits `semAcc=0.8534` (`evPath=1.0000`, `0` parse errors), rising to `semAcc=0.8793` (`noop=21/27`, `fileR=0.8365`) after general TypeScript barrel-export and `.github/` workflow fixes.
 
 ## Known limitations
 
-1. **Dynamic dispatch & dynamic imports stay unresolved.** Butterfly refuses to guess dynamic calls (`obj[k]()`, `import_module(var)`), which keeps precision high (`0` unknown FPs on 156+ unseen dynamic sites) while flagging incomplete visibility as `PARTIAL`.
-2. **Contract & schema depth.** OpenAPI `$ref` external chains and YAML OpenAPI bodies remain out of scope (YAML contracts emit an explicit note); SQL parses a conservative DDL/DML subset.
-3. **Scoped vs repo completeness.** `--strict` enforces repo-wide completeness (exits `4` if any unresolved item exists); PR workflows can use `--scope change --require-complete` while keeping global `PARTIAL` visible.
-4. **Hosted multi-OS CI status.** All 275 tests, `106/106` mutants, `78,750` fuzz executions, and packaging checks pass on Windows 11; hosted Linux and macOS CI runs (`B-06`) await push approval to GitHub. See [docs/engineering/RELEASE_GATES.md](docs/engineering/RELEASE_GATES.md).
+1. **Dynamic dispatch & dynamic imports stay unresolved.** Butterfly refuses to guess dynamic calls (`obj[k]()`, `import_module(var)`), which keeps precision high (`0` unknown FPs on 190 unseen dynamic sites across all three corpora) while flagging incomplete visibility as `PARTIAL`.
+2. **Comment/JSDoc edits & out-of-root paths.** Butterfly intentionally classifies comment-only, formatting-only, and JSDoc-only edits as semantically neutral; CI/GitHub workflow metadata under `.github/` is excluded from runtime `CONFIG_KEY` extraction.
+3. **Contract & schema depth.** OpenAPI `$ref` external chains and YAML OpenAPI bodies remain out of scope (YAML contracts emit an explicit note); SQL parses a conservative DDL/DML subset.
+4. **Scoped vs repo completeness.** `--strict` enforces repo-wide completeness (exits `4` if any unresolved item exists); PR workflows can use `--scope change --require-complete` while keeping global `PARTIAL` visible.
+5. **Artifact verification status.** SHA-256 checksums, CycloneDX 1.5 SBOM (`docs/sbom.cdx.json`), and a release provenance manifest are produced; cryptographic artifact signatures (Sigstore/GPG) remain future work. See [docs/engineering/RELEASE_GATES.md](docs/engineering/RELEASE_GATES.md).
 
 ## Roadmap
 

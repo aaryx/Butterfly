@@ -2,9 +2,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "serialNumber": "urn:uuid:7c42d9b8-4a12-4c7a-9b1c-bf0000000100",
-  "version": 5,
+  "version": 6,
   "metadata": {
-    "timestamp": "2026-11-28T01:25:00Z",
+    "timestamp": "2026-11-28T10:55:00Z",
     "tools": [
       {
         "vendor": "Butterfly",
@@ -81,7 +81,7 @@
   ],
   "dependencies": [
     {
-      "ref": "butterfly@0.1.0",
+      "ref": "butterfly-change-intelligence@0.5.0b1",
       "dependsOn": [
         "cpython-stdlib@3.14.3"
       ]

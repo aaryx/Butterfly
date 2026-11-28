@@ -331,6 +331,74 @@ class TypeScriptBackendTests(unittest.TestCase):
             self.assertNotIn("src.impl.Alpha.secret", neg_targets)
             self.assertEqual(neg_targets, set())
 
+    def test_ts_checker_fallback_and_barrel_reexport_diff_and_ci_yaml_neutrality(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = _ts_repo(
+                {
+                    ".butterfly/config.json": json.dumps(
+                        {"schema_version": 1, "languages": ["python", "typescript", "javascript"]}
+                    ),
+                    ".github/workflows/ci.yml": "name: CI\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n",
+                    "src/internal.ts": (
+                        "export interface PublicOpts { readonly flag: boolean; }\n"
+                        "export interface ExtraDraft { readonly extra: number; }\n"
+                        "export class Box {\n"
+                        "  constructor(public v: number) {}\n"
+                        "  readVal(): number { return this.v; }\n"
+                        "}\n"
+                        "export function makeInferredBox() {\n"
+                        "  return new Box(1);\n"
+                        "}\n"
+                        "export function ping(): number { return 7; }\n"
+                        "export const apiBag = { ping };\n"
+                    ),
+                    "src/index.ts": "export { PublicOpts, Box, makeInferredBox, apiBag } from './internal';\n",
+                    "src/consumer.ts": (
+                        "import { makeInferredBox, apiBag } from './index';\n"
+                        "export function consume(): number {\n"
+                        "  const b = makeInferredBox();\n"
+                        "  return b.readVal() + apiBag.ping();\n"
+                        "}\n"
+                    ),
+                },
+                Path(td),
+            )
+            # Modify CI workflow only and add barrel re-export
+            (repo / ".github" / "workflows" / "ci.yml").write_text(
+                "name: CI\non: [push, pull_request]\njobs:\n  test:\n    runs-on: macos-latest\n",
+                encoding="utf-8",
+            )
+            (repo / "src" / "index.ts").write_text(
+                "export { PublicOpts, ExtraDraft, Box, makeInferredBox, apiBag } from './internal';\n",
+                encoding="utf-8",
+            )
+            commit_all(repo, "update ci workflow and add barrel reexport")
+
+            analysis = engine.analyze_repository(
+                str(repo), mode="base-head", base="HEAD~1", head="HEAD", use_cache=False
+            )
+            changes = analysis.change_set.changes
+            changed_quals = {(c.qualname, c.category) for c in changes}
+            # Barrel re-export change must emit module signature_changed & consumer import edge must exist
+            self.assertIn(("src", "signature_changed"), changed_quals)
+            import_edges = {
+                (analysis.build_new.graph.nodes[e.src].qualname, analysis.build_new.graph.nodes[e.dst].qualname)
+                for e in analysis.build_new.graph.edges.values()
+                if e.kind.value == "imports"
+            }
+            self.assertIn(("src.consumer", "src"), import_edges)
+            # GitHub workflow YAML keys must NOT pollute semantic config_key diffs
+            self.assertFalse(any(c.node_kind == "config_key" for c in changes))
+            # TypeScript compiler checker fallback must resolve inferred-return method and object-bag call
+            edges = analysis.build_new.graph.edges.values()
+            checker_methods = {
+                (analysis.build_new.graph.nodes[e.src].qualname, analysis.build_new.graph.nodes[e.dst].qualname, e.method)
+                for e in edges
+                if e.kind.value == "calls"
+            }
+            self.assertIn(("src.consumer.consume", "src.internal.Box.readVal", "ts_typechecker"), checker_methods)
+            self.assertIn(("src.consumer.consume", "src.internal.ping", "ts_typechecker"), checker_methods)
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

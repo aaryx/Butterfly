@@ -6,20 +6,23 @@ behaviour that exists in the tagged tree.
 
 ## [0.5.0b1] — 2026-11-28
 
-Mission 5 / 5.1 initial public beta release candidate (`butterfly-change-intelligence`,
+Public beta release candidate (`butterfly-change-intelligence`,
 `version = "0.5.0b1"`, `ADAPTER_VERSION = "0.5.1"`, zero third-party Python runtime
-dependencies; Windows 11, Ubuntu, and macOS verified via GitHub Actions CI run `46059044910`).
+dependencies; Windows 11, Ubuntu, and macOS CI verified).
 
 ### Added & Changed
+- **TypeScript Barrel Re-Exports, `.github/` Neutrality & Checker Coverage (`0.5.0b1` RC Closure)**:
+  - `butterfly/resolve.py`: added canonical `_module_export_signature` hashing on `NodeKind.MODULE` so TypeScript/JS barrel re-export changes (`export { ... } from '...'`, `export * from '...'`, `export default ...`) emit deterministic `signature_changed` diffs without breaking comment/whitespace invariance; excluded `.github/` CI workflow YAML metadata from runtime `NodeKind.CONFIG_KEY` extraction and added file locations to `CONFIG_KEY` declarations.
+  - Added direct unit & integration regression coverage for `_resolve_ts_checker_target` (`ts_typechecker` fallback on inferred return types and object-bag calls), `_follow_export`, `_resolve_module_chain`, `_resolve_nested_definition`, and `_resolve_instance_attr_chain` (`tests/test_typescript.py`, `tests/test_branch_completion.py`), raising `butterfly/resolve.py` from `88.24%/79.25%` to **`92.03%` statement / `84.57%` branch** (`_resolve_ts_checker_target` at 100%).
+  - Public beta launch readiness: updated `README.md` (Mermaid architecture diagram, 2-min quick install, Python/Node compatibility matrix, explicit no-proof disclaimers & report-only CI guidance), `SECURITY.md`, `.github/workflows/butterfly-pr.yml`, `.github/ISSUE_TEMPLATE/beta_feedback.md`, `docs/sbom.cdx.json` (`v6`), `docs/RELEASE_NOTES_0.5.0b1.md`, `docs/LAUNCH_MATERIALS_0.5.0b1.md`, and `docs/RELEASE_PROVENANCE_0.5.0b1.json`.
 - **TypeScript/JavaScript Recall Remediation (`987bd87`)**:
   - `butterfly/_ts_extractor.cjs`, `butterfly/tsadapter.py`, `butterfly/resolve.py` (`ADAPTER_VERSION = "0.5.1"`): nested `FunctionDeclaration` binding capture, inline arrow/function-expr parameter locals, `PropertyAccessChain`/`CallChain`/`NonNullExpression` chains, guarded `resolveCallViaChecker` rejecting signatures/`.d.ts`/any/unknown/ambiguous unions/outside-repo paths, batch budget `120` + split-retry on code `2`.
   - External TS/JS corpus (`eval_ts_external.py`, 367 sites): held-out F1 jumped **`0.8664 -> 0.9600`**, overall **`0.9632`**, **`unkFP = 0/67`**, commit `semAcc = 0.9804` (`held_out = 1.0000`).
 - **Fresh Independent Unseen Holdout Evaluation (`benchmarks/eval_fresh.py`, `docs/evaluation/FRESH_EVALUATION.md`)**:
-  - 7 unseen repositories (`jinja`, `anyio`, `ky`, `ufo`, `immer`, `ofetch`, `marked`) with frozen SHA-256 manifests (`555` call sites, `116` commits): overall call-site `P=0.9661, R=0.9415, F1=0.9536`, **`0/89` unknown FPs**, commits `semAcc=0.8534`, `evPath=1.0000`, `0` parse errors across all `116` commits.
-- **Release-Audit & Multi-OS CI Closure (`0.5.0b1`)**:
-  - Multi-OS CI (`ubuntu-latest`, `windows-latest`, `macos-latest` x Python `3.11`/`3.13`, `benchmark smoke`, `build sdist and wheel`): fixed Python 3.11 `shutil.rmtree(..., onerror=...)` compatibility in `tests/test_distributed_lab.py` and `core.autocrlf` normalization in `tests/test_discovery_git_engine.py`.
-  - Remediated independent release-audit findings: removed `EdgeKind.DEFINES` propagation from `RULES["schema_object_removed"]` (`butterfly/impact.py`), removed untrusted `cwd` TypeScript backend resolution (`butterfly/tsadapter.py`, `butterfly/_ts_extractor.cjs`), propagated workspace blocking ambiguities/unsupported code/parse errors/truncation into `PARTIAL` completeness (`butterfly/workspace.py`), added safe `_as_int` & URL/route redaction in `butterfly/evidence.py` and `util.redact_secrets()`, and updated SBOM (`docs/sbom.cdx.json` `v5`, `butterfly-change-intelligence@0.5.0b1`).
-  - Final local metrics: **`276` unit tests (`275` pass, `1` documented Windows symlink skip)**, separate **`93.35%` statement (`8,453/9,055`)** & **`85.42%` branch (`3,328/3,896`)**, **`106/106` (100.0%) KILLED** mutants, and **30-minute sustained fuzzing (`1,168,650` executions in `1,803.307s`, peak `6.11 MB`, `0` failures)** + `3,150`-run post-audit fuzz sanity (`0` failures).
+  - 7 unseen repositories (`jinja`, `anyio`, `ky`, `ufo`, `immer`, `ofetch`, `marked`) with frozen SHA-256 manifests (`555` call sites, `116` commits): overall call-site `P=0.9661, R=0.9415, F1=0.9536`, **`0/89` unknown FPs**, `0` parse errors across all `116` commits; untouched baseline commit `semAcc=0.8534`, rising post-remediation (barrel re-exports + `.github/` workflow neutrality) to **`semAcc=0.8793` (`noop=21/27`, `fileR=0.8365`, `evPath=1.0000`)**.
+- **Final Frozen-Source Verification (`0.5.0b1`)**:
+  - Final local metrics on frozen source: **`278` unit tests (`277` pass, `0` fail, `1` documented Windows symlink skip)**, separate **`93.90%` statement (`8,517/9,070`)** & **`86.40%` branch (`3,373/3,904`)**, **`106/106` (100.0%) KILLED** mutants, and **30-minute sustained fuzzing (`1,285,200` executions in `1,802.689s`, `408` rounds, peak `6.42 MB`, `0` failures)**.
+  - Verified clean wheel (`SHA256: 9999BB985FDA4D280547A097EA2B841C56586F3BBBD87D50741EF7E249D815CA`) & sdist (`SHA256: ACA93DE6A52777EC7131144E42C4E87E32A02895C5AB4FE3971FFCB51743D959`), outside-checkout CLI execution, optional TS `5.9.3` backend detection, and `scripts/flagship_demo.py`.
 
 ## [0.4.0-distributed-beta] — 2026-11-27
 

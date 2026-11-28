@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "package": "butterfly-change-intelligence",
+  "version": "0.5.0b1",
+  "adapter_version": "0.5.1",
+  "analysis_schema_version": 1,
+  "pypi_name_check": {
+    "package": "butterfly-change-intelligence",
+    "url": "https://pypi.org/pypi/butterfly-change-intelligence/json",
+    "http_status": 404,
+    "status": "unclaimed_available_not_published",
+    "checked_utc": "2026-11-28T10:51:30Z"
+  },
+  "artifacts": [
+    {
+      "filename": "butterfly_change_intelligence-0.5.0b1-py3-none-any.whl",
+      "type": "wheel",
+      "size_bytes": 197140,
+      "sha256": "9999BB985FDA4D280547A097EA2B841C56586F3BBBD87D50741EF7E249D815CA",
+      "twine_check": "PASSED"
+    },
+    {
+      "filename": "butterfly_change_intelligence-0.5.0b1.tar.gz",
+      "type": "sdist",
+      "size_bytes": 273771,
+      "sha256": "ACA93DE6A52777EC7131144E42C4E87E32A02895C5AB4FE3971FFCB51743D959",
+      "twine_check": "PASSED"
+    }
+  ],
+  "sbom": {
+    "path": "docs/sbom.cdx.json",
+    "format": "CycloneDX-1.5",
+    "version": 6,
+    "sha256": "7BE6B2B9031EDD1AD7C6E00AA3AA2D852953553A9855B1102771F07800134C5C"
+  },
+  "verification_on_frozen_source": {
+    "unittest": {
+      "run": 278,
+      "passed": 277,
+      "failed": 0,
+      "skipped": 1,
+      "skip_reason": "Windows symlink privilege"
+    },
+    "coverage": {
+      "statement": "8517/9070 (93.90%)",
+      "branch": "3373/3904 (86.40%)",
+      "resolve_py": "92.03% stmt / 84.57% branch"
+    },
+    "mutation": {
+      "killed": 106,
+      "total": 106,
+      "rate": "100.0%"
+    },
+    "fuzzing_30m": {
+      "seed": 20261127,
+      "rounds": 408,
+      "duration_s": 1802.689,
+      "total_executions": 1285200,
+      "failures": 0,
+      "peak_traced_mb": 6.42
+    },
+    "eval_fresh_untouched_baseline": {
+      "sites": 555,
+      "site_f1": 0.9536,
+      "unk_fp": "0/89",
+      "commits": 116,
+      "sem_acc": 0.8534,
+      "ev_path": 1.0,
+      "parse_errors": 0
+    },
+    "eval_fresh_post_remediation": {
+      "commits": 116,
+      "sem_acc": 0.8793,
+      "noop": "21/27",
+      "file_r": 0.8365,
+      "ev_path": 1.0,
+      "parse_errors": 0
+    }
+  }
+}

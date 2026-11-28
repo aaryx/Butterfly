@@ -748,5 +748,125 @@ class StoreFailureFusionConflictAndResolveBranchTests(TempRepoCase):
             self.assertIn("AMBIGUOUS_PACKAGE_OWNER", codes)
 
 
+class ResolveInternalBranchCompletionTests(TempRepoCase):
+    def test_resolve_ts_checker_target_and_module_chain_and_attr_branches(self) -> None:
+        from butterfly.pyextract import CallFact
+        from butterfly.resolve import Binding, _Builder
+
+        (self.repo / "pkg").mkdir(exist_ok=True)
+        (self.repo / "pkg" / "__init__.py").write_text("", encoding="utf-8")
+        (self.repo / "pkg" / "sub.py").write_text(
+            "def leaf():\n"
+            "    return 1\n"
+            "class Box:\n"
+            "    pass\n"
+            "ALIAS = Box\n"
+            "class Maker:\n"
+            "    def __init__(self):\n"
+            "        self.dep: Helper = Helper()\n"
+            "    def constructor(self):\n"
+            "        return self\n"
+            "    def act(self):\n"
+            "        return self.dep.ping()\n"
+            "class Helper:\n"
+            "    def ping(self):\n"
+            "        return 2\n"
+            "class BadAnnHolder:\n"
+            "    def __init__(self):\n"
+            "        self.bad: NoSuchType = 1\n"
+            "def outer():\n"
+            "    class NestedCls:\n"
+            "        def run(self):\n"
+            "            return 3\n"
+            "    def use_it():\n"
+            "        return NestedCls.run()\n"
+            "    return use_it()\n",
+            encoding="utf-8",
+        )
+        run_git(self.repo, "add", ".")
+        commit_all(self.repo, "resolve branches")
+
+        snap = fs_snapshot(str(self.repo), Config())
+        built = build_graph(snap)
+        gb = _Builder(snap, [], 1000)
+        gb._create_modules(built.facts)
+        gb._create_symbols()
+        gb._resolve_imports()
+
+        # _resolve_ts_checker_target fallback branches
+        call_empty = CallFact(
+            enclosing="pkg.sub", enclosing_class=None, parts=["x"], lineno=1,
+            local_names=[], positional_strings=[], n_args=0, keywords=[],
+        )
+        self.assertIsNone(gb._resolve_ts_checker_target(call_empty))
+
+        call_member = CallFact(
+            enclosing="pkg.sub", enclosing_class=None, parts=["m", "act"], lineno=1,
+            local_names=[], positional_strings=[], n_args=0, keywords=[],
+            resolved_target={"path": "./pkg/sub.py", "lineno": 999, "name": "act", "parent_name": "Maker", "is_ctor": False},
+        )
+        cand_member = gb._resolve_ts_checker_target(call_member)
+        self.assertIsNotNone(cand_member)
+        self.assertEqual(cand_member.method, "ts_typechecker")
+
+        call_ctor_parent = CallFact(
+            enclosing="pkg.sub", enclosing_class=None, parts=["Maker"], lineno=1,
+            local_names=[], positional_strings=[], n_args=0, keywords=[],
+            resolved_target={"path": "pkg/sub.py", "lineno": 999, "name": "Maker", "parent_name": "Maker", "is_ctor": True},
+        )
+        self.assertIsNotNone(gb._resolve_ts_checker_target(call_ctor_parent))
+
+        call_ctor_noparent = CallFact(
+            enclosing="pkg.sub", enclosing_class=None, parts=["Maker"], lineno=1,
+            local_names=[], positional_strings=[], n_args=0, keywords=[],
+            resolved_target={"path": "pkg/sub.py", "lineno": 999, "name": "Maker", "parent_name": None, "is_ctor": True},
+        )
+        self.assertIsNotNone(gb._resolve_ts_checker_target(call_ctor_noparent))
+
+        call_top = CallFact(
+            enclosing="pkg.sub", enclosing_class=None, parts=["leaf"], lineno=1,
+            local_names=[], positional_strings=[], n_args=0, keywords=[],
+            resolved_target={"path": "pkg/sub.py", "lineno": 999, "name": "leaf", "parent_name": None, "is_ctor": False},
+        )
+        self.assertIsNotNone(gb._resolve_ts_checker_target(call_top))
+
+        call_miss = CallFact(
+            enclosing="pkg.sub", enclosing_class=None, parts=["nope"], lineno=1,
+            local_names=[], positional_strings=[], n_args=0, keywords=[],
+            resolved_target={"path": "pkg/sub.py", "lineno": 999, "name": "missing_fn", "parent_name": None, "is_ctor": False},
+        )
+        self.assertIsNone(gb._resolve_ts_checker_target(call_miss))
+
+        # _follow_export default / submodule / external / missing
+        self.assertIsNone(gb._follow_export("no.such.mod", "x"))
+        self.assertEqual(gb._follow_export("pkg", "sub").kind, "module")
+        gb.modules["pkg"].bindings["ext_sym"] = Binding("external", "ext.pkg.sym")
+        self.assertEqual(gb._follow_export("pkg", "ext_sym").kind, "external")
+        gb.modules["pkg.sub"].facts.exports = [{"is_default": True, "target": "leaf"}]
+        self.assertEqual(gb._follow_export("pkg.sub", "default").kind, "symbol")
+
+        # _resolve_module_chain external, self, submodule walk, reexport, unknown attr
+        self.assertEqual(gb._resolve_module_chain("nonexistent.mod", []).kind, "external")
+        self.assertEqual(gb._resolve_module_chain("pkg.sub", []).kind, "ok")
+        self.assertEqual(gb._resolve_module_chain("pkg", ["sub"]).kind, "ok")
+        self.assertEqual(gb._resolve_module_chain("pkg", ["sub", "leaf"]).kind, "ok")
+        self.assertEqual(gb._resolve_module_chain("pkg", ["ext_sym"]).kind, "external")
+        gb.modules["pkg"].bindings["re_sub"] = Binding("module", "pkg.sub")
+        self.assertEqual(gb._resolve_module_chain("pkg", ["re_sub", "leaf"]).kind, "ok")
+        self.assertEqual(gb._resolve_module_chain("pkg", ["unknown_attr"]).kind, "unresolved_attribute")
+
+        # _resolve_nested_definition nested class chain + _resolve_instance_attr_chain + constant alias tail
+        nested_cand = gb._resolve_nested_definition("pkg.sub.outer.use_it", "NestedCls", ["run"], "pkg.sub")
+        self.assertIsNotNone(nested_cand)
+        self.assertEqual(nested_cand.method, "nested_scope_resolution")
+        self.assertEqual(gb._resolve_module_chain("pkg.sub", ["ALIAS"]).kind, "ok")
+        self.assertEqual(gb._resolve_module_chain("pkg.sub", ["ALIAS", "missing"]).kind, "instance_attribute")
+        self.assertEqual(gb._resolve_module_chain("pkg.sub", ["leaf", "missing"]).reason, "attribute_on_non_class")
+        attr_ok = gb._resolve_instance_attr_chain("pkg.sub.Maker", "dep", ["ping"], module_name="pkg.sub")
+        self.assertIsNotNone(attr_ok)
+        self.assertEqual(attr_ok.kind, "ok")
+        self.assertIsNone(gb._resolve_instance_attr_chain("pkg.sub.BadAnnHolder", "bad", ["ping"], module_name="pkg.sub"))
+
+
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

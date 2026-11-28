@@ -504,12 +504,39 @@ class _Builder:
         return proposed
 
     # -- modules and symbols --------------------------------------------
+    @staticmethod
+    def _module_export_signature(fact: FileFacts) -> str | None:
+        exports = getattr(fact, "exports", None) or []
+        if not exports:
+            return None
+        canonical = sorted(
+            (
+                str(exp.get("name") or ""),
+                str(exp.get("target") or ""),
+                str(exp.get("source") or ""),
+                bool(exp.get("is_default", False)),
+                bool(exp.get("is_reexport", False)),
+            )
+            for exp in exports
+            if isinstance(exp, dict)
+        )
+        if not canonical:
+            return None
+        return short_hash(json.dumps(canonical, separators=(",", ":")), 16)
+
     def _create_modules(self, facts: list[FileFacts]) -> None:
         for fact in facts:
             lang = getattr(fact, "language", "python") or "python"
+            meta: dict[str, Any] = {
+                "language": lang,
+                "is_package": fact.is_package,
+                "is_test_file": fact.is_test_file,
+            }
+            export_sig = self._module_export_signature(fact)
+            if export_sig is not None:
+                meta["hashes"] = {"signature": export_sig}
             node_id = self._add_node(NodeKind.MODULE, fact.module, fact.path, 1,
-                                     meta={"language": lang, "is_package": fact.is_package,
-                                           "is_test_file": fact.is_test_file})
+                                     meta=meta)
             self.modules[fact.module] = ModuleInfo(
                 name=fact.module,
                 path=fact.path,
@@ -1490,9 +1517,12 @@ class _Builder:
             lowered = entry.rel_path.lower()
             if "openapi" in lowered or "swagger" in lowered:
                 continue  # API artifacts are contracts, not configuration
+            if lowered.startswith(".github/"):
+                continue  # CI/workflow automation files are repository metadata, not runtime config
             keys = parse_config_keys(self.snapshot.text(entry.rel_path), entry.language or "")
             for key in keys:
                 self._add_node(NodeKind.CONFIG_KEY, key.lstrip("."),
+                               entry.rel_path, 0,
                                meta={"declared_in": entry.rel_path,
                                      "secret_like": is_secret_key(key)})
 
