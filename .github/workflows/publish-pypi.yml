@@ -154,10 +154,12 @@ jobs:
         run: python -m pip install --disable-pip-version-check "twine==7.0.0"
 
       - name: twine check the distributions
-        run: python -m twine check --strict dist/*
+        # Only real distributions: the checksum manifest is not one.
+        run: python -m twine check --strict dist/*.whl dist/*.tar.gz
 
       - name: Record the verified digests
-        run: sha256sum dist/*.whl dist/*.tar.gz | tee dist/SHA256SUMS.verified.txt
+        # Bare filenames, so `sha256sum -c` works from any directory.
+        run: cd dist && sha256sum *.whl *.tar.gz | tee SHA256SUMS.verified.txt
 
       - name: Hand the verified distributions to the publishing job
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -189,14 +191,24 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: butterfly-dist
-          path: dist
+          path: verified
 
-      - name: Re-check the digests on the publishing side
+      - name: Re-check the digests and stage only distributions
         run: |
           set -euo pipefail
-          cd dist
+          cd verified
           sha256sum -c SHA256SUMS.verified.txt
-          ls -l
+          cd ..
+          # Publish directory must contain exactly the two distributions.
+          mkdir -p dist
+          cp verified/*.whl verified/*.tar.gz dist/
+          echo "publishing:"
+          ls -l dist
+          count="$(find dist -maxdepth 1 -type f | wc -l)"
+          if [ "${count}" -ne 2 ]; then
+            echo "::error::expected exactly 2 distributions, found ${count}"
+            exit 1
+          fi
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
