@@ -70,6 +70,17 @@ def apply_overlay(repo: Path, scenario: str) -> None:
 def build_repo(base: Path, *, scenario: str | None = None) -> Path:
     repo = base / "repo"
     shutil.copytree(COMMERCE, repo)
+    # Generated analysis artefacts are ignored working-tree state. Running the
+    # README quick start against the fixture in place creates them there, so they
+    # must never be copied into a scenario: a stale index/cache from another tree
+    # must not decide what a test sees. Tracked files (e.g. workflows.json) stay.
+    for generated in (
+        ".butterfly/index.json",
+        ".butterfly/cache.sqlite3",
+        ".butterfly/last-analysis.json",
+        ".butterfly/.gitignore",
+    ):
+        (repo / generated).unlink(missing_ok=True)
     run_git(repo, "init", "-q")
     run_git(repo, "add", "-A")
     run_git(repo, "commit", "-qm", "base")
