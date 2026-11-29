@@ -2,6 +2,10 @@
 
 **Small changes. Unseen consequences.**
 
+[![PyPI](https://img.shields.io/pypi/v/butterfly-change-intelligence?label=pypi&color=blue)](https://pypi.org/project/butterfly-change-intelligence/)
+[![Python](https://img.shields.io/pypi/pyversions/butterfly-change-intelligence?label=python)](https://pypi.org/project/butterfly-change-intelligence/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 Butterfly is a local-first software change intelligence CLI. It answers, for a
 proposed change:
 
@@ -104,11 +108,21 @@ attaches evidence to every claim.
 
 Requires **Python 3.11+** and **Git** on `PATH`. Zero third-party Python runtime dependencies (`dependencies = []` in `pyproject.toml`).
 
+Published on PyPI as [`butterfly-change-intelligence`](https://pypi.org/project/butterfly-change-intelligence/)
+(Trusted Publishing, no API tokens). `0.5.0b1` is a **beta**, so pip needs `--pre`
+or an exact pin:
+
 ```bash
-# Option A: Install release package (or local wheel / editable checkout)
-pip install "butterfly-change-intelligence==0.5.0b1"   # or: pip install -e .
+# Option A: Install from PyPI (beta)
+python -m pip install --pre "butterfly-change-intelligence==0.5.0b1"
 butterfly --version
 butterfly init
+
+# Option A2: Install the reviewed wheel/sdist from the GitHub release
+python -m pip install "https://github.com/aaryx/Butterfly/releases/download/v0.5.0b1/butterfly_change_intelligence-0.5.0b1-py3-none-any.whl"
+
+# Option A3: Install from a checkout (editable)
+pip install -e .
 
 # Option B: Optional TypeScript / JavaScript backend (isolated Node host, non-executing)
 npm --prefix .butterfly-backends/ts install --ignore-scripts --no-save --no-audit --no-fund typescript@5.9.3
