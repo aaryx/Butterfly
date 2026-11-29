@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "package": "butterfly-change-intelligence",
+  "version": "0.5.0b2",
+  "release_kind": "metadata_and_release_maintenance",
+  "product_behaviour_changed": false,
+  "adapter_version": "0.5.1",
+  "analysis_schema_version": 1,
+  "source_commit": "93437bed6dd10ca6bd9fdab123a95d90e4889739",
+  "source_tree_clean_at_build": true,
+  "source_commit_note": "Wheel and sdist were built with `python -m build` from this committed revision with a clean working tree. Later commits in this release are documentation-only (release notes, this manifest, docs/engineering/PROGRESS.md) and add no file that the wheel or sdist packages; the packaged `butterfly/` sources were re-verified byte-identical to this commit.",
+  "publication": {
+    "state": "prepared_not_published",
+    "pypi_project": "butterfly-change-intelligence",
+    "existing_release_untouched": {
+      "version": "0.5.0b1",
+      "tag": "v0.5.0b1",
+      "note": "The v0.5.0b1 tag was not moved, recreated or deleted, and the 0.5.0b1 PyPI release was not modified."
+    },
+    "publish_workflow": ".github/workflows/publish-pypi.yml",
+    "publish_workflow_defaults_removed": true,
+    "dispatch_requires": ["release_tag", "expected_commit", "version"]
+  },
+  "artifacts": [
+    {
+      "filename": "butterfly_change_intelligence-0.5.0b2-py3-none-any.whl",
+      "type": "wheel",
+      "size_bytes": 197439,
+      "sha256": "7e0eaab343b2099377190472db398daa832f5d28dd139442320cd00aa13454f3",
+      "twine_check_strict": "PASSED",
+      "metadata_project_urls": {
+        "Homepage": "https://github.com/aaryx/Butterfly",
+        "Repository": "https://github.com/aaryx/Butterfly",
+        "Documentation": "https://github.com/aaryx/Butterfly#readme",
+        "Issues": "https://github.com/aaryx/Butterfly/issues",
+        "Changelog": "https://github.com/aaryx/Butterfly/blob/main/CHANGELOG.md"
+      },
+      "requires_python": ">=3.11",
+      "requires_dist": null,
+      "packaged_source_files_byte_identical_to_source_commit": 33
+    },
+    {
+      "filename": "butterfly_change_intelligence-0.5.0b2.tar.gz",
+      "type": "sdist",
+      "size_bytes": 274597,
+      "sha256": "6454ffce7711f9e5e0aabf16d759cd3177ed32bdafb44cb8087924df6779328c",
+      "twine_check_strict": "PASSED",
+      "requires_python": ">=3.11",
+      "requires_dist": null,
+      "packaged_source_files_byte_identical_to_source_commit": 33
+    }
+  ],
+  "sbom": {
+    "path": "docs/sbom.cdx.json",
+    "format": "CycloneDX-1.5",
+    "version": 7,
+    "sha256": "a5086ef3d44f7b6e3ca9346d7a4ac69bdcf5b2c68307b28cc9331abd655ab53b",
+    "third_party_runtime_dependencies": 0
+  },
+  "verification": {
+    "unittest": {
+      "command": "python -m coverage run --branch --source=butterfly -m unittest discover -s tests -t .",
+      "run": 280,
+      "passed": 279,
+      "failed": 0,
+      "skipped": 1,
+      "skip_reason": "Windows symlink privilege",
+      "exit_code": 0
+    },
+    "coverage": {
+      "statement": "8517/9070 (93.90%)",
+      "branch": "3373/3904 (86.40%)",
+      "note": "Identical to the 0.5.0b1 figures; the release adds no product code path."
+    },
+    "mutation": {
+      "command": "python benchmarks/mutate.py --json",
+      "killed": 106,
+      "total": 106,
+      "rate": "100.0%",
+      "survived": 0,
+      "timeout": 0,
+      "error": 0,
+      "duration_s": 502.8
+    },
+    "packaging": {
+      "build_command": "python -m build",
+      "twine_check_strict": "PASSED (both files)",
+      "metadata_inspected_in_both_distributions": true
+    },
+    "clean_install": {
+      "wheel": {
+        "venv_outside_checkout": true,
+        "import_path": "site-packages",
+        "butterfly_version": "butterfly 0.5.0b2",
+        "subcommands_listed": 25
+      },
+      "sdist": {
+        "venv_outside_checkout": true,
+        "import_path": "site-packages",
+        "butterfly_version": "butterfly 0.5.0b2"
+      }
+    },
+    "quick_start": {
+      "fixture": "fixtures/butterfly-commerce-lab",
+      "analyze_status": "PARTIAL",
+      "potential_breakages": 7,
+      "blocking_limitations": ["DYNAMIC_CONSTRUCTS", "UNRESOLVED_REFERENCES"],
+      "explain_impact_0001": "confirmed_dependency via calls",
+      "tests_selected": 3,
+      "tests_full_suite_required": true,
+      "check_strict_exit": 4,
+      "check_exit": 0
+    },
+    "typescript_backend": {
+      "node_version": "v24.14.1",
+      "backend_doctor": "ready version=ts-5.9.3",
+      "backend_resolution": "BUTTERFLY_TS_BACKEND pointing at a typescript@5.9.3 installation (never the analysed repository)",
+      "scratch_repo_result": "3 files analysed, cross-file edge src.util.add -> src.main resolved, status COMPLETE"
+    },
+    "multi_os_ci": {
+      "run_id": 46250372442,
+      "url": "https://github.com/aaryx/Butterfly/actions/runs/46250372442",
+      "head_sha": "93437bed6dd10ca6bd9fdab123a95d90e4889739",
+      "conclusion": "success",
+      "jobs_passed": 8,
+      "jobs_total": 8,
+      "oses": ["ubuntu-latest", "windows-latest", "macos-latest"],
+      "python_versions": ["3.11", "3.13"],
+      "node20_deprecation_annotations": 0
+    },
+    "project_urls_reachability": {
+      "checked_utc_date": "2026-11-29",
+      "results": [
+        {"url": "https://github.com/aaryx/Butterfly", "http_status": 200},
+        {"url": "https://github.com/aaryx/Butterfly#readme", "http_status": 200},
+        {"url": "https://github.com/aaryx/Butterfly/issues", "http_status": 200},
+        {
+          "url": "https://github.com/aaryx/Butterfly/blob/main/CHANGELOG.md",
+          "http_status": 503,
+          "note": "github.com's HTML blob renderer returned an error page for every /blob/ URL from this host, including https://github.com/actions/checkout/blob/main/README.md and a deliberately non-existent path. The file itself exists at that path (12643 bytes via the GitHub API) and raw.githubusercontent.com returns 200."
+        }
+      ]
+    }
+  },
+  "fixed_defects": [
+    {
+      "id": "META-URLS-001",
+      "summary": "[project.urls] referenced the non-existent butterfly-tools/butterfly repository in every published 0.5.0b1 artifact; now the five correct URLs against aaryx/Butterfly.",
+      "regression_guard": "tests/test_packaging.py::test_project_urls_point_at_the_real_repository"
+    },
+    {
+      "id": "META-URLS-002",
+      "summary": "SARIF driver informationUri emitted the same non-existent origin; now https://github.com/aaryx/Butterfly.",
+      "regression_guard": "none dedicated (SARIF report contract tests still pass)"
+    },
+    {
+      "id": "CI-NODE20-001",
+      "summary": "Workflows ran actions on the deprecated Node.js 20 runtime; all five action references now resolve to node24 releases with full-SHA pins.",
+      "regression_guard": "CI run annotations (0 deprecation warnings)"
+    },
+    {
+      "id": "TEST-ISOLATION-001",
+      "summary": "tests/support.build_repo copied ignored .butterfly analysis artefacts from the fixture into every scenario, so following the README quick start in place broke two in-process CLI tests. Generated artefacts are now removed after the copy.",
+      "regression_guard": "tests/test_coverage_branches.py::SourceStoreDiscoveryAndInProcessCliTests (verified green with a polluted fixture)"
+    }
+  ],
+  "known_open_items": [
+    "README.md and .github/workflows/butterfly-pr.yml still pin the published 0.5.0b1, because 0.5.0b2 is not on PyPI yet; they should be bumped in the same change that follows publication.",
+    "weak point: release upload still relies on the maintainer-provided SHA-256 manifest that CI re-verifies; no Sigstore/GPG signature is produced (unchanged residual risk)."
+  ]
+}
