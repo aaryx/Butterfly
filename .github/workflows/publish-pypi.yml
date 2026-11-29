@@ -1,0 +1,208 @@
+# Publish Butterfly to PyPI using PyPI Trusted Publishing (OIDC).
+#
+# Trusted publisher configured on PyPI for project `butterfly-change-intelligence`:
+#   owner: aaryx   repository: Butterfly   workflow: publish-pypi.yml   environment: pypi
+#
+# Design constraints:
+#   * No API token and no password is stored anywhere. The only credential is the
+#     short-lived OIDC token minted by GitHub for the `pypi` environment.
+#   * `id-token: write` is granted to the publishing job only, never workflow-wide.
+#   * The workflow never builds anything. It reproduces the exact artifacts that
+#     were already reviewed on the GitHub prerelease, verifies them against the
+#     approved SHA-256 manifest, and uploads those bytes unchanged.
+#   * `workflow_dispatch` only: the release tag v0.5.0b1 already exists and must not
+#     be moved or recreated by CI.
+#   * Every `uses:` is pinned to a full 40-character commit SHA.
+name: publish-pypi
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing GitHub release tag to publish (must not be recreated)"
+        required: true
+        type: string
+        default: "v0.5.0b1"
+      expected_commit:
+        description: "Full 40-character commit SHA that the tag must resolve to"
+        required: true
+        type: string
+        default: "66039f7bcf6baeb122f502d0ae9ac15d9826b8f3"
+      version:
+        description: "Exact distribution version to publish"
+        required: true
+        type: string
+        default: "0.5.0b1"
+
+# Deny by default; each job grants only what it uses.
+permissions: {}
+
+concurrency:
+  group: publish-pypi
+  cancel-in-progress: false
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Gate: prove that the artifacts about to be uploaded are the reviewed ones.
+  # No OIDC token, no environment, no publishing capability in this job.
+  # ---------------------------------------------------------------------------
+  verify:
+    name: verify release artifacts
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the release tag and prove it resolves to the approved commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: refs/tags/${{ inputs.release_tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify tag, commit and version are the approved ones
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          resolved="$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")"
+          echo "tag ${RELEASE_TAG} -> commit ${resolved}"
+          echo "approved commit       ${EXPECTED_COMMIT}"
+          if [ "${resolved}" != "${EXPECTED_COMMIT}" ]; then
+            echo "::error::tag ${RELEASE_TAG} resolves to ${resolved}, expected ${EXPECTED_COMMIT}"
+            exit 1
+          fi
+          head="$(git rev-parse HEAD)"
+          if [ "${head}" != "${EXPECTED_COMMIT}" ]; then
+            echo "::error::checked-out HEAD ${head} is not the approved commit"
+            exit 1
+          fi
+          # The checked-out tree must declare the version we are about to publish.
+          declared="$(python -c 'import tomllib,pathlib;print(tomllib.loads(pathlib.Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"])')"
+          echo "pyproject version     ${declared}"
+          if [ "${declared}" != "${VERSION}" ]; then
+            echo "::error::pyproject.toml declares ${declared}, expected ${VERSION}"
+            exit 1
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.13"
+
+      - name: Download the reviewed distributions from the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          gh release download "${RELEASE_TAG}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --pattern "*.whl" \
+            --pattern "*.tar.gz" \
+            --pattern "SHA256SUMS.txt" \
+            --dir dist \
+            --clobber
+          ls -l dist
+
+      - name: Verify SHA-256 against the approved release manifest
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, os, pathlib, sys
+
+          version = os.environ["VERSION"]
+          expected_names = {
+              f"butterfly_change_intelligence-{version}-py3-none-any.whl",
+              f"butterfly_change_intelligence-{version}.tar.gz",
+          }
+          dist = pathlib.Path("dist")
+          manifest = dist / "SHA256SUMS.txt"
+          if not manifest.is_file():
+              sys.exit("SHA256SUMS.txt missing from the release")
+
+          approved = {}
+          for line in manifest.read_text(encoding="utf-8").splitlines():
+              line = line.strip()
+              if not line:
+                  continue
+              digest, _, name = line.partition("  ")
+              approved[name.strip().lstrip("*")] = digest.strip().lower()
+
+          missing_from_manifest = expected_names - approved.keys()
+          if missing_from_manifest:
+              sys.exit(f"manifest does not cover: {sorted(missing_from_manifest)}")
+
+          present = {p.name for p in dist.iterdir() if p.is_file()} - {"SHA256SUMS.txt"}
+          if present != expected_names:
+              sys.exit(f"unexpected distribution set: {sorted(present)}")
+
+          for name in sorted(expected_names):
+              actual = hashlib.sha256((dist / name).read_bytes()).hexdigest()
+              ok = actual == approved[name]
+              print(f"{'OK  ' if ok else 'FAIL'} {actual}  {name}")
+              if not ok:
+                  sys.exit(f"checksum mismatch for {name}: {actual} != {approved[name]}")
+          print("all artifacts match the approved manifest")
+          PY
+
+      - name: Install twine (pinned)
+        run: python -m pip install --disable-pip-version-check "twine==7.0.0"
+
+      - name: twine check the distributions
+        run: python -m twine check --strict dist/*
+
+      - name: Record the verified digests
+        run: sha256sum dist/*.whl dist/*.tar.gz | tee dist/SHA256SUMS.verified.txt
+
+      - name: Hand the verified distributions to the publishing job
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: butterfly-dist
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/SHA256SUMS.verified.txt
+          if-no-files-found: error
+          retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # Publish: the only job holding `id-token: write`. Attached to the `pypi`
+  # environment so the Trusted Publisher identity matches exactly.
+  # ---------------------------------------------------------------------------
+  publish:
+    name: publish to PyPI
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/butterfly-change-intelligence
+    permissions:
+      id-token: write   # OIDC token for Trusted Publishing
+      actions: read     # download this run's verified artifact
+    steps:
+      - name: Fetch the verified distributions
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: butterfly-dist
+          path: dist
+
+      - name: Re-check the digests on the publishing side
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum -c SHA256SUMS.verified.txt
+          ls -l
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+          # Refuse to overwrite an existing release; this version is published once.
+          skip-existing: false
+          # Do not print long-lived credentials in the log.
+          print-hash: true
