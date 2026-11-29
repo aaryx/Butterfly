@@ -4,6 +4,47 @@ All notable changes to this project. Format loosely follows Keep a Changelog;
 versions follow Semantic Versioning once 1.0 is reached. Every entry describes
 behaviour that exists in the tagged tree.
 
+## [0.5.0b2] — 2026-11-29
+
+Maintenance release. No product features, no analysis behaviour change: the graph,
+resolution, propagation and CLI semantics are byte-for-byte the `0.5.0b1` engine.
+Everything here is packaging metadata, release tooling and documentation correctness.
+
+### Fixed
+- **Package project URLs (`pyproject.toml`)**: `[project.urls]` pointed at the
+  non-existent `butterfly-tools/butterfly` repository. It now declares
+  `Homepage`, `Repository`, `Documentation`, `Issues` and `Changelog` against
+  `https://github.com/aaryx/Butterfly`. `0.5.0b1` remains on PyPI with the old
+  links; PyPI metadata is immutable, so this can only be corrected by a new
+  version — this one.
+- **SARIF `informationUri` (`butterfly/report.py`)**: the SARIF driver metadata
+  emitted `https://github.com/butterfly-tools/butterfly`. It now emits
+  `https://github.com/aaryx/Butterfly`. The emitted document shape is unchanged
+  (`ANALYSIS_SCHEMA_VERSION` stays `1`).
+
+### Changed
+- **CI actions moved off the deprecated Node.js 20 runtime**: `actions/checkout`
+  `v4.4.0` → `v7.0.1`, `actions/setup-python` `v5.6.0` → `v7.1.0`,
+  `actions/upload-artifact` `v4.6.2` → `v7.0.2`,
+  `actions/download-artifact` `v4.3.0` → `v8.0.2`, `github/codeql-action`
+  `v3` → `v4.39.5`. Every action is still pinned to a full 40-character commit
+  SHA and each pin was resolved from the tag through the GitHub API, not from
+  memory. The newer download-artifact verifies artifact digests and fails on
+  mismatch by default; that default is now stated explicitly in the publishing
+  workflow.
+- **Publishing workflow (`publish-pypi.yml`)**: `expected_commit` no longer
+  carries a stale default (it must be supplied explicitly), the inputs are format
+  validated, and the tag is required to equal `v<version>` so a mismatched tag and
+  version can never be published together. `id-token: write` remains scoped to the
+  publishing job only.
+- **Packaging CI (`ci.yml`)**: `twine check` is scoped to the built distributions,
+  matching the publishing workflow.
+
+### Verified
+- Full `unittest` suite, packaging tests, mutation campaign and multi-OS GitHub
+  Actions agreement are recorded in `docs/engineering/PROGRESS.md` and
+  `docs/RELEASE_PROVENANCE_0.5.0b2.json` with the commands and their real output.
+
 ## [0.5.0b1] — 2026-11-28
 
 Public beta release candidate (`butterfly-change-intelligence`,

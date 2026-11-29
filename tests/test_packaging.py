@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -26,6 +27,23 @@ class PackagingMetadataTests(unittest.TestCase):
         self.assertIn(">=3.11", proj["requires-python"])
         self.assertEqual(data["tool"]["setuptools"]["packages"], ["butterfly"])
         self.assertFalse(data["tool"]["setuptools"]["include-package-data"])
+
+    def test_project_urls_point_at_the_real_repository(self):
+        data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        urls = data["project"]["urls"]
+        self.assertEqual(
+            sorted(urls), ["Changelog", "Documentation", "Homepage", "Issues", "Repository"]
+        )
+        for label, url in urls.items():
+            with self.subTest(url=label):
+                self.assertRegex(url, r"^https://github\.com/aaryx/Butterfly")
+
+    def test_declared_version_matches_the_package(self):
+        data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        init_text = (ROOT / "butterfly" / "__init__.py").read_text(encoding="utf-8")
+        match = re.search(r'^__version__ = "([^"]+)"$', init_text, re.MULTILINE)
+        self.assertIsNotNone(match, "butterfly/__init__.py does not declare __version__")
+        self.assertEqual(match.group(1), data["project"]["version"])
 
     def test_wheel_build_and_isolated_outside_checkout_execution(self):
         if importlib.util.find_spec("build") is None or importlib.util.find_spec("setuptools") is None:

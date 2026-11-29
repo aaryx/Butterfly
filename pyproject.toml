@@ -1,6 +1,6 @@
 [project]
 name = "butterfly-change-intelligence"
-version = "0.5.0b1"
+version = "0.5.0b2"
 description = "Local-first software change intelligence: semantic diffs, consequence graphs and evidence."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -29,9 +29,11 @@ dev = []
 butterfly = "butterfly.cli:main"
 
 [project.urls]
-Documentation = "https://github.com/butterfly-tools/butterfly#readme"
-Repository = "https://github.com/butterfly-tools/butterfly"
-Issues = "https://github.com/butterfly-tools/butterfly/issues"
+Homepage = "https://github.com/aaryx/Butterfly"
+Repository = "https://github.com/aaryx/Butterfly"
+Documentation = "https://github.com/aaryx/Butterfly#readme"
+Issues = "https://github.com/aaryx/Butterfly/issues"
+Changelog = "https://github.com/aaryx/Butterfly/blob/main/CHANGELOG.md"
 
 # NOTE: [tool.ruff] and [tool.black] below are conventions for contributors who have
 # those tools installed. Neither is installed in the environment where this release

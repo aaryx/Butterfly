@@ -341,7 +341,7 @@ def render_sarif(document: dict[str, Any]) -> str:
                     "driver": {
                         "name": "butterfly",
                         "version": str(document.get("tool", {}).get("version", __version__)),
-                        "informationUri": "https://github.com/butterfly-tools/butterfly",
+                        "informationUri": "https://github.com/aaryx/Butterfly",
                         "rules": list(rules.values()),
                     }
                 },
