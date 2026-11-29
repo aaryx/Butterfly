@@ -142,7 +142,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import hashlib, os, pathlib, sys
+          import hashlib, os, pathlib, re, sys
 
           version = os.environ["VERSION"]
           expected_names = {
@@ -154,13 +154,20 @@ jobs:
           if not manifest.is_file():
               sys.exit("SHA256SUMS.txt missing from the release")
 
+          # Accept both GNU coreutils manifest forms, "<sha256>  <name>" (text) and
+          # "<sha256> *<name>" (binary, what sha256sum writes on Windows). Only the
+          # separator is lenient: the digest must still be 64 hex characters and must
+          # still match the file exactly. Anything else is a hard error.
+          pattern = re.compile(r"^([0-9a-fA-F]{64})\s+\*?(.+)$")
           approved = {}
           for line in manifest.read_text(encoding="utf-8").splitlines():
               line = line.strip()
               if not line:
                   continue
-              digest, _, name = line.partition("  ")
-              approved[name.strip().lstrip("*")] = digest.strip().lower()
+              match = pattern.match(line)
+              if not match:
+                  sys.exit(f"malformed SHA256SUMS.txt line: {line!r}")
+              approved[match.group(2).strip()] = match.group(1).lower()
 
           missing_from_manifest = expected_names - approved.keys()
           if missing_from_manifest:
