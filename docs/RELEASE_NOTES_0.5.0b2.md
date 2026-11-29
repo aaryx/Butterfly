@@ -1,10 +1,11 @@
 # Butterfly `0.5.0b2` Release Notes (`butterfly-change-intelligence`)
 
-**Status:** Maintenance release over the published `0.5.0b1` beta — **prepared, not published**
+**Status:** Maintenance release over the published `0.5.0b1` beta — **published**
 (`0.5.0b2`, `ADAPTER_VERSION = "0.5.1"`, `ANALYSIS_SCHEMA_VERSION = 1`)
 **License:** Apache-2.0 (`LICENSE`, `NOTICE`)
 **Runtime dependencies:** Zero third-party Python packages (`dependencies = []`, Python `>= 3.11` stdlib only)
-**Source revision the artifacts were built from:** `93437bed6dd10ca6bd9fdab123a95d90e4889739` (clean tree)
+**Source revision the artifacts were built from:** `6ed49bebdcce1d67d22a8f080c5c3bd9ff1abcc4` (clean tree)
+**Tag:** `v0.5.0b2` · **CI on the release commit:** [run 46253851432](https://github.com/aaryx/Butterfly/actions/runs/46253851432) (8/8 jobs)
 
 ---
 
@@ -82,8 +83,8 @@ and `ADAPTER_VERSION` are unchanged.
 
 | File | Size (bytes) | SHA-256 | `twine check --strict` |
 |---|---:|---|---|
-| `butterfly_change_intelligence-0.5.0b2-py3-none-any.whl` | `197,439` | `7e0eaab343b2099377190472db398daa832f5d28dd139442320cd00aa13454f3` | `PASSED` |
-| `butterfly_change_intelligence-0.5.0b2.tar.gz` | `274,597` | `6454ffce7711f9e5e0aabf16d759cd3177ed32bdafb44cb8087924df6779328c` | `PASSED` |
+| `butterfly_change_intelligence-0.5.0b2-py3-none-any.whl` | `197,439` | `618d55061aca4a137289df0e4e3bb17a5db7db2ba073ab4e8be0ff28bd8acec6` | `PASSED` |
+| `butterfly_change_intelligence-0.5.0b2.tar.gz` | `274,632` | `464c58c43e09f86fba7cde05e48666c7da24f6b028019f5e68abc0d7eaa2f78a` | `PASSED` |
 
 - **CycloneDX 1.5 SBOM:** [`docs/sbom.cdx.json`](sbom.cdx.json) (`version: 7`,
   SHA-256 `a5086ef3d44f7b6e3ca9346d7a4ac69bdcf5b2c68307b28cc9331abd655ab53b`)
@@ -95,15 +96,15 @@ and `ADAPTER_VERSION` are unchanged.
   Windows symlink-privilege skip); `0` failures.
 - Mutation campaign `python benchmarks/mutate.py --json` → **`106/106` KILLED**
   (`mutation_score = 1.0`, `survived = 0`, `timeout = 0`, `error = 0`, `502.8 s`).
-- Multi-OS CI [`46250372442`](https://github.com/aaryx/Butterfly/actions/runs/46250372442) on
-  `93437be` → **8/8 jobs success** (`ubuntu-latest`, `windows-latest`, `macos-latest` ×
+- Multi-OS CI [`46253851432`](https://github.com/aaryx/Butterfly/actions/runs/46253851432) on
+  `6ed49be` → **8/8 jobs success** (`ubuntu-latest`, `windows-latest`, `macos-latest` ×
   `py3.11`/`py3.13`, benchmark smoke, build sdist and wheel), with **no Node.js 20
   deprecation annotations** (only macOS arm64 capacity notices).
 - Generated metadata inspected inside both distributions: `Version: 0.5.0b2`,
   `Requires-Python: >=3.11`, `Requires-Dist:` absent, and exactly the five `Project-URL`
   fields listed above.
 - **Provenance of contents:** every packaged `butterfly/*.py`/`*.cjs` file in the wheel
-  (`33` files) and in the sdist (`33` files) is byte-identical to `git show 93437be:<path>`,
+  (`33` files) and in the sdist (`33` files) is byte-identical to `git show 6ed49be:<path>`,
   with no packaged source file that is absent from that commit.
 - Clean virtual environments **outside the checkout**: `pip install` of the wheel and of the
   sdist both succeed, `import butterfly` resolves to `site-packages`, and
@@ -126,6 +127,35 @@ and `ADAPTER_VERSION` are unchanged.
   returns `200`). The github.com HTML blob renderer was unavailable to this host; the link
   itself is correct.
 
+## Publication record
+
+| Fact | Value |
+|---|---|
+| GitHub prerelease | https://github.com/aaryx/Butterfly/releases/tag/v0.5.0b2 (`prerelease`, not draft) |
+| PyPI version | https://pypi.org/project/butterfly-change-intelligence/0.5.0b2/ |
+| Release commit | `6ed49bebdcce1d67d22a8f080c5c3bd9ff1abcc4` (tag `v0.5.0b2`, annotated object `dbf00c86`) |
+| CI on the release commit | [run 46253851432](https://github.com/aaryx/Butterfly/actions/runs/46253851432) — 8/8 jobs |
+| Publishing run (Trusted Publishing) | [run 46255319369](https://github.com/aaryx/Butterfly/actions/runs/46255319369) — `verify` + `publish` success |
+| Previous release | `0.5.0b1` tag and PyPI release untouched; PyPI now lists `0.5.0b1`, `0.5.0b2` |
+
+The published bytes are the assets attached to the GitHub release, verified by the
+`verify` job against `SHA256SUMS.txt` before upload, and byte-identical to the files
+downloaded back from PyPI afterwards (`cmp` on both distributions).
+
+**PEP 740 attestations:** PyPI reports a GitHub attestation bundle for both files with
+predicate type `https://docs.pypi.org/attestations/publish/v1`, publisher
+`aaryx/Butterfly`, workflow `publish-pypi.yml`, environment `pypi`
+(`https://pypi.org/integrity/butterfly-change-intelligence/0.5.0b2/<filename>/provenance`).
+
+**One infrastructure defect was found and repaired during publication.** The first
+dispatch ([run 46255213462](https://github.com/aaryx/Butterfly/actions/runs/46255213462))
+failed in the `verify` job with `manifest does not cover: [...whl, ...tar.gz]`: the gate
+parsed only GNU text-mode manifests (`<sha256>  <name>`) while a Windows `sha256sum`
+writes binary mode (`<sha256> *<name>`). The release manifest was regenerated in the
+canonical two-space form and the gate now accepts either separator while still requiring
+a 64-hex digest that matches the file byte for byte. The fix is commit `d8ad48c` on `main`
+(release-tooling only; it changes no packaged byte and the tag still points at `6ed49be`).
+
 ## Known limitations (unchanged from `0.5.0b1`)
 
 1. Dynamic dispatch (`obj[k]()`, `eval`, `import_module(var)`) stays explicitly unresolved
@@ -141,9 +171,36 @@ and `ADAPTER_VERSION` are unchanged.
    provenance JSON, SBOM, PEP 740 attestations (added by PyPI on upload) and SHA-pinned
    workflows are provided.
 
-## Install (after this version is published — it is **not** on PyPI yet)
+## Install (published)
 
 ```bash
 python -m pip install --pre "butterfly-change-intelligence==0.5.0b2"
 butterfly --version   # butterfly 0.5.0b2
 ```
+
+## Artifact reproducibility (measured, not assumed)
+
+The PEP 517 build is **not byte-reproducible**: `setuptools 84.2.1` embeds source
+file mtimes in the wheel zip entries and in the sdist tar entries, so three
+consecutive `python -m build` runs of this very commit produced three different
+pairs of digests. Two consequences:
+
+- The SHA-256 values in this document describe **the exact files attached to this
+  release**. Rebuilding from `6ed49be` will produce different, equally valid bytes.
+  `SHA256SUMS.txt` on the release is the authoritative manifest; verify downloads
+  against it.
+- Setting `SOURCE_DATE_EPOCH` makes the **wheel** reproducible (two runs, identical
+  digest) but the **sdist** still differs, so a fully reproducible release is not yet
+  achievable with this build configuration. Making it reproducible is future work,
+  not a change in this maintenance release.
+
+## Release contents
+
+| Asset | Purpose |
+|---|---|
+| `butterfly_change_intelligence-0.5.0b2-py3-none-any.whl` | installable wheel (what `pip` uses) |
+| `butterfly_change_intelligence-0.5.0b2.tar.gz` | source distribution |
+| `SHA256SUMS.txt` | authoritative digests of the two distributions above |
+| `sbom.cdx.json` | CycloneDX 1.5 SBOM, `version: 7`, sha256 `a5086ef3d44f7b6e3ca9346d7a4ac69bdcf5b2c68307b28cc9331abd655ab53b` |
+| `RELEASE_PROVENANCE_0.5.0b2.json` | provenance manifest: source commit, CI run, verification measurements |
+| `RELEASE_NOTES_0.5.0b2.md` | this document |

@@ -4,7 +4,7 @@
 
 | Version | Supported |
 |---|---|
-| `0.5.0b1` (`0.5.x`) | yes (public beta candidate; bug fixes & security fixes) |
+| `0.5.0b2` (`0.5.x`) | yes (public beta candidate; bug fixes & security fixes) |
 | `< 0.5` | no (superseded alpha/beta series) |
 
 ## Reporting a vulnerability

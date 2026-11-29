@@ -6,27 +6,62 @@
   "product_behaviour_changed": false,
   "adapter_version": "0.5.1",
   "analysis_schema_version": 1,
-  "source_commit": "93437bed6dd10ca6bd9fdab123a95d90e4889739",
+  "source_commit": "6ed49bebdcce1d67d22a8f080c5c3bd9ff1abcc4",
   "source_tree_clean_at_build": true,
-  "source_commit_note": "Wheel and sdist were built with `python -m build` from this committed revision with a clean working tree. Later commits in this release are documentation-only (release notes, this manifest, docs/engineering/PROGRESS.md) and add no file that the wheel or sdist packages; the packaged `butterfly/` sources were re-verified byte-identical to this commit.",
+  "source_commit_note": "Wheel and sdist were built with `python -m build` from this committed revision with a clean working tree; all 33 packaged `butterfly/*.py`/`*.cjs` files were re-verified byte-identical to this commit in both distributions after the rebuild.",
   "publication": {
-    "state": "prepared_not_published",
+    "state": "published",
     "pypi_project": "butterfly-change-intelligence",
-    "existing_release_untouched": {
-      "version": "0.5.0b1",
-      "tag": "v0.5.0b1",
-      "note": "The v0.5.0b1 tag was not moved, recreated or deleted, and the 0.5.0b1 PyPI release was not modified."
+    "pypi_version_url": "https://pypi.org/project/butterfly-change-intelligence/0.5.0b2/",
+    "github_release_url": "https://github.com/aaryx/Butterfly/releases/tag/v0.5.0b2",
+    "release_tag": "v0.5.0b2",
+    "release_tag_object": "dbf00c8661cbdf769e3406c8e2314e6a2d525834",
+    "release_commit": "6ed49bebdcce1d67d22a8f080c5c3bd9ff1abcc4",
+    "publishing_run_id": 46255319369,
+    "publishing_run_url": "https://github.com/aaryx/Butterfly/actions/runs/46255319369",
+    "publishing_jobs": {
+      "verify release artifacts": "success",
+      "publish to PyPI": "success"
     },
-    "publish_workflow": ".github/workflows/publish-pypi.yml",
-    "publish_workflow_defaults_removed": true,
-    "dispatch_requires": ["release_tag", "expected_commit", "version"]
+    "mechanism": "PyPI Trusted Publishing (OIDC) via the existing `pypi` environment; no API token was created or stored",
+    "dispatch_inputs": {
+      "release_tag": "v0.5.0b2",
+      "expected_commit": "6ed49bebdcce1d67d22a8f080c5c3bd9ff1abcc4",
+      "version": "0.5.0b2"
+    },
+    "pypi_downloads_byte_identical_to_release_assets": true,
+    "previous_release_untouched": {
+      "version": "0.5.0b1",
+      "tag_commit": "66039f7bcf6baeb122f502d0ae9ac15d9826b8f3",
+      "note": "PyPI lists both 0.5.0b1 and 0.5.0b2; the v0.5.0b1 tag was not moved, recreated or deleted."
+    },
+    "attestations": {
+      "kind": "PEP 740 / PyPI integrity API",
+      "present_for": [
+        "butterfly_change_intelligence-0.5.0b2-py3-none-any.whl",
+        "butterfly_change_intelligence-0.5.0b2.tar.gz"
+      ],
+      "predicate_type": "https://docs.pypi.org/attestations/publish/v1",
+      "publisher": {
+        "kind": "GitHub",
+        "repository": "aaryx/Butterfly",
+        "workflow": "publish-pypi.yml",
+        "environment": "pypi"
+      }
+    },
+    "repaired_during_publication": {
+      "commit": "d8ad48c",
+      "failed_run": 46255213462,
+      "summary": "The publish gate parsed only GNU text-mode checksum manifests; a Windows-generated manifest uses '<sha256> *<name>'. The manifest was regenerated canonically and the gate now accepts either separator while still requiring a 64-hex digest that matches the file byte for byte.",
+      "affects_packaged_bytes": false
+    }
   },
   "artifacts": [
     {
       "filename": "butterfly_change_intelligence-0.5.0b2-py3-none-any.whl",
       "type": "wheel",
       "size_bytes": 197439,
-      "sha256": "7e0eaab343b2099377190472db398daa832f5d28dd139442320cd00aa13454f3",
+      "sha256": "618d55061aca4a137289df0e4e3bb17a5db7db2ba073ab4e8be0ff28bd8acec6",
       "twine_check_strict": "PASSED",
       "metadata_project_urls": {
         "Homepage": "https://github.com/aaryx/Butterfly",
@@ -42,8 +77,8 @@
     {
       "filename": "butterfly_change_intelligence-0.5.0b2.tar.gz",
       "type": "sdist",
-      "size_bytes": 274597,
-      "sha256": "6454ffce7711f9e5e0aabf16d759cd3177ed32bdafb44cb8087924df6779328c",
+      "size_bytes": 274632,
+      "sha256": "464c58c43e09f86fba7cde05e48666c7da24f6b028019f5e68abc0d7eaa2f78a",
       "twine_check_strict": "PASSED",
       "requires_python": ">=3.11",
       "requires_dist": null,
@@ -104,7 +139,10 @@
       "fixture": "fixtures/butterfly-commerce-lab",
       "analyze_status": "PARTIAL",
       "potential_breakages": 7,
-      "blocking_limitations": ["DYNAMIC_CONSTRUCTS", "UNRESOLVED_REFERENCES"],
+      "blocking_limitations": [
+        "DYNAMIC_CONSTRUCTS",
+        "UNRESOLVED_REFERENCES"
+      ],
       "explain_impact_0001": "confirmed_dependency via calls",
       "tests_selected": 3,
       "tests_full_suite_required": true,
@@ -118,22 +156,38 @@
       "scratch_repo_result": "3 files analysed, cross-file edge src.util.add -> src.main resolved, status COMPLETE"
     },
     "multi_os_ci": {
-      "run_id": 46250372442,
-      "url": "https://github.com/aaryx/Butterfly/actions/runs/46250372442",
-      "head_sha": "93437bed6dd10ca6bd9fdab123a95d90e4889739",
+      "run_id": 46253851432,
+      "url": "https://github.com/aaryx/Butterfly/actions/runs/46253851432",
+      "head_sha": "6ed49bebdcce1d67d22a8f080c5c3bd9ff1abcc4",
       "conclusion": "success",
       "jobs_passed": 8,
       "jobs_total": 8,
-      "oses": ["ubuntu-latest", "windows-latest", "macos-latest"],
-      "python_versions": ["3.11", "3.13"],
+      "oses": [
+        "ubuntu-latest",
+        "windows-latest",
+        "macos-latest"
+      ],
+      "python_versions": [
+        "3.11",
+        "3.13"
+      ],
       "node20_deprecation_annotations": 0
     },
     "project_urls_reachability": {
       "checked_utc_date": "2026-11-29",
       "results": [
-        {"url": "https://github.com/aaryx/Butterfly", "http_status": 200},
-        {"url": "https://github.com/aaryx/Butterfly#readme", "http_status": 200},
-        {"url": "https://github.com/aaryx/Butterfly/issues", "http_status": 200},
+        {
+          "url": "https://github.com/aaryx/Butterfly",
+          "http_status": 200
+        },
+        {
+          "url": "https://github.com/aaryx/Butterfly#readme",
+          "http_status": 200
+        },
+        {
+          "url": "https://github.com/aaryx/Butterfly/issues",
+          "http_status": 200
+        },
         {
           "url": "https://github.com/aaryx/Butterfly/blob/main/CHANGELOG.md",
           "http_status": 503,
@@ -165,7 +219,16 @@
     }
   ],
   "known_open_items": [
-    "README.md and .github/workflows/butterfly-pr.yml still pin the published 0.5.0b1, because 0.5.0b2 is not on PyPI yet; they should be bumped in the same change that follows publication.",
-    "weak point: release upload still relies on the maintainer-provided SHA-256 manifest that CI re-verifies; no Sigstore/GPG signature is produced (unchanged residual risk)."
-  ]
+    "Builds are not byte-reproducible (see build_reproducibility); verify downloads against the release SHA256SUMS.txt.",
+    "The sdist ships tests/ but not fixtures/, so those tests need the repository to run.",
+    "The TypeScript backend is resolved from the Butterfly installation or BUTTERFLY_TS_BACKEND, never from the analysed repository (deliberate).",
+    "No Sigstore/GPG signature is produced by CI; PEP 740 attestations are generated by PyPI on upload."
+  ],
+  "build_reproducibility": {
+    "byte_reproducible": false,
+    "observed": "three consecutive `python -m build` runs of the same commit produced three distinct wheel and sdist digests (setuptools 84.2.1 embeds file mtimes)",
+    "source_date_epoch_wheel_reproducible": true,
+    "source_date_epoch_sdist_reproducible": false,
+    "authoritative_manifest": "SHA256SUMS.txt attached to the GitHub release"
+  }
 }

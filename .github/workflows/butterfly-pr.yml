@@ -35,7 +35,7 @@ jobs:
 
       # Pin the exact beta version or internal wheel you have audited.
       - name: Install Butterfly
-        run: python -m pip install "butterfly-change-intelligence==0.5.0b1"
+        run: python -m pip install "butterfly-change-intelligence==0.5.0b2"
 
       - name: Analyse the pull request
         id: impact

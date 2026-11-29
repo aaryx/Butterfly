@@ -20,7 +20,7 @@ It is a Python analysis engine with **zero runtime dependencies**, no network
 access, and no code execution. It reports what it cannot see instead of guessing.
 
 > [!IMPORTANT]
-> **Scope & Safety Notice (`0.5.0b1` Public Beta)**
+> **Scope & Safety Notice (`0.5.0b2` Public Beta)**
 > - **Butterfly identifies *potential* consequences; it does not prove the absence of bugs, regressions, or runtime failures.**
 > - A `PASS` verdict or an empty test list never guarantees a change is safe. Unanalyzed languages, dynamic dispatch, and missing repositories always report `PARTIAL` rather than guessing.
 > - **Recommended rollout:** Run Butterfly in **report-only CI mode first** (`butterfly check` without `--strict`, `continue-on-error: true` or artifact-only PR summaries) to calibrate limitations before enforcing blocking `--strict` gates.
@@ -109,17 +109,17 @@ attaches evidence to every claim.
 Requires **Python 3.11+** and **Git** on `PATH`. Zero third-party Python runtime dependencies (`dependencies = []` in `pyproject.toml`).
 
 Published on PyPI as [`butterfly-change-intelligence`](https://pypi.org/project/butterfly-change-intelligence/)
-(Trusted Publishing, no API tokens). `0.5.0b1` is a **beta**, so pip needs `--pre`
+(Trusted Publishing, no API tokens). `0.5.0b2` is a **beta**, so pip needs `--pre`
 or an exact pin:
 
 ```bash
 # Option A: Install from PyPI (beta)
-python -m pip install --pre "butterfly-change-intelligence==0.5.0b1"
+python -m pip install --pre "butterfly-change-intelligence==0.5.0b2"
 butterfly --version
 butterfly init
 
 # Option A2: Install the reviewed wheel/sdist from the GitHub release
-python -m pip install "https://github.com/aaryx/Butterfly/releases/download/v0.5.0b1/butterfly_change_intelligence-0.5.0b1-py3-none-any.whl"
+python -m pip install "https://github.com/aaryx/Butterfly/releases/download/v0.5.0b2/butterfly_change_intelligence-0.5.0b2-py3-none-any.whl"
 
 # Option A3: Install from a checkout (editable)
 pip install -e .
@@ -298,7 +298,7 @@ Start with **report-only CI integration** (non-blocking PR artifacts / SARIF) so
 ```yaml
 - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
   with: {fetch-depth: 0}          # merge-base comparison needs history
-- run: pip install "butterfly-change-intelligence==0.5.0b1"
+- run: pip install "butterfly-change-intelligence==0.5.0b2"
 - name: Report-only consequence check (recommended starting point)
   continue-on-error: true
   run: butterfly check --base origin/${{ github.base_ref }} --head HEAD --format sarif --output butterfly.sarif
